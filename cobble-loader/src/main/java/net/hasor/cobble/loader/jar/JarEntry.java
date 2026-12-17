@@ -45,12 +45,21 @@ class JarEntry extends java.util.jar.JarEntry implements FileHeader {
         }
     }
 
+    boolean belongsTo(JarFile file) {
+        return this.jarFile == file;
+    }
+
     int getIndex() {
         return this.index;
     }
 
     AsciiBytes getAsciiBytesName() {
         return this.name;
+    }
+
+    @Override
+    public String getRealName() {
+        return this.headerName.toString();
     }
 
     @Override
@@ -64,7 +73,7 @@ class JarEntry extends java.util.jar.JarEntry implements FileHeader {
      * @throws MalformedURLException if the URL is not valid
      */
     URL getUrl() throws MalformedURLException {
-        return new URL(this.jarFile.getUrl(), getName());
+        return JarFile.getEntryUrl(this.jarFile.getUrl(), this);
     }
 
     @Override

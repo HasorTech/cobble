@@ -38,11 +38,11 @@ public class XmlProviderTest {
     public void xmlTest_2() throws Exception {
         String data = //
                 "<?xml version='1.0' encoding='UTF-8'?>\n" +//
-                "<config xmlns='http://www.hasor.net/sechma/main'>\n" +//
-                "    <hasor debug='false'>\n" + //
-                "        <debug>true</debug>\n" +//
-                "    </hasor>\n" +//
-                "</config>";
+                        "<config xmlns='http://www.hasor.net/sechma/main'>\n" +//
+                        "    <hasor debug='false'>\n" + //
+                        "        <debug>true</debug>\n" +//
+                        "    </hasor>\n" +//
+                        "</config>";
 
         MergedSettings settings = new MergedSettings();
         settings.loadStringBody(data, StreamType.Xml);

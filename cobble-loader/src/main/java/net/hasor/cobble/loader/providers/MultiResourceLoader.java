@@ -92,12 +92,11 @@ public class MultiResourceLoader extends AbstractResourceLoader implements Merge
 
     @Override
     public List<InputStream> getResourcesAsStream(String resource) throws IOException {
-        List<InputStream> result = new ArrayList<>();
-        for (ResourceLoader loads : this.loaders) {
-            List<InputStream> resources = loads.getResourcesAsStream(resource);
-            result.addAll(resources);
-        }
-        return result;
+        return ResourceStreams.collect(result -> {
+            for (ResourceLoader loads : this.loaders) {
+                result.addAll(loads.getResourcesAsStream(resource));
+            }
+        });
     }
 
     @Override

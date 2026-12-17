@@ -6,9 +6,13 @@
  * https://www.apache.org/licenses/LICENSE-2.0
  */
 package net.hasor.cobble.loader;
-import java.io.*;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.URL;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.jar.Attributes;
@@ -24,15 +28,11 @@ import net.hasor.cobble.loader.providers.MergedLoader;
  */
 public class CobbleClassLoader extends ClassLoader {
 
-    private final ResourceLoader                         resourceLoader;
-    private final Set<String>                            includePackages;
-    private final Set<String>                            excludePackages;
-    private final String                                 tempDirectory = "cobble/" + System.currentTimeMillis();
-    private       File                                   tempDir;
-    //
-    private final CobbleClassLoader                      owner;
-    private       boolean                                isolation;
-    private       Map<ResourceLoader, CobbleClassLoader> isolationMap;
+    private final    ResourceLoader                         resourceLoader;
+    private final    Set<String>                            includePackages;
+    private final    Set<String>                            excludePackages;
+    private final    CobbleClassLoader                      owner;
+    private volatile Map<ResourceLoader, CobbleClassLoader> isolationMap;
 
     public CobbleClassLoader(ClassLoader parent, ResourceLoader resourceLoader) {
         this(parent, resourceLoader, null);
@@ -43,7 +43,6 @@ public class CobbleClassLoader extends ClassLoader {
         this.includePackages = new HashSet<>();
         this.excludePackages = new HashSet<>();
         this.resourceLoader = resourceLoader;
-        this.isolation = false;
         this.owner = owner;
         if (owner != null) {
             this.includePackages.addAll(owner.includePackages);
@@ -60,12 +59,13 @@ public class CobbleClassLoader extends ClassLoader {
     }
 
     public boolean isIsolation() {
-        return this.isolation;
+        return this.isolationMap != null;
     }
 
-    public void asIsolation() {
-        this.isolation = true;
-        this.isolationMap = new ConcurrentHashMap<>();
+    public synchronized void asIsolation() {
+        if (this.isolationMap == null) {
+            this.isolationMap = new ConcurrentHashMap<>();
+        }
     }
 
     public void addIncludePackages(String packageOrClass) {
@@ -85,11 +85,14 @@ public class CobbleClassLoader extends ClassLoader {
         synchronized (getClassLoadingLock(name)) {
             Class<?> loaded = findLoadedClass(name);
             if (loaded != null) {
+                if (resolve) {
+                    resolveClass(loaded);
+                }
                 return loaded;
             }
 
             // for isolation
-            if (this.isolation && this.resourceLoader instanceof MergedLoader) {
+            if (isIsolation() && this.resourceLoader instanceof MergedLoader) {
                 String resource = name.replace(".", "/") + ".class";
                 ResourceLoader loader = ((MergedLoader) this.resourceLoader).findLoader(resource);
                 if (loader != null) {
@@ -100,46 +103,33 @@ public class CobbleClassLoader extends ClassLoader {
                 }
             }
 
-            if (shouldLoadFromLocalFirst(name)) {
+            if (matchesAny(name, this.includePackages) && !matchesAny(name, this.excludePackages)) {
                 try {
-                    return loadFromLocal(name, resolve);
-                } catch (ClassNotFoundException e) {
-                    return loadFromParent(name, resolve);
-                }
-            } else {
-                try {
-                    return loadFromParent(name, resolve);
-                } catch (ClassNotFoundException e) {
-                    return loadFromLocal(name, resolve);
+                    return findLocalClass(name, resolve);
+                } catch (ClassNotFoundException ignored) {
+                    // 本地未命中时继续使用父加载器。
                 }
             }
+            // ClassLoader.loadClass 在父加载器未命中时会回调 findClass。
+            return super.loadClass(name, resolve);
         }
     }
 
-    private boolean shouldLoadFromLocalFirst(String name) {
-        if (this.includePackages.isEmpty()) {
-            return false;
-        }
-
-        for (String include : this.includePackages) {
-            if (StringUtils.startsWith(name, include) || MatchUtils.matchWild(include, name)) {
-                for (String exclude : this.excludePackages) {
-                    if (StringUtils.startsWith(name, exclude) || MatchUtils.matchWild(exclude, name)) {
-                        return false;
-                    }
+    private boolean matchesAny(String name, Set<String> rules) {
+        for (String rule : rules) {
+            if (rule.indexOf('*') >= 0 || rule.indexOf('?') >= 0) {
+                if (MatchUtils.matchWild(rule, name)) {
+                    return true;
                 }
-                return true;
+            } else if (name.startsWith(rule)) {
+                // 普通规则仅匹配完整包名、类名及其内部类。
+                int length = rule.length();
+                if (name.length() == length || rule.endsWith(".") || name.charAt(length) == '.' || name.charAt(length) == '$') {
+                    return true;
+                }
             }
         }
         return false;
-    }
-
-    private Class<?> loadFromLocal(String name, boolean resolve) throws ClassNotFoundException {
-        return findLocalClass(name, resolve);
-    }
-
-    private Class<?> loadFromParent(String name, boolean resolve) throws ClassNotFoundException {
-        return super.loadClass(name, resolve);
     }
 
     private Class<?> loadResourceClass(String name, boolean resolve) throws ClassNotFoundException {
@@ -199,9 +189,7 @@ public class CobbleClassLoader extends ClassLoader {
             definePackageInternal(pkgname, man);
         }
 
-        ByteArrayOutputStream byteOutput = new ByteArrayOutputStream();
-        ioCopy(inStream, byteOutput);
-        byte[] bs = byteOutput.toByteArray();
+        byte[] bs = inStream.readAllBytes();
         return this.defineClass(className, bs, 0, bs.length);
     }
 
@@ -216,33 +204,18 @@ public class CobbleClassLoader extends ClassLoader {
 
     @Override
     public Enumeration<URL> findResources(String resource) throws IOException {
-        List<URL> resultList = new ArrayList<>();
-
         List<URL> resources = this.resourceLoader.getResources(resource);
-        if (resources != null) {
-            resultList.addAll(resources);
-        }
-
-        Iterator<URL> urlIterator = resultList.iterator();
-        return new Enumeration<URL>() {
-
-            public boolean hasMoreElements() {
-                return urlIterator.hasNext();
-            }
-
-            public URL nextElement() {
-                return urlIterator.next();
-            }
-        };
+        return resources == null ? Collections.emptyEnumeration() : Collections.enumeration(resources);
     }
 
     @Override
     public InputStream getResourceAsStream(String resource) {
         try {
-            return this.resourceLoader.getResourceAsStream(resource);
+            InputStream local = this.resourceLoader.getResourceAsStream(resource);
+            return local != null ? local : super.getResourceAsStream(resource);
         } catch (IOException ignored) {
+            return null;
         }
-        return null;
     }
 
     /**
@@ -274,82 +247,23 @@ public class CobbleClassLoader extends ClassLoader {
      */
     private File findJarNativeEntry(String sLib) throws IOException {
         String sName = System.mapLibraryName(sLib);
-        File foundFile = this.resourceLoader.scanOneResource(MatchType.Suffix, event -> {
-            // Example: sName is "Native.dll"
-            String sEntry = event.getName(); // "Native.dll" or "abc/xyz/Native.dll"
-            // sName "Native.dll" could be found, for example
-            //   - in the path: abc/Native.dll/xyz/my.dll <-- do not load this one!
-            //   - in the partial name: abc/aNative.dll   <-- do not load this one!
-            String[] token = sEntry.split("/"); // the last token is library name
-            if (token.length > 0 && token[token.length - 1].equals(sName)) {
-                File fileTmp = createTempFile(event);
-                fileTmp.deleteOnExit();
-                return fileTmp;
+        return this.resourceLoader.scanOneResource(MatchType.Suffix, event -> {
+            String entry = event.getName();
+            if (!entry.equals(sName) && !entry.endsWith("/" + sName)) {
+                return null;
             }
-            return null;
+
+            // JVM 需要实际文件的绝对路径。只使用库文件名，不把归档内的路径带到临时目录。
+            Path file = Files.createTempFile("cobble-", "-" + sName);
+            file.toFile().deleteOnExit();
+            try (InputStream in = event.getStream(); OutputStream out = Files.newOutputStream(file)) {
+                in.transferTo(out);
+            } catch (IOException e) {
+                Files.deleteIfExists(file);
+                throw e;
+            }
+            return file.toFile();
         }, new String[] { sName });
-
-        if (foundFile != null && foundFile.exists()) {
-            return foundFile;
-        }
-        return null;
-    }
-
-    /**
-     * Using temp files (one per inner JAR/DLL) solves many issues:
-     * 1. There are no ways to load JAR defined in a JarEntry directly
-     * into the JarFile object (see also #6 below).
-     * 2. Cannot use memory-mapped files because they are using
-     * nio channels, which are not supported by JarFile ctor.
-     * 3. JarFile object keeps opened JAR files handlers for fast access.
-     * 4. Deep resource in a jar-in-jar does not have well defined URL.
-     * Making temp file with JAR solves this problem.
-     * 5. Similar issues with native libraries:
-     * <code>ClassLoader.findLibrary()</code> accepts ONLY string with
-     * absolute path to the file with native library.
-     * 6. Option "java.protocol.handler.pkgs" does not allow access to nested JARs(?).
-     * @param inf JAR entry information.
-     * @return temporary file object presenting JAR entry.
-     */
-    private File createTempFile(ScanEvent inf) throws IOException {
-        // Temp files directory:
-        //   WinXP: C:/Documents and Settings/username/Local Settings/Temp/cobbleLoader/xxxxx
-        //   Unix: /var/tmp/cobbleLoader/xxxxx
-        if (tempDir == null) {
-            File dir = new File(System.getProperty("java.io.tmpdir"), tempDirectory);
-            if (!dir.exists()) {
-                dir.mkdir();
-            }
-            chmod777(dir); // Unix - allow temp directory RW access to all users.
-            if (!dir.exists() || !dir.isDirectory()) {
-                throw new IOException("Cannot create temp directory " + dir.getAbsolutePath());
-            }
-            tempDir = dir;
-            tempDir.deleteOnExit();
-        }
-        File fileTmp = File.createTempFile(inf.getName() + ".", null, tempDir);
-        fileTmp.deleteOnExit();
-
-        chmod777(fileTmp); // Unix - allow temp file deletion by any user
-        //
-        try (BufferedOutputStream out = new BufferedOutputStream(Files.newOutputStream(fileTmp.toPath())); InputStream in = inf.getStream()) {
-            ioCopy(in, out);
-        }
-        return fileTmp;
-    }
-
-    private static void ioCopy(InputStream in, OutputStream out) throws IOException {
-        byte[] buffer = new byte[1024];
-        int n = 0;
-        while (-1 != (n = in.read(buffer))) {
-            out.write(buffer, 0, n);
-        }
-    }
-
-    private void chmod777(File file) {
-        file.setReadable(true, false);
-        file.setWritable(true, false);
-        file.setExecutable(true, false); // Unix: allow content for dir, redundant for file
     }
 
     // Also called by VM to define Package for classes loaded from the CDS archive
@@ -372,59 +286,16 @@ public class CobbleClassLoader extends ClassLoader {
         }
     }
 
-    /**
-     * Defines a new package by name in this ClassLoader. The attributes
-     * contained in the specified Manifest will be used to obtain package
-     * version and sealing information. For sealed packages, the additional
-     * URL specifies the code source URL from which the package was loaded.
-     * @param name the package name
-     * @param man the Manifest containing package version and sealing
-     * information
-     * @return the newly defined Package object
-     * @throws IllegalArgumentException if the package name duplicates
-     * an existing package either in this class loader or one
-     * of its ancestors
-     */
+    /** 包目录的属性优先，未指定的属性沿用 Manifest 主属性。 */
     protected Package definePackage(String name, Manifest man) throws IllegalArgumentException {
-        String specTitle = null, specVersion = null, specVendor = null;
-        String implTitle = null, implVersion = null, implVendor = null;
-        String sealed = null;
-        URL sealBase = null;
-
-        Attributes attr = man.getMainAttributes();
-        if (attr != null) {
-            specTitle = attr.getValue(Attributes.Name.SPECIFICATION_TITLE);
-            specVersion = attr.getValue(Attributes.Name.SPECIFICATION_VERSION);
-            specVendor = attr.getValue(Attributes.Name.SPECIFICATION_VENDOR);
-            implTitle = attr.getValue(Attributes.Name.IMPLEMENTATION_TITLE);
-            implVersion = attr.getValue(Attributes.Name.IMPLEMENTATION_VERSION);
-            implVendor = attr.getValue(Attributes.Name.IMPLEMENTATION_VENDOR);
-            sealed = attr.getValue(Attributes.Name.SEALED);
+        Attributes attributes = new Attributes(man.getMainAttributes());
+        Attributes overrides = man.getAttributes(name.replace('.', '/') + "/");
+        if (overrides != null) {
+            attributes.putAll(overrides);
         }
-        attr = man.getMainAttributes();
-        if (attr != null) {
-            if (specTitle == null) {
-                specTitle = attr.getValue(Attributes.Name.SPECIFICATION_TITLE);
-            }
-            if (specVersion == null) {
-                specVersion = attr.getValue(Attributes.Name.SPECIFICATION_VERSION);
-            }
-            if (specVendor == null) {
-                specVendor = attr.getValue(Attributes.Name.SPECIFICATION_VENDOR);
-            }
-            if (implTitle == null) {
-                implTitle = attr.getValue(Attributes.Name.IMPLEMENTATION_TITLE);
-            }
-            if (implVersion == null) {
-                implVersion = attr.getValue(Attributes.Name.IMPLEMENTATION_VERSION);
-            }
-            if (implVendor == null) {
-                implVendor = attr.getValue(Attributes.Name.IMPLEMENTATION_VENDOR);
-            }
-            if (sealed == null) {
-                sealed = attr.getValue(Attributes.Name.SEALED);
-            }
-        }
-        return definePackage(name, specTitle, specVersion, specVendor, implTitle, implVersion, implVendor, sealBase);
+        return definePackage(name, attributes.getValue(Attributes.Name.SPECIFICATION_TITLE), //
+                attributes.getValue(Attributes.Name.SPECIFICATION_VERSION), attributes.getValue(Attributes.Name.SPECIFICATION_VENDOR), //
+                attributes.getValue(Attributes.Name.IMPLEMENTATION_TITLE), attributes.getValue(Attributes.Name.IMPLEMENTATION_VERSION), //
+                attributes.getValue(Attributes.Name.IMPLEMENTATION_VENDOR), null);
     }
 }

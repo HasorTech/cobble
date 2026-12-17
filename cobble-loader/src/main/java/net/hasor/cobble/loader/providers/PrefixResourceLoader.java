@@ -10,7 +10,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.net.URL;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 import java.util.jar.Manifest;
@@ -34,65 +33,74 @@ public class PrefixResourceLoader extends AbstractResourceLoader {
         if (prefix == null || prefix.isEmpty()) {
             return "";
         }
-        prefix = prefix.replace('\\', '/');
-        while (prefix.startsWith("/")) {
-            prefix = prefix.substring(1);
-        }
-        if (!prefix.endsWith("/")) {
+        prefix = relativeName(prefix.replace('\\', '/'));
+        if (!prefix.isEmpty() && !prefix.endsWith("/")) {
             prefix = prefix + "/";
         }
         return prefix;
     }
 
     private String withPrefix(String resource) {
+        return this.prefix + relativeName(resource);
+    }
+
+    private static String relativeName(String resource) {
         if (resource == null || resource.isEmpty()) {
-            return this.prefix;
+            return "";
         }
         while (resource.startsWith("/")) {
             resource = resource.substring(1);
-        }
-        return this.prefix + resource;
-    }
-
-    private String withoutPrefix(String resource) {
-        if (resource != null && resource.startsWith(this.prefix)) {
-            return resource.substring(this.prefix.length());
         }
         return resource;
     }
 
     @Override
     public <T> List<T> scanResources(MatchType matchType, Predicate<URI> matcher, Scanner<T> scanner, String[] scanPaths) throws IOException {
-        List<T> result = new ArrayList<>();
-        List<T> found = this.resourceLoader.scanResources(matchType, matcher, event -> {
-            return scanner.found(stripEvent(event));
-        }, prefixedScanPaths(scanPaths));
-        if (found != null) {
-            result.addAll(found);
+        scanPaths = relativePaths(matchType, scanPaths);
+        if (this.prefix.isEmpty()) {
+            return this.resourceLoader.scanResources(matchType, matcher, scanner, scanPaths);
         }
-        return result;
+        return this.resourceLoader.scanResources(MatchType.Prefix, matcher, relativeScanner(matchType, scanner, scanPaths), new String[] { this.prefix });
     }
 
     @Override
     public <T> T scanOneResource(MatchType matchType, Predicate<URI> matcher, Scanner<T> scanner, String[] scanPaths) throws IOException {
-        return this.resourceLoader.scanOneResource(matchType, matcher, event -> {
-            return scanner.found(stripEvent(event));
-        }, prefixedScanPaths(scanPaths));
+        scanPaths = relativePaths(matchType, scanPaths);
+        if (this.prefix.isEmpty()) {
+            return this.resourceLoader.scanOneResource(matchType, matcher, scanner, scanPaths);
+        }
+        return this.resourceLoader.scanOneResource(MatchType.Prefix, matcher, relativeScanner(matchType, scanner, scanPaths), new String[] { this.prefix });
     }
 
-    private String[] prefixedScanPaths(String[] scanPaths) {
+    private static String[] relativePaths(MatchType matchType, String[] scanPaths) {
         if (scanPaths == null) {
             return new String[0];
         }
-        String[] prefixed = new String[scanPaths.length];
-        for (int i = 0; i < scanPaths.length; i++) {
-            prefixed[i] = withPrefix(scanPaths[i]);
+        if (matchType == MatchType.Match || matchType == MatchType.Prefix) {
+            scanPaths = scanPaths.clone();
+            for (int i = 0; i < scanPaths.length; i++) {
+                scanPaths[i] = relativeName(scanPaths[i]);
+            }
         }
-        return prefixed;
+        return scanPaths;
     }
 
-    private ScanEvent stripEvent(ScanEvent event) {
-        return new ScanEvent(withoutPrefix(event.getName()), event.getSize(), event.getResource(), event::getStream);
+    private <T> Scanner<T> relativeScanner(MatchType matchType, Scanner<T> scanner, String[] scanPaths) {
+        Predicate<String>[] tests = buildPredicate(matchType, scanPaths, name -> name);
+        return event -> {
+            String name = event.getName().substring(this.prefix.length());
+            if (name.isEmpty()) {
+                return null;
+            }
+            boolean matched = tests.length == 0;
+            for (Predicate<String> test : tests) {
+                if (test.test(name)) {
+                    matched = true;
+                    break;
+                }
+            }
+            return matched ? scanner.found(new ScanEvent(name, event.getSize(), event.getResource(), event::getStream)) : null;
+        };
     }
 
     @Override

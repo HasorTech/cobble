@@ -15,6 +15,7 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
+import java.util.jar.JarFile;
 import java.util.jar.Manifest;
 import java.util.stream.Collectors;
 import net.hasor.cobble.StringUtils;
@@ -32,7 +33,6 @@ import net.hasor.cobble.loader.Scanner;
  */
 public class PathResourceLoader extends AbstractResourceLoader {
     private final List<File> dirPathList;
-    private       Manifest   manifest = null;
 
     public PathResourceLoader() {
         this(null);
@@ -102,14 +102,13 @@ public class PathResourceLoader extends AbstractResourceLoader {
 
     @Override
     public List<InputStream> getResourcesAsStream(String resource) throws IOException {
-        List<InputStream> result = new ArrayList<>();
-        List<File> resourcePaths = formatResourcePath(resource);
-        for (File file : resourcePaths) {
-            if (file.exists() && file.isFile()) {
-                result.add(Files.newInputStream(file.toPath()));
+        return ResourceStreams.collect(result -> {
+            for (File file : formatResourcePath(resource)) {
+                if (file.exists() && file.isFile()) {
+                    result.add(Files.newInputStream(file.toPath()));
+                }
             }
-        }
-        return result;
+        });
     }
 
     @Override
@@ -149,6 +148,10 @@ public class PathResourceLoader extends AbstractResourceLoader {
                 // 过滤掉：隐藏和不存在的
                 continue;
             }
+            if (fileItem.isDirectory()) {
+                scanDirFile(baseDir, result, fileItem, scanner, scanPaths, matchOnce);
+                continue;
+            }
 
             String resourceName = fileItem.getAbsolutePath().substring(baseDir.getAbsolutePath().length() + 1);
             if (SystemUtils.isWindows()) {
@@ -157,11 +160,6 @@ public class PathResourceLoader extends AbstractResourceLoader {
 
             if (!testFound(resourceName, scanPaths)) {
                 // 匹配失败
-                continue;
-            }
-            if (fileItem.isDirectory()) {
-                // 目录继续向下搜索
-                scanDirFile(baseDir, result, fileItem, scanner, scanPaths, matchOnce);
                 continue;
             }
             ESupplier<InputStream, IOException> inputStream = () -> {
@@ -209,16 +207,21 @@ public class PathResourceLoader extends AbstractResourceLoader {
 
     @Override
     public Manifest getManifest(String resource) throws IOException {
-        if (manifest != null) {
-            return manifest;
+        if (resource == null || resource.isEmpty()) {
+            return null;
         }
-        for (File file : dirPathList) {
-            if (file.exists() && file.isFile() && file.getName().equalsIgnoreCase("MANIFEST.MF")) {
-                try (InputStream inputStream = Files.newInputStream(file.toPath())) {
-                    manifest = new Manifest(inputStream);
-                }
+        for (File baseDir : this.dirPathList) {
+            if (!new File(baseDir, resource).isFile()) {
+                continue;
+            }
+            File file = new File(baseDir, JarFile.MANIFEST_NAME);
+            if (!file.isFile()) {
+                return null;
+            }
+            try (InputStream inputStream = Files.newInputStream(file.toPath())) {
+                return new Manifest(inputStream);
             }
         }
-        return manifest;
+        return null;
     }
 }

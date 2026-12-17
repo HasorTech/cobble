@@ -270,12 +270,14 @@ class JarFileEntries implements CentralDirectoryVisitor, Iterable<JarEntry> {
     @SuppressWarnings("unchecked")
     private <T extends FileHeader> T getEntry(int index, Class<T> type, boolean cacheEntry, AsciiBytes nameAlias) {
         try {
-            FileHeader cached = this.entriesCache.get(index);
+            // A versioned entry may be requested by either its logical or its physical name.
+            boolean alias = nameAlias != null && type == JarEntry.class;
+            FileHeader cached = alias ? null : this.entriesCache.get(index);
             FileHeader entry = (cached != null) ? cached : CentralDirectoryFileHeader.fromRandomFile(this.centralDirectoryData, this.centralDirectoryOffsets[index], this.filter);
             if (CentralDirectoryFileHeader.class.equals(entry.getClass()) && type.equals(JarEntry.class)) {
                 entry = new JarEntry(this.jarFile, index, (CentralDirectoryFileHeader) entry, nameAlias);
             }
-            if (cacheEntry && cached != entry) {
+            if (cacheEntry && !alias && cached != entry) {
                 this.entriesCache.put(index, entry);
             }
             return (T) entry;
@@ -299,7 +301,7 @@ class JarFileEntries implements CentralDirectoryVisitor, Iterable<JarEntry> {
         this.entriesCache.clear();
     }
 
-    private AsciiBytes applyFilter(AsciiBytes name) {
+    AsciiBytes applyFilter(AsciiBytes name) {
         return (this.filter != null) ? this.filter.apply(name) : name;
     }
 

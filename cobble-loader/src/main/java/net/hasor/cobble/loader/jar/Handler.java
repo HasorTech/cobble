@@ -318,7 +318,7 @@ public class Handler extends URLStreamHandler {
             File file = new File(URI.create(name));
             Map<File, JarFile> cache = rootFileCache.get();
             JarFile result = (cache != null) ? cache.get(file) : null;
-            if (result == null) {
+            if (result == null || result.isClosed()) {
                 result = new JarFile(file);
                 addToRootFileCache(file, result);
             }

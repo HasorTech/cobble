@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import net.hasor.cobble.StringUtils;
 import net.hasor.cobble.loader.ClassMatcher.ClassInfo;
 import net.hasor.cobble.loader.ClassMatcher.ClassMatcherContext;
 import org.objectweb.asm.AnnotationVisitor;
@@ -38,24 +39,18 @@ public class CobbleResourceScanner {
      * @return 返回扫描结果。
      */
     public Set<String> getClassNamesSet(String[] loadPackages, ClassMatcher matcher) {
-        checkLoadPackages(loadPackages);
-        String[] packages = new String[loadPackages.length];
-        for (int i = 0; i < loadPackages.length; i++) {
-            packages[i] = loadPackages[i].replace(".", "/");
-        }
+        String[] packages = packagePrefixes(loadPackages);
         try {
             List<String> classes = this.loader.scanResources(MatchType.Prefix, event -> {
-                String className = event.getName();
-                if (!className.endsWith(".class")) {
+                String name = event.getName();
+                if (!name.endsWith(".class")) {
                     return null;
-                } else {
-                    className = className.substring(0, className.length() - 6);
-                    className = className.replace("/", ".");
-                    try {
-                        return testAndLoad(className, matcher);
-                    } catch (ClassNotFoundException e) {
-                        throw new IOException(e);
-                    }
+                }
+                String className = name.substring(0, name.length() - 6).replace('/', '.');
+                try {
+                    return testAndLoad(className, matcher);
+                } catch (ClassNotFoundException e) {
+                    throw new IOException(e);
                 }
             }, packages);
             return new HashSet<>(classes);
@@ -64,35 +59,26 @@ public class CobbleResourceScanner {
         }
     }
 
-    private void checkLoadPackages(String[] loadPackages) {
+    private String[] packagePrefixes(String[] loadPackages) {
         if (loadPackages == null || loadPackages.length == 0) {
             throw new IllegalArgumentException("Class scan requires at least one package.");
         }
-        for (String loadPackage : loadPackages) {
-            if (loadPackage == null) {
+        String[] prefixes = new String[loadPackages.length];
+        for (int i = 0; i < loadPackages.length; i++) {
+            String path = StringUtils.strip(StringUtils.trimToEmpty(loadPackages[i]).replace('.', '/'), "/");
+            if (path.isBlank()) {
                 throw new IllegalArgumentException("Class scan package cannot be root.");
             }
-            String scanPath = loadPackage.trim().replace('.', '/');
-            while (scanPath.startsWith("/")) {
-                scanPath = scanPath.substring(1);
-            }
-            if (scanPath.isBlank() || ".".equals(scanPath)) {
-                throw new IllegalArgumentException("Class scan package cannot be root.");
-            }
+            // 包名必须在目录边界结束，避免扫描 app 时也命中 apple。
+            prefixes[i] = path + "/";
         }
+        return prefixes;
     }
 
     protected String testAndLoad(String className, ClassMatcher matcher) throws IOException, ClassNotFoundException {
-        ClassInfo classInfo = null;
-        if (this.classInfoMap.containsKey(className)) {
-            classInfo = this.classInfoMap.get(className);
-        }
+        ClassInfo classInfo = loadClassInfo(className);
         if (classInfo == null) {
-            classInfo = loadClassInfo(className);
-            if (classInfo == null) {
-                return null;
-            }
-            this.classInfoMap.put(className, classInfo);
+            return null;
         }
 
         ClassMatcherContext context = new ClassMatcherContext(classInfo) {
@@ -102,31 +88,59 @@ public class CobbleResourceScanner {
                 return loadClassInfo(className);
             }
         };
-        if (matcher.matcher(context)) {
-            return className;
-        } else {
-            return null;
-        }
+        return matcher.matcher(context) ? className : null;
     }
 
     /** 分析类的字节码，分析过程中会递归解析父类和实现的接口 */
     public ClassInfo loadClassInfo(String className) throws IOException {
-        try (InputStream classStream = this.loader.getResourceAsStream(className.replace('.', '/') + ".class")) {
-            if (classStream == null) {
+        return loadClassInfo(className, new HashSet<>());
+    }
+
+    private ClassInfo loadClassInfo(String className, Set<String> visiting) throws IOException {
+        ClassInfo cached = this.classInfoMap.get(className);
+        if (cached != null) {
+            return cached;
+        }
+        if (!visiting.add(className)) {
+            throw new IOException("Circular class hierarchy: " + className);
+        }
+
+        ClassInfo info;
+        try (InputStream stream = this.loader.getResourceAsStream(className.replace('.', '/') + ".class")) {
+            if (stream == null) {
+                visiting.remove(className);
                 return null;
-            } else {
-                return loadClassInfo(className, classStream);
+            }
+            info = readClassInfo(new ClassReader(stream));
+        }
+
+        // 父类型的 castType 已包含其完整继承链，菱形继承只解析一次公共祖先。
+        Set<String> types = new TreeSet<>();
+        types.add(info.className);
+        if (info.superName != null) {
+            addParentTypes(info.superName, types, visiting);
+        }
+        for (String face : info.interFaces) {
+            addParentTypes(face, types, visiting);
+        }
+        info.castType = types.toArray(new String[0]);
+        visiting.remove(className);
+        this.classInfoMap.putIfAbsent(className, info);
+        return info;
+    }
+
+    private void addParentTypes(String name, Set<String> types, Set<String> visiting) throws IOException {
+        if (types.add(name)) {
+            ClassInfo parent = loadClassInfo(name, visiting);
+            if (parent != null) {
+                Collections.addAll(types, parent.castType);
             }
         }
     }
 
-    /** 分析类的字节码，分析过程中会递归解析父类和实现的接口 */
-    private ClassInfo loadClassInfo(String className, final InputStream inStream) throws IOException {
-        /* use ClassReader read basic info. */
-        ClassReader classReader = new ClassReader(inStream);
-
-        /* read className, parentType, interfaces、annos */
-        final ClassInfo info = new ClassInfo();
+    private ClassInfo readClassInfo(ClassReader classReader) {
+        ClassInfo info = new ClassInfo();
+        List<String> annotations = new ArrayList<>();
         classReader.accept(new ClassVisitor(Opcodes.ASM9) {
 
             @Override
@@ -144,66 +158,11 @@ public class CobbleResourceScanner {
 
             @Override
             public AnnotationVisitor visitAnnotation(final String desc, final boolean visible) {
-                /* convert "Ljava/lang/Object;" to "java/lang/Object" */
-                String[] annoArrays = info.annos == null ? new String[0] : info.annos;
-                String[] newAnnoArrays = new String[annoArrays.length + 1];
-                System.arraycopy(annoArrays, 0, newAnnoArrays, 0, annoArrays.length);
-
-                String annnoType = desc.substring(1, desc.length() - 1);
-                newAnnoArrays[newAnnoArrays.length - 1] = annnoType.replace('/', '.');
-                info.annos = newAnnoArrays;
-                return super.visitAnnotation(desc, visible);
+                annotations.add(desc.substring(1, desc.length() - 1).replace('/', '.'));
+                return null;
             }
         }, ClassReader.SKIP_CODE);
-
-        /* parents */
-        if (info.superName != null) {
-            try (InputStream superStream = this.loader.getResourceAsStream(info.superName.replace('.', '/') + ".class")) {
-                if (superStream != null) {
-                    this.loadClassInfo(info.superName, superStream);//加载父类
-                }
-            }
-        }
-
-        /* interfaces */
-        for (String faces : info.interFaces) {
-            try (InputStream superStream = this.loader.getResourceAsStream(faces.replace('.', '/') + ".class")) {
-                if (superStream != null) {
-                    this.loadClassInfo(faces, superStream);//load parent
-                }
-            }
-        }
-        /* 六、类型链 */
-        Set<String> castTypeList = new TreeSet<>();/* 可转换的类型 */
-        String superName = info.superName;
-        addCastTypeList(info, castTypeList);//this
-
-        if (superName != null) {
-            while (superName != null && this.classInfoMap.containsKey(superName)) {
-                ClassInfo superInfo = this.classInfoMap.get(superName);
-                addCastTypeList(superInfo, castTypeList);//super
-                superName = superInfo.superName;
-            }
-        }
-        info.castType = castTypeList.toArray(new String[0]);
-
-        this.classInfoMap.put(info.className, info);
+        info.annos = annotations.toArray(new String[0]);
         return info;
-    }
-
-    private void addCastTypeList(final ClassInfo info, final Set<String> addTo) {
-        if (info == null) {
-            return;
-        }
-        addTo.add(info.className);
-        if (info.superName != null) {
-            addTo.add(info.superName);
-        }
-        if (info.interFaces != null) {
-            for (String atFaces : info.interFaces) {
-                addTo.add(atFaces);
-                this.addCastTypeList(this.classInfoMap.get(atFaces), addTo);
-            }
-        }
     }
 }

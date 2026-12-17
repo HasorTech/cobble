@@ -6,7 +6,9 @@
  * https://www.apache.org/licenses/LICENSE-2.0
  */
 package net.hasor.cobble.loader.jar;
-import java.io.*;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.InputStream;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
 import java.security.Permission;
@@ -18,8 +20,8 @@ import java.security.Permission;
  * @author Rostyslav Dudka
  */
 final class JarURLConnection extends java.net.JarURLConnection {
-    private static final ThreadLocal<Boolean>  useFastExceptions        = new ThreadLocal<>();
-    private static final FileNotFoundException FILE_NOT_FOUND_EXCEPTION = new FileNotFoundException("Jar file or entry not found");
+    private static final ThreadLocal<Boolean>  useFastExceptions              = new ThreadLocal<>();
+    private static final FileNotFoundException FILE_NOT_FOUND_EXCEPTION       = new FileNotFoundException("Jar file or entry not found");
     private static final IllegalStateException NOT_FOUND_CONNECTION_EXCEPTION = new IllegalStateException(FILE_NOT_FOUND_EXCEPTION);
     private static final String                SEPARATOR                      = "!/";
     private static final URL                   EMPTY_JAR_URL;
@@ -156,10 +158,10 @@ final class JarURLConnection extends java.net.JarURLConnection {
         }
         try {
             if (this.jarEntryName.isEmpty()) {
-                return this.jarFile.size();
+                return JarFileWrapper.unwrap(this.jarFile).getData().getSize();
             }
             java.util.jar.JarEntry entry = getJarEntry();
-            return (entry != null) ? (int) entry.getSize() : -1;
+            return (entry != null) ? entry.getSize() : -1;
         } catch (IOException ex) {
             return -1;
         }
@@ -206,7 +208,7 @@ final class JarURLConnection extends java.net.JarURLConnection {
 
     static JarURLConnection get(URL url, JarFile jarFile) throws IOException {
         StringSequence spec = new StringSequence(url.getFile());
-        int index = indexOfRootSpec(spec, jarFile.getPathFromRoot());
+        int index = indexOfRootSpec(spec, jarFile.getUrlPathFromRoot());
         if (index == -1) {
             return (Boolean.TRUE.equals(useFastExceptions.get()) ? NOT_FOUND_CONNECTION : new JarURLConnection(url, null, EMPTY_JAR_ENTRY_NAME));
         }
@@ -265,39 +267,8 @@ final class JarURLConnection extends java.net.JarURLConnection {
             if (source.isEmpty() || (source.indexOf('%') < 0)) {
                 return source;
             }
-            ByteArrayOutputStream bos = new ByteArrayOutputStream(source.length());
-            write(source.toString(), bos);
-            // AsciiBytes is what is used to store the JarEntries so make it symmetric
-            return new StringSequence(AsciiBytes.toString(bos.toByteArray()));
-        }
-
-        private void write(String source, ByteArrayOutputStream outputStream) {
-            int length = source.length();
-            for (int i = 0; i < length; i++) {
-                int c = source.charAt(i);
-                if (c > 127) {
-                    String encoded = URLEncoder.encode(String.valueOf((char) c), StandardCharsets.UTF_8);
-                    write(encoded, outputStream);
-                } else {
-                    if (c == '%') {
-                        if ((i + 2) >= length) {
-                            throw new IllegalArgumentException("Invalid encoded sequence \"" + source.substring(i) + "\"");
-                        }
-                        c = decodeEscapeSequence(source, i);
-                        i += 2;
-                    }
-                    outputStream.write(c);
-                }
-            }
-        }
-
-        private char decodeEscapeSequence(String source, int i) {
-            int hi = Character.digit(source.charAt(i + 1), 16);
-            int lo = Character.digit(source.charAt(i + 2), 16);
-            if (hi == -1 || lo == -1) {
-                throw new IllegalArgumentException("Invalid encoded sequence \"" + source.substring(i) + "\"");
-            }
-            return ((char) ((hi << 4) + lo));
+            // '+' is literal in a URL path, while URLDecoder treats it as a space.
+            return new StringSequence(URLDecoder.decode(source.toString().replace("+", "%2B"), StandardCharsets.UTF_8));
         }
 
         CharSequence toCharSequence() {

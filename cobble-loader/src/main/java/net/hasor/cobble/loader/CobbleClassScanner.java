@@ -21,8 +21,7 @@ public class CobbleClassScanner extends CobbleResourceScanner {
 
     /** Scanner using ClassPathResourceLoader scan,load class using new ClassLoader */
     public CobbleClassScanner(ClassLoader parent) {
-        super(new ClassPathResourceLoader());
-        this.classLoader = this.loader.toClassLoader(parent);
+        this(parent, parent == null ? new ClassPathResourceLoader() : new ClassPathResourceLoader(parent));
     }
 
     /** Scanner using ClassPathResourceLoader scan,load class using new ClassLoader */
@@ -49,33 +48,13 @@ public class CobbleClassScanner extends CobbleResourceScanner {
      * @return 返回扫描结果。
      */
     public Set<Class<?>> getClassSet(String[] loadPackages, Class<?> matcherType) {
-        return this.getClassSet(loadPackages, context -> {
-            ClassMatcher.ClassInfo classInfo = context.getClassInfo();
-            String matcherTypeName = matcherType.getName();
-
-            if (classInfo != null) {
-                if (matcherType.isAnnotation()) {
-                    for (String anno : classInfo.annos) {
-                        if (anno.equals(matcherTypeName)) {
-                            return true;
-                        }
-                    }
-                } else if (matcherType.isInterface()) {
-                    for (String anno : classInfo.interFaces) {
-                        if (anno.equals(matcherTypeName)) {
-                            return true;
-                        }
-                    }
-                } else {
-                    for (String castType : classInfo.castType) {
-                        if (castType.equals(matcherTypeName)) {
-                            return true;
-                        }
-                    }
-                }
-            }
-            return false;
-        });
+        if (matcherType.isAnnotation()) {
+            return getClassSet(loadPackages, ClassMatchers.annotatedWith(matcherType));
+        }
+        if (matcherType.isInterface()) {
+            return getClassSet(loadPackages, ClassMatchers.subClassesOf(matcherType));
+        }
+        return getClassSet(loadPackages, ClassMatchers.featureWith(matcherType));
     }
 
     /**

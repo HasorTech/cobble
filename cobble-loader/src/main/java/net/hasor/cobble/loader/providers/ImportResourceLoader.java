@@ -72,54 +72,32 @@ public class ImportResourceLoader extends AbstractResourceLoader implements Merg
     }
 
     protected Iterator<LoaderWrap> getAllLoader() {
-        return this.packageLoaders.values().stream().flatMap(Collection::stream).iterator();
-    }
-
-    private void mergeInto(List<LoaderWrap> form, List<LoaderWrap> into) {
-        if (form == null || form.isEmpty()) {
-            return;
-        }
-
-        for (LoaderWrap wrap : form) {
-            if (!into.contains(wrap)) {
-                into.add(wrap);
+        Map<Integer, Set<LoaderWrap>> byOrder = new TreeMap<>();
+        for (List<LoaderWrap> loaders : this.packageLoaders.values()) {
+            for (LoaderWrap wrap : loaders) {
+                byOrder.computeIfAbsent(wrap.order, key -> new LinkedHashSet<>()).add(wrap);
             }
         }
+        return byOrder.values().stream().flatMap(Collection::stream).iterator();
+    }
+
+    private static boolean matchesImport(String path, String resource) {
+        if (path.isEmpty() || path.equals(resource)) {
+            return true;
+        }
+        return resource.startsWith(path) && (path.endsWith("/") || resource.charAt(path.length()) == '/');
     }
 
     protected Iterator<LoaderWrap> getLoader(String resource) {
-        String fmtResource = pathOrResource(resource);
-        if (fmtResource.isEmpty()) {
-            return getAllLoader();
-        }
-
+        String name = pathOrResource(resource);
         List<LoaderWrap> loaders = new ArrayList<>();
-
-        for (String resourceItem : this.packageLoaders.keySet()) {
-            if (resourceItem == null || !resource.startsWith(resourceItem)) {
-                continue;
+        this.packageLoaders.forEach((path, registered) -> {
+            if (name.isEmpty() || matchesImport(path, name)) {
+                loaders.addAll(registered);
             }
-
-            String tmpResourceItem = resourceItem;
-            int index = tmpResourceItem.lastIndexOf("/");
-
-            while (true) {
-                mergeInto(this.packageLoaders.get(tmpResourceItem), loaders);
-
-                index = tmpResourceItem.lastIndexOf("/", index);
-                if (index == -1) {
-                    mergeInto(this.packageLoaders.get(tmpResourceItem), loaders);
-                    break;
-                } else {
-                    tmpResourceItem = tmpResourceItem.substring(0, index);
-                }
-            }
-        }
-
-        mergeInto(this.packageLoaders.get(""), loaders);
+        });
         Collections.sort(loaders);
-
-        return loaders.iterator();
+        return new LinkedHashSet<>(loaders).iterator();
     }
 
     @Override
@@ -134,27 +112,39 @@ public class ImportResourceLoader extends AbstractResourceLoader implements Merg
         return null;
     }
 
-    private <T> Scanner<T> scannerProxy(Scanner<T> scanner) {
-        final Set<String> allPackages = this.getAllPackages();
+    private <T> Scanner<T> scannerProxy(LoaderWrap source, Scanner<T> scanner) {
+        Map<String, Integer> imports = new HashMap<>();
+        this.packageLoaders.forEach((path, registered) -> {
+            int index = registered.indexOf(source);
+            if (index >= 0) {
+                imports.put(path, registered.get(index).order);
+            }
+        });
         return event -> {
-            for (String has : allPackages) {
-                if (event.getName().startsWith(has)) {
-                    return scanner.found(event);
+            // 导入范围重叠时，同一加载器仅按最先匹配的优先级回调一次。
+            boolean matched = false;
+            for (Map.Entry<String, Integer> entry : imports.entrySet()) {
+                if (matchesImport(entry.getKey(), event.getName())) {
+                    if (entry.getValue() < source.order) {
+                        return null;
+                    }
+                    if (entry.getValue() == source.order) {
+                        matched = true;
+                    }
                 }
             }
-            return null;
+            return matched ? scanner.found(event) : null;
         };
     }
 
     @Override
     public <T> List<T> scanResources(MatchType matchType, Predicate<URI> matcher, Scanner<T> scanner, String[] scanPaths) throws IOException {
         Iterator<LoaderWrap> loaders = getAllLoader();
-        Scanner<T> scannerProxy = scannerProxy(scanner);
         List<T> result = new ArrayList<>();
 
         while (loaders.hasNext()) {
             LoaderWrap loader = loaders.next();
-            List<T> foundResources = loader.loader.scanResources(matchType, matcher, scannerProxy, scanPaths);
+            List<T> foundResources = loader.loader.scanResources(matchType, matcher, scannerProxy(loader, scanner), scanPaths);
             if (foundResources != null) {
                 result.addAll(foundResources);
             }
@@ -164,10 +154,10 @@ public class ImportResourceLoader extends AbstractResourceLoader implements Merg
 
     @Override
     public <T> T scanOneResource(MatchType matchType, Predicate<URI> matcher, Scanner<T> scanner, String[] scanPaths) throws IOException {
-        Scanner<T> scannerProxy = scannerProxy(scanner);
         Iterator<LoaderWrap> loaders = getAllLoader();
         while (loaders.hasNext()) {
-            T result = loaders.next().loader.scanOneResource(matchType, matcher, scannerProxy, scanPaths);
+            LoaderWrap loader = loaders.next();
+            T result = loader.loader.scanOneResource(matchType, matcher, scannerProxy(loader, scanner), scanPaths);
             if (result != null) {
                 return result;
             }
@@ -228,15 +218,15 @@ public class ImportResourceLoader extends AbstractResourceLoader implements Merg
 
     @Override
     public List<InputStream> getResourcesAsStream(String resource) throws IOException {
-        List<InputStream> result = new ArrayList<>();
-        Iterator<LoaderWrap> loaders = getLoader(resource);
-        while (loaders.hasNext()) {
-            List<InputStream> resourceStreams = loaders.next().loader.getResourcesAsStream(resource);
-            if (resourceStreams != null && !resourceStreams.isEmpty()) {
-                result.addAll(resourceStreams);
+        return ResourceStreams.collect(result -> {
+            Iterator<LoaderWrap> loaders = getLoader(resource);
+            while (loaders.hasNext()) {
+                List<InputStream> resourceStreams = loaders.next().loader.getResourcesAsStream(resource);
+                if (resourceStreams != null && !resourceStreams.isEmpty()) {
+                    result.addAll(resourceStreams);
+                }
             }
-        }
-        return result;
+        });
     }
 
     @Override
@@ -262,7 +252,7 @@ public class ImportResourceLoader extends AbstractResourceLoader implements Merg
 
         @Override
         public boolean equals(Object o) {
-            return Objects.equals(o, this.loader);
+            return o instanceof LoaderWrap other && Objects.equals(other.loader, this.loader);
         }
 
         @Override

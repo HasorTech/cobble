@@ -12,6 +12,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.lang.ref.SoftReference;
 import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLStreamHandler;
 import java.net.URLStreamHandlerFactory;
@@ -48,13 +50,14 @@ public class JarFile extends AbstractJarFile implements Iterable<java.util.jar.J
     private static final String                  READ_ACTION              = "read";
     private final        RandomFile              rootFile;
     private final        String                  pathFromRoot;
+    private final        String                  urlPathFromRoot;
     private final        RandomFile              data;
     private final        JarFileType             type;
     private              URL                     url;
-    private       String             urlString;
-    private final JarFileEntries     entries;
-    private final Supplier<Manifest> manifestSupplier;
-    private       SoftReference<Manifest> manifest;
+    private              String                  urlString;
+    private final        JarFileEntries          entries;
+    private final        Supplier<Manifest>      manifestSupplier;
+    private              SoftReference<Manifest> manifest;
     private              boolean                 signed;
     private              String                  comment;
     private volatile     boolean                 closed;
@@ -65,7 +68,8 @@ public class JarFile extends AbstractJarFile implements Iterable<java.util.jar.J
      * @throws IOException if the file cannot be read
      */
     public JarFile(File file) throws IOException {
-        this(new RandomFile(file));
+        // The superclass validates the ZIP before our constructor can close any handles.
+        this(new RandomFile(file, false));
     }
 
     /**
@@ -95,14 +99,19 @@ public class JarFile extends AbstractJarFile implements Iterable<java.util.jar.J
         super.close();
         this.rootFile = rootFile;
         this.pathFromRoot = pathFromRoot;
+        this.urlPathFromRoot = pathFromRoot.isEmpty() ? "" : encodePath(pathFromRoot);
         CentralDirectoryParser parser = new CentralDirectoryParser();
         this.entries = parser.addVisitor(new JarFileEntries(this, filter));
         this.type = type;
         parser.addVisitor(centralDirectoryVisitor());
         try {
             this.data = parser.parse(data, filter == null);
-        } catch (RuntimeException ex) {
-            close();
+        } catch (IOException | RuntimeException ex) {
+            try {
+                close();
+            } catch (IOException closeFailure) {
+                ex.addSuppressed(closeFailure);
+            }
             throw ex;
         }
         this.manifestSupplier = (manifestSupplier != null) ? manifestSupplier : () -> {
@@ -153,6 +162,7 @@ public class JarFile extends AbstractJarFile implements Iterable<java.util.jar.J
 
     @Override
     public Manifest getManifest() throws IOException {
+        ensureOpen();
         Manifest manifest = (this.manifest != null) ? this.manifest.get() : null;
         if (manifest == null) {
             try {
@@ -167,7 +177,7 @@ public class JarFile extends AbstractJarFile implements Iterable<java.util.jar.J
 
     @Override
     public Enumeration<java.util.jar.JarEntry> entries() {
-        return new JarEntryEnumeration(this.entries.iterator());
+        return new JarEntryEnumeration(this.entries.iterator(this::ensureOpen));
     }
 
     @Override
@@ -188,6 +198,7 @@ public class JarFile extends AbstractJarFile implements Iterable<java.util.jar.J
     }
 
     public JarEntry getJarEntry(CharSequence name) {
+        ensureOpen();
         return this.entries.getEntry(name);
     }
 
@@ -197,6 +208,7 @@ public class JarFile extends AbstractJarFile implements Iterable<java.util.jar.J
     }
 
     public boolean containsEntry(String name) {
+        ensureOpen();
         return this.entries.containsEntry(name);
     }
 
@@ -208,19 +220,21 @@ public class JarFile extends AbstractJarFile implements Iterable<java.util.jar.J
 
     @Override
     InputStream getInputStream() throws IOException {
+        ensureOpen();
         return this.data.getInputStream();
     }
 
     @Override
     public synchronized InputStream getInputStream(ZipEntry entry) throws IOException {
         ensureOpen();
-        if (entry instanceof JarEntry) {
-            return this.entries.getInputStream((JarEntry) entry);
+        if (entry instanceof JarEntry jarEntry && jarEntry.belongsTo(this)) {
+            return this.entries.getInputStream(jarEntry);
         }
         return getInputStream((entry != null) ? entry.getName() : null);
     }
 
     InputStream getInputStream(String name) throws IOException {
+        ensureOpen();
         return this.entries.getInputStream(name);
     }
 
@@ -231,7 +245,15 @@ public class JarFile extends AbstractJarFile implements Iterable<java.util.jar.J
      * @throws IOException if the nested jar file cannot be read
      */
     public synchronized JarFile getNestedJarFile(ZipEntry entry) throws IOException {
-        return getNestedJarFile((JarEntry) entry);
+        ensureOpen();
+        if (entry instanceof JarEntry jarEntry && jarEntry.belongsTo(this)) {
+            return createJarFileFromEntry(jarEntry);
+        }
+        JarEntry local = getJarEntry(entry.getName());
+        if (local == null) {
+            throw new IOException("Jar entry not found: " + entry.getName());
+        }
+        return createJarFileFromEntry(local);
     }
 
     /**
@@ -241,29 +263,30 @@ public class JarFile extends AbstractJarFile implements Iterable<java.util.jar.J
      * @throws IOException if the nested jar file cannot be read
      */
     public synchronized JarFile getNestedJarFile(JarEntry entry) throws IOException {
+        return getNestedJarFile((ZipEntry) entry);
+    }
+
+    private JarFile createJarFileFromEntry(JarEntry entry) throws IOException {
         try {
-            return createJarFileFromEntry(entry);
+            if (entry.isDirectory()) {
+                return createJarFileFromDirectoryEntry(entry);
+            }
+            return createJarFileFromFileEntry(entry);
         } catch (Exception ex) {
             throw new IOException("Unable to open nested jar file '" + entry.getName() + "'", ex);
         }
     }
 
-    private JarFile createJarFileFromEntry(JarEntry entry) throws IOException {
-        if (entry.isDirectory()) {
-            return createJarFileFromDirectoryEntry(entry);
-        }
-        return createJarFileFromFileEntry(entry);
-    }
-
     private JarFile createJarFileFromDirectoryEntry(JarEntry entry) throws IOException {
         AsciiBytes name = entry.getAsciiBytesName();
         JarEntryFilter filter = (candidate) -> {
-            if (candidate.startsWith(name) && !candidate.equals(name)) {
+            candidate = this.entries.applyFilter(candidate);
+            if (candidate != null && candidate.startsWith(name) && !candidate.equals(name)) {
                 return candidate.substring(name.length());
             }
             return null;
         };
-        return new JarFile(this.rootFile, this.pathFromRoot + "!/" + entry.getName().substring(0, name.length() - 1), this.data, filter, JarFileType.NESTED_DIRECTORY, this.manifestSupplier);
+        return new JarFile(this.rootFile, this.pathFromRoot + "!/" + entry.getName().substring(0, entry.getName().length() - 1), this.data, filter, JarFileType.NESTED_DIRECTORY, this.manifestSupplier);
     }
 
     private JarFile createJarFileFromFileEntry(JarEntry entry) throws IOException {
@@ -293,18 +316,18 @@ public class JarFile extends AbstractJarFile implements Iterable<java.util.jar.J
         }
         this.closed = true;
         if (this.type == JarFileType.DIRECT) {
-            this.rootFile.close();
+            this.rootFile.closePermanently();
         }
     }
 
     private void ensureOpen() {
-        if (this.closed) {
+        if (isClosed()) {
             throw new IllegalStateException("zip file closed");
         }
     }
 
     boolean isClosed() {
-        return this.closed;
+        return this.closed || this.rootFile.isPermanentlyClosed();
     }
 
     String getUrlString() throws MalformedURLException {
@@ -317,11 +340,29 @@ public class JarFile extends AbstractJarFile implements Iterable<java.util.jar.J
     @Override
     public URL getUrl() throws MalformedURLException {
         if (this.url == null) {
-            String file = this.rootFile.getFile().toURI() + this.pathFromRoot + "!/";
+            String file = this.rootFile.getFile().toURI().toString().replace("!/", "%21/");
             file = file.replace("file:////", "file://"); // Fix UNC paths
-            this.url = new URL("jar", "", -1, file, new Handler(this));
+            this.url = new URL("jar", "", -1, file + this.urlPathFromRoot + "!/", new Handler(this));
         }
         return this.url;
+    }
+
+    String getUrlPathFromRoot() {
+        return this.urlPathFromRoot;
+    }
+
+    /** Return a URL for an entry whose name is the unescaped path in the archive. */
+    public static URL getEntryUrl(URL jarRoot, ZipEntry entry) throws MalformedURLException {
+        String path = encodePath(entry.getName()).replace("!/", "%21/").replace(":", "%3A");
+        return new URL(jarRoot, path);
+    }
+
+    private static String encodePath(String path) throws MalformedURLException {
+        try {
+            return new URI(null, null, "/" + path, null).getRawPath().substring(1);
+        } catch (URISyntaxException ex) {
+            throw (MalformedURLException) new MalformedURLException(ex.getMessage()).initCause(ex);
+        }
     }
 
     @Override
@@ -339,6 +380,7 @@ public class JarFile extends AbstractJarFile implements Iterable<java.util.jar.J
     }
 
     JarEntryCertification getCertification(JarEntry entry) {
+        ensureOpen();
         try {
             return this.entries.getCertification(entry);
         } catch (IOException ex) {
@@ -360,18 +402,18 @@ public class JarFile extends AbstractJarFile implements Iterable<java.util.jar.J
     }
 
     /** An {@link Enumeration} on {@linkplain java.util.jar.JarEntry jar entries}. */
-        private record JarEntryEnumeration(Iterator<JarEntry> iterator) implements Enumeration<java.util.jar.JarEntry> {
+    private record JarEntryEnumeration(Iterator<JarEntry> iterator) implements Enumeration<java.util.jar.JarEntry> {
 
         @Override
-            public boolean hasMoreElements() {
-                return this.iterator.hasNext();
-            }
-
-            @Override
-            public java.util.jar.JarEntry nextElement() {
-                return this.iterator.next();
-            }
+        public boolean hasMoreElements() {
+            return this.iterator.hasNext();
         }
+
+        @Override
+        public java.util.jar.JarEntry nextElement() {
+            return this.iterator.next();
+        }
+    }
 
     /**
      * Register a {@literal 'java.protocol.handler.pkgs'} property so that a

@@ -110,28 +110,26 @@ public class ExportResourceLoader extends AbstractResourceLoader {
 
     @Override
     public <T> List<T> scanResources(MatchType matchType, Predicate<URI> matcher, Scanner<T> scanner, String[] scanPaths) throws IOException {
-        if (scanPaths.length == 0) {
-            scanPaths = this.exportPathSet.toArray(new String[0]);
-        } else {
-            scanPaths = Arrays.stream(scanPaths).filter(this::testPath).toArray(String[]::new);
-        }
-        if (scanPaths.length == 0) {
+        if (!this.exportAll && this.exportPathSet.isEmpty()) {
             return Collections.emptyList();
         }
-        return this.resourceLoader.scanResources(matchType, matcher, scanner, scanPaths);
+        if (!this.exportAll && scanPaths.length == 0) {
+            matchType = MatchType.Prefix;
+            scanPaths = this.exportPathSet.toArray(new String[0]);
+        }
+        return this.resourceLoader.scanResources(matchType, matcher, event -> testPath(event.getName()) ? scanner.found(event) : null, scanPaths);
     }
 
     @Override
     public <T> T scanOneResource(MatchType matchType, Predicate<URI> matcher, Scanner<T> scanner, String[] scanPaths) throws IOException {
-        if (scanPaths.length == 0) {
-            scanPaths = this.exportPathSet.toArray(new String[0]);
-        } else {
-            scanPaths = Arrays.stream(scanPaths).filter(this::testPath).toArray(String[]::new);
-        }
-        if (scanPaths.length == 0) {
+        if (!this.exportAll && this.exportPathSet.isEmpty()) {
             return null;
         }
-        return this.resourceLoader.scanOneResource(matchType, matcher, scanner, scanPaths);
+        if (!this.exportAll && scanPaths.length == 0) {
+            matchType = MatchType.Prefix;
+            scanPaths = this.exportPathSet.toArray(new String[0]);
+        }
+        return this.resourceLoader.scanOneResource(matchType, matcher, event -> testPath(event.getName()) ? scanner.found(event) : null, scanPaths);
     }
 
     @Override
@@ -184,7 +182,7 @@ public class ExportResourceLoader extends AbstractResourceLoader {
 
     @Override
     public Manifest getManifest(String resource) throws IOException {
-        return resourceLoader.getManifest(resource);
+        return testPath(resource) ? this.resourceLoader.getManifest(resource) : null;
     }
 
     @Override

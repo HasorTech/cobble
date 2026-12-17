@@ -15,8 +15,6 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import java.util.jar.JarEntry;
 import java.util.jar.Manifest;
@@ -37,10 +35,9 @@ import net.hasor.cobble.logging.Logger;
  * @version : 2021-09-29
  */
 public class JarResourceLoader extends AbstractResourceLoader {
-    private static final Logger                logger        = Logger.getLogger(JarResourceLoader.class);
-    private final        JarFile               jarFile;
-    private final        List<JarFile>         nestedJarFile;
-    private final        Map<String, Manifest> manifestCache = new ConcurrentHashMap<>();
+    private static final Logger        logger = Logger.getLogger(JarResourceLoader.class);
+    private final        JarFile       jarFile;
+    private final        List<JarFile> nestedJarFile;
 
     public JarResourceLoader(File file) throws IOException {
         this.jarFile = new JarFile(file);
@@ -48,25 +45,34 @@ public class JarResourceLoader extends AbstractResourceLoader {
     }
 
     public JarResourceLoader(File file, List<String> nestedList) throws IOException {
-        this.jarFile = new JarFile(file);
-        this.nestedJarFile = new ArrayList<>();
-        for (String nestedJar : nestedList) {
-            JarEntry jarEntry = this.jarFile.getJarEntry(nestedJar);
-            if (jarEntry != null) {
-                this.nestedJarFile.add(this.jarFile.getNestedJarFile(jarEntry));
+        this(file);
+        try {
+            for (String nestedJar : nestedList) {
+                JarEntry jarEntry = this.jarFile.getJarEntry(nestedJar);
+                if (jarEntry != null) {
+                    this.nestedJarFile.add(this.jarFile.getNestedJarFile(jarEntry));
+                }
             }
+        } catch (IOException | RuntimeException | Error failure) {
+            closeArchives(failure);
+            throw failure;
         }
     }
 
     public JarResourceLoader(File file, Predicate<JarEntry> nestedPredicate) throws IOException {
-        this.jarFile = new JarFile(file);
-        this.nestedJarFile = new ArrayList<>();
-        if (nestedPredicate != null) {
+        this(file);
+        if (nestedPredicate == null) {
+            return;
+        }
+        try {
             for (JarEntry jarEntry : this.jarFile) {
                 if (jarEntry != null && nestedPredicate.test(jarEntry)) {
                     this.nestedJarFile.add(this.jarFile.getNestedJarFile(jarEntry));
                 }
             }
+        } catch (IOException | RuntimeException | Error failure) {
+            closeArchives(failure);
+            throw failure;
         }
     }
 
@@ -76,6 +82,10 @@ public class JarResourceLoader extends AbstractResourceLoader {
 
     @Override
     public void close() throws IOException {
+        closeArchives(null);
+    }
+
+    private void closeArchives(Throwable failure) throws IOException {
         IOException closeError = null;
         for (JarFile nestedJar : this.nestedJarFile) {
             try {
@@ -96,11 +106,12 @@ public class JarResourceLoader extends AbstractResourceLoader {
             } else {
                 closeError.addSuppressed(e);
             }
-        } finally {
-            this.manifestCache.clear();
         }
         if (closeError != null) {
-            throw closeError;
+            if (failure == null) {
+                throw closeError;
+            }
+            failure.addSuppressed(closeError);
         }
     }
 
@@ -109,49 +120,27 @@ public class JarResourceLoader extends AbstractResourceLoader {
         if (StringUtils.isEmpty(resource)) {
             return null;
         }
-        URL url = getResource(resource);
-        if (url == null) {
-            return null;
+        if (this.jarFile.getEntry(resource) != null) {
+            return this.jarFile.getManifest();
         }
-        String path = url.getPath();
-        String[] split = path.split("!/");
-        if (split.length == 1) {
-            return jarFile.getManifest();
-        }
-        String entryName = split[1];
-        Manifest manifest = manifestCache.get(entryName);
-        if (manifest == null) {
-            for (JarFile jarFile : this.nestedJarFile) {
-                String pathFromRoot = jarFile.getPathFromRoot();
-                if (StringUtils.isEmpty(pathFromRoot))
-                    continue;
-                if (pathFromRoot.startsWith("!/")) {
-                    pathFromRoot = pathFromRoot.substring(2);
-                }
-                manifestCache.computeIfAbsent(pathFromRoot, key -> {
-                    try {
-                        return jarFile.getManifest();
-                    } catch (IOException e) {
-                        return null;
-                    }
-                });
+        for (JarFile nestedJar : this.nestedJarFile) {
+            if (nestedJar.getEntry(resource) != null) {
+                return nestedJar.getManifest();
             }
-            return manifestCache.get(entryName);
-        } else {
-            return manifest;
         }
+        return null;
     }
 
     @Override
     public URL getResource(String resource) throws IOException {
         ZipEntry zipEntry = this.jarFile.getEntry(resource);
         if (zipEntry != null) {
-            return new URL(this.jarFile.getUrl(), zipEntry.getName());
+            return JarFile.getEntryUrl(this.jarFile.getUrl(), zipEntry);
         } else if (!this.nestedJarFile.isEmpty()) {
             for (JarFile nestedJar : this.nestedJarFile) {
                 ZipEntry nestedZipEntry = nestedJar.getEntry(resource);
                 if (nestedZipEntry != null) {
-                    return new URL(nestedJar.getUrl(), nestedZipEntry.getName());
+                    return JarFile.getEntryUrl(nestedJar.getUrl(), nestedZipEntry);
                 }
             }
         }
@@ -196,13 +185,13 @@ public class JarResourceLoader extends AbstractResourceLoader {
 
         ZipEntry zipEntry = this.jarFile.getEntry(resource);
         if (zipEntry != null) {
-            result.add(new URL(this.jarFile.getUrl(), zipEntry.getName()));
+            result.add(JarFile.getEntryUrl(this.jarFile.getUrl(), zipEntry));
         }
         if (!this.nestedJarFile.isEmpty()) {
             for (JarFile nestedJar : nestedJarFile) {
                 ZipEntry nestedZipEntry = nestedJar.getEntry(resource);
                 if (nestedZipEntry != null) {
-                    result.add(new URL(nestedJar.getUrl(), nestedZipEntry.getName()));
+                    result.add(JarFile.getEntryUrl(nestedJar.getUrl(), nestedZipEntry));
                 }
             }
         }
@@ -211,21 +200,18 @@ public class JarResourceLoader extends AbstractResourceLoader {
 
     @Override
     public List<InputStream> getResourcesAsStream(String resource) throws IOException {
-        List<InputStream> result = new ArrayList<>();
-
-        ZipEntry zipEntry = this.jarFile.getEntry(resource);
-        if (zipEntry != null) {
-            result.add(this.jarFile.getInputStream(zipEntry));
-        }
-        if (!this.nestedJarFile.isEmpty()) {
-            for (JarFile nestedJar : nestedJarFile) {
-                ZipEntry nestedZipEntry = nestedJar.getEntry(resource);
-                if (nestedZipEntry != null) {
-                    result.add(nestedJar.getInputStream(nestedZipEntry));
+        return ResourceStreams.collect(result -> {
+            ZipEntry entry = this.jarFile.getEntry(resource);
+            if (entry != null) {
+                result.add(this.jarFile.getInputStream(entry));
+            }
+            for (JarFile nestedJar : this.nestedJarFile) {
+                ZipEntry nestedEntry = nestedJar.getEntry(resource);
+                if (nestedEntry != null) {
+                    result.add(nestedJar.getInputStream(nestedEntry));
                 }
             }
-        }
-        return result;
+        });
     }
 
     @Override
@@ -266,7 +252,7 @@ public class JarResourceLoader extends AbstractResourceLoader {
             }
 
             try {
-                URI uri = new URL(jarFile.getUrl(), entry.getName()).toURI();
+                URI uri = JarFile.getEntryUrl(jarFile.getUrl(), entry).toURI();
                 ESupplier<InputStream, IOException> inputStream = () -> jarFile.getInputStream(entry);
                 T res = scanner.found(new ScanEvent(entry.getName(), entry.getSize(), uri, inputStream));
                 if (res != null) {
