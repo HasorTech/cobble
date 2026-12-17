@@ -66,6 +66,6 @@ public final class ConverterFacade implements Converter {
      */
     @Override
     public String toString() {
-        return "ConverterFacade[" + this.converter.toString() + "]";
+        return "ConverterFacade[" + this.converter + "]";
     }
 }

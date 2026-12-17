@@ -7,7 +7,6 @@
  */
 package net.hasor.cobble;
 import java.util.AbstractMap;
-import java.util.Arrays;
 import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -738,7 +737,7 @@ public class ArrayUtilsTest {
         // boolean
         Assertions.assertNull(ArrayUtils.toObject((boolean[]) null));
         Assertions.assertEquals(0, ArrayUtils.toObject(new boolean[0]).length);
-        Assertions.assertEquals(true, (boolean) ArrayUtils.toObject(new boolean[] { true, false })[0]);
+        Assertions.assertEquals(true, ArrayUtils.toObject(new boolean[] { true, false })[0]);
 
         // char
         Assertions.assertNull(ArrayUtils.toObject((char[]) null));

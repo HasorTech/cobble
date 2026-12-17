@@ -127,7 +127,7 @@ public class BasicFutureTimeoutTest {
         try {
             awaitWaiting(waiter);
             waiter.interrupt();
-            assertTrue(assertThrows(ExecutionException.class, () -> result.get(2, TimeUnit.SECONDS)).getCause() instanceof InterruptedException);
+            assertInstanceOf(InterruptedException.class, assertThrows(ExecutionException.class, () -> result.get(2, TimeUnit.SECONDS)).getCause());
             assertFalse(future.isDone());
         } finally {
             stop(waiter);

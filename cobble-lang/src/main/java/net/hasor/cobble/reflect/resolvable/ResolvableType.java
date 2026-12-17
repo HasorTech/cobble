@@ -1233,95 +1233,95 @@ public class ResolvableType implements Serializable {
     }
 
     @SuppressWarnings("serial")
-        private record DefaultVariableResolver(ResolvableType source) implements VariableResolver {
+    private record DefaultVariableResolver(ResolvableType source) implements VariableResolver {
 
         @Override
-            public ResolvableType resolveVariable(TypeVariable<?> variable) {
-                return this.source.resolveVariable(variable);
-            }
-
-            @Override
-            public Object getSource() {
-                return this.source;
-            }
+        public ResolvableType resolveVariable(TypeVariable<?> variable) {
+            return this.source.resolveVariable(variable);
         }
+
+        @Override
+        public Object getSource() {
+            return this.source;
+        }
+    }
 
     @SuppressWarnings("serial")
-        private record TypeVariablesVariableResolver(TypeVariable<?>[] variables, ResolvableType[] generics) implements VariableResolver {
+    private record TypeVariablesVariableResolver(TypeVariable<?>[] variables, ResolvableType[] generics) implements VariableResolver {
 
         @Override
-            public ResolvableType resolveVariable(TypeVariable<?> variable) {
-                TypeVariable<?> variableToCompare = SerializableTypeWrapper.unwrap(variable);
-                for (int i = 0; i < this.variables.length; i++) {
-                    TypeVariable<?> resolvedVariable = SerializableTypeWrapper.unwrap(this.variables[i]);
-                    if (Objects.deepEquals(resolvedVariable, variableToCompare)) {
-                        return this.generics[i];
-                    }
+        public ResolvableType resolveVariable(TypeVariable<?> variable) {
+            TypeVariable<?> variableToCompare = SerializableTypeWrapper.unwrap(variable);
+            for (int i = 0; i < this.variables.length; i++) {
+                TypeVariable<?> resolvedVariable = SerializableTypeWrapper.unwrap(this.variables[i]);
+                if (Objects.deepEquals(resolvedVariable, variableToCompare)) {
+                    return this.generics[i];
                 }
-                return null;
             }
-
-            @Override
-            public Object getSource() {
-                return this.generics;
-            }
+            return null;
         }
+
+        @Override
+        public Object getSource() {
+            return this.generics;
+        }
+    }
 
     private record SyntheticParameterizedType(Type rawType, Type[] typeArguments) implements ParameterizedType, Serializable {
 
         @Override
-            public String getTypeName() {
-                String typeName = this.rawType.getTypeName();
-                if (this.typeArguments.length > 0) {
-                    StringJoiner stringJoiner = new StringJoiner(", ", "<", ">");
-                    for (Type argument : this.typeArguments) {
-                        stringJoiner.add(argument.getTypeName());
-                    }
-                    return typeName + stringJoiner;
+        public String getTypeName() {
+            String typeName = this.rawType.getTypeName();
+            if (this.typeArguments.length > 0) {
+                StringJoiner stringJoiner = new StringJoiner(", ", "<", ">");
+                for (Type argument : this.typeArguments) {
+                    stringJoiner.add(argument.getTypeName());
                 }
-                return typeName;
+                return typeName + stringJoiner;
             }
-
-            @Override
-
-            public Type getOwnerType() {
-                return null;
-            }
-
-            @Override
-            public Type getRawType() {
-                return this.rawType;
-            }
-
-            @Override
-            public Type[] getActualTypeArguments() {
-                return this.typeArguments;
-            }
-
-            @Override
-            public boolean equals(Object other) {
-                if (this == other) {
-                    return true;
-                }
-                if (!(other instanceof ParameterizedType otherType)) {
-                    return false;
-                }
-                return (otherType.getOwnerType() == null && this.rawType.equals(otherType.getRawType()) && Arrays.equals(this.typeArguments, otherType.getActualTypeArguments()));
-            }
-
-            @Override
-            public int hashCode() {
-                return (this.rawType.hashCode() * 31 + Arrays.hashCode(this.typeArguments));
-            }
-
-            @Override
-            public String toString() {
-                return getTypeName();
-            }
+            return typeName;
         }
 
+        @Override
+
+        public Type getOwnerType() {
+            return null;
+        }
+
+        @Override
+        public Type getRawType() {
+            return this.rawType;
+        }
+
+        @Override
+        public Type[] getActualTypeArguments() {
+            return this.typeArguments;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof ParameterizedType otherType)) {
+                return false;
+            }
+            return (otherType.getOwnerType() == null && this.rawType.equals(otherType.getRawType()) && Arrays.equals(this.typeArguments, otherType.getActualTypeArguments()));
+        }
+
+        @Override
+        public int hashCode() {
+            return (this.rawType.hashCode() * 31 + Arrays.hashCode(this.typeArguments));
+        }
+
+        @Override
+        public String toString() {
+            return getTypeName();
+        }
+    }
+
     /** Internal helper to handle bounds from {@link WildcardType WildcardTypes}. */
-        private record WildcardBounds(Kind kind, ResolvableType[] bounds) {
+    private record WildcardBounds(Kind kind, ResolvableType[] bounds) {
         /**
          * Internal constructor to create a new {@link WildcardBounds} instance.
          * @param kind the kind of bounds
@@ -1331,71 +1331,71 @@ public class ResolvableType implements Serializable {
         private WildcardBounds {
         }
 
-            /** Return {@code true} if this bounds is the same kind as the specified bounds. */
-            public boolean isSameKind(WildcardBounds bounds) {
-                return this.kind == bounds.kind;
-            }
-
-            /**
-             * Return {@code true} if this bounds is assignable to all the specified types.
-             * @param types the types to test against
-             * @return {@code true} if this bounds is assignable to all types
-             */
-            public boolean isAssignableFrom(ResolvableType... types) {
-                for (ResolvableType bound : this.bounds) {
-                    for (ResolvableType type : types) {
-                        if (!isAssignable(bound, type)) {
-                            return false;
-                        }
-                    }
-                }
-                return true;
-            }
-
-            private boolean isAssignable(ResolvableType source, ResolvableType from) {
-                return (this.kind == Kind.UPPER ? source.isAssignableFrom(from) : from.isAssignableFrom(source));
-            }
-
-            /**
-             * Return the underlying bounds.
-             */
-            @Override
-            public ResolvableType[] bounds() {
-                return this.bounds;
-            }
-
-            /**
-             * Get a {@link WildcardBounds} instance for the specified type, returning
-             * {@code null} if the specified type cannot be resolved to a {@link WildcardType}.
-             * @param type the source type
-             * @return a {@link WildcardBounds} instance or {@code null}
-             */
-            public static WildcardBounds get(ResolvableType type) {
-                ResolvableType resolveToWildcard = type;
-                while (!(resolveToWildcard.getType() instanceof WildcardType)) {
-                    if (resolveToWildcard == NONE) {
-                        return null;
-                    }
-                    resolveToWildcard = resolveToWildcard.resolveType();
-                }
-                WildcardType wildcardType = (WildcardType) resolveToWildcard.type;
-                Kind boundsType = (wildcardType.getLowerBounds().length > 0 ? Kind.LOWER : Kind.UPPER);
-                Type[] bounds = (boundsType == Kind.UPPER ? wildcardType.getUpperBounds() : wildcardType.getLowerBounds());
-                ResolvableType[] resolvableBounds = new ResolvableType[bounds.length];
-                for (int i = 0; i < bounds.length; i++) {
-                    resolvableBounds[i] = ResolvableType.forType(bounds[i], type.variableResolver);
-                }
-                return new WildcardBounds(boundsType, resolvableBounds);
-            }
-
-            /**
-             * The various kinds of bounds.
-             */
-            enum Kind {
-                UPPER,
-                LOWER
-            }
+        /** Return {@code true} if this bounds is the same kind as the specified bounds. */
+        public boolean isSameKind(WildcardBounds bounds) {
+            return this.kind == bounds.kind;
         }
+
+        /**
+         * Return {@code true} if this bounds is assignable to all the specified types.
+         * @param types the types to test against
+         * @return {@code true} if this bounds is assignable to all types
+         */
+        public boolean isAssignableFrom(ResolvableType... types) {
+            for (ResolvableType bound : this.bounds) {
+                for (ResolvableType type : types) {
+                    if (!isAssignable(bound, type)) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        private boolean isAssignable(ResolvableType source, ResolvableType from) {
+            return (this.kind == Kind.UPPER ? source.isAssignableFrom(from) : from.isAssignableFrom(source));
+        }
+
+        /**
+         * Return the underlying bounds.
+         */
+        @Override
+        public ResolvableType[] bounds() {
+            return this.bounds;
+        }
+
+        /**
+         * Get a {@link WildcardBounds} instance for the specified type, returning
+         * {@code null} if the specified type cannot be resolved to a {@link WildcardType}.
+         * @param type the source type
+         * @return a {@link WildcardBounds} instance or {@code null}
+         */
+        public static WildcardBounds get(ResolvableType type) {
+            ResolvableType resolveToWildcard = type;
+            while (!(resolveToWildcard.getType() instanceof WildcardType)) {
+                if (resolveToWildcard == NONE) {
+                    return null;
+                }
+                resolveToWildcard = resolveToWildcard.resolveType();
+            }
+            WildcardType wildcardType = (WildcardType) resolveToWildcard.type;
+            Kind boundsType = (wildcardType.getLowerBounds().length > 0 ? Kind.LOWER : Kind.UPPER);
+            Type[] bounds = (boundsType == Kind.UPPER ? wildcardType.getUpperBounds() : wildcardType.getLowerBounds());
+            ResolvableType[] resolvableBounds = new ResolvableType[bounds.length];
+            for (int i = 0; i < bounds.length; i++) {
+                resolvableBounds[i] = ResolvableType.forType(bounds[i], type.variableResolver);
+            }
+            return new WildcardBounds(boundsType, resolvableBounds);
+        }
+
+        /**
+         * The various kinds of bounds.
+         */
+        enum Kind {
+            UPPER,
+            LOWER
+        }
+    }
 
     /** Internal {@link Type} used to represent an empty value. */
     @SuppressWarnings("serial")

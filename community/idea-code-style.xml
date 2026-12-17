@@ -1,4 +1,5 @@
 <code_scheme name="My" version="173">
+  <!-- ClassCanBeRecord is disabled in ../.idea/inspectionProfiles/Project_Default.xml. Importing a code style alone does not change inspections. -->
   <option name="RIGHT_MARGIN" value="6000" />
   <JavaCodeStyleSettings>
     <option name="IMPORT_LAYOUT_TABLE">
@@ -40,6 +41,7 @@
     <option name="EXTENDS_KEYWORD_WRAP" value="1" />
     <option name="THROWS_KEYWORD_WRAP" value="1" />
     <option name="METHOD_CALL_CHAIN_WRAP" value="1" />
+    <option name="ALIGN_MULTILINE_CHAINED_METHODS" value="true" />
     <option name="BINARY_OPERATION_WRAP" value="1" />
     <option name="BINARY_OPERATION_SIGN_ON_NEXT_LINE" value="true" />
     <option name="TERNARY_OPERATION_WRAP" value="5" />

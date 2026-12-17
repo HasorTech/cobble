@@ -774,7 +774,7 @@ public class ClassUtils {
                 sb.append(pt.getName() + ",");
             }
         }
-        throw new NoSuchMethodException("Can't find a public method for " + methodName + " " + sb.toString());
+        throw new NoSuchMethodException("Can't find a public method for " + methodName + " " + sb);
     }
     // ----------------------------------------------------------------------
 
@@ -1011,7 +1011,7 @@ public class ClassUtils {
      */
     public static String getDescName(final Method method) {
         //public void addChild(org.noe.safety.services.SYS_TB_MenuTree)
-        StringBuilder str = new StringBuilder("");
+        StringBuilder str = new StringBuilder();
         //1.访问修饰符
         int modifiers = method.getModifiers();
         if (Modifier.isPublic(modifiers)) {

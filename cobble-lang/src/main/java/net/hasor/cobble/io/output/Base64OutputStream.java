@@ -51,12 +51,12 @@ public class Base64OutputStream extends OutputStream {
     /**
      * The buffer where data is stored.
      */
-    private              byte[] buf;
+    private final        byte[] buf;
     /**
      * <p>The Base64 encoded bytes as chars; essentially the output
      * buffer</p>
      */
-    private              char[] chars;
+    private final        char[] chars;
     /**
      * The number of valid bytes in the buffer.
      */
@@ -73,7 +73,7 @@ public class Base64OutputStream extends OutputStream {
      * The writer we'll flush the bytes to instead of growing
      * the array.
      */
-    private              Writer writer;
+    private final        Writer writer;
     private static final char[] CA = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".toCharArray();
 
     /**
@@ -111,7 +111,7 @@ public class Base64OutputStream extends OutputStream {
      * @param len the number of bytes to write.
      */
     @Override
-    public void write(final byte b[], final int off, final int len) throws IOException {
+    public void write(final byte[] b, final int off, final int len) throws IOException {
         if (off < 0 || off > b.length || len < 0 || off + len > b.length || off + len < 0) {
             throw new IndexOutOfBoundsException();
         } else if (len == 0) {
@@ -130,7 +130,7 @@ public class Base64OutputStream extends OutputStream {
      * @throws IOException if an error occurs
      */
     @Override
-    public void write(final byte b[]) throws IOException {
+    public void write(final byte[] b) throws IOException {
         this.write(b, 0, b.length);
     }
 

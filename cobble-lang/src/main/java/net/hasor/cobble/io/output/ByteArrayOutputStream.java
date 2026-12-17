@@ -293,7 +293,7 @@ public class ByteArrayOutputStream extends OutputStream {
         if (remaining == 0) {
             return ByteArrayOutputStream.EMPTY_BYTE_ARRAY;
         }
-        byte newbuf[] = new byte[remaining];
+        byte[] newbuf = new byte[remaining];
         int pos = 0;
         for (byte[] buf : this.buffers) {
             int c = Math.min(buf.length, remaining);

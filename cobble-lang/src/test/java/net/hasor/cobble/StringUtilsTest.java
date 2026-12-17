@@ -20,12 +20,33 @@ public class StringUtilsTest {
     }
 
     @Test
+    public void equalsAnyIgnoreCaseMatchesWholeStringsInArraysAndVarargs() {
+        String[] schemes = { "http", "https", "ws" };
+        assertTrue(StringUtils.equalsAnyIgnoreCase("HTTP", schemes));
+        assertTrue(StringUtils.equalsAnyIgnoreCase("hTTps", "http", "HTTPS", "ws"));
+        assertTrue(StringUtils.equalsAnyIgnoreCase("Ws", schemes));
+        assertFalse(StringUtils.equalsAnyIgnoreCase("http", "https", "ws"));
+        assertFalse(StringUtils.equalsAnyIgnoreCase("http ", schemes));
+    }
+
+    @Test
+    public void equalsAnyIgnoreCaseDistinguishesMissingCandidatesFromNullElements() {
+        assertFalse(StringUtils.equalsAnyIgnoreCase(null, (String[]) null));
+        assertFalse(StringUtils.equalsAnyIgnoreCase(null));
+        assertFalse(StringUtils.equalsAnyIgnoreCase(null, "", "null"));
+        assertTrue(StringUtils.equalsAnyIgnoreCase(null, "x", null));
+        assertTrue(StringUtils.equalsAnyIgnoreCase("", null, ""));
+        assertFalse(StringUtils.equalsAnyIgnoreCase("", (String) null));
+    }
+
+    @Test
     public void equalsIgnoreCaseDoesNotDependOnDefaultLocale() {
         Locale original = Locale.getDefault();
         try {
             Locale.setDefault(Locale.forLanguageTag("tr-TR"));
             assertTrue(StringUtils.equalsIgnoreCase("CONNECTION", "connection"));
             assertTrue(StringUtils.equalsIgnoreCase("DIRECT", "direct"));
+            assertTrue(StringUtils.equalsAnyIgnoreCase("DIRECT", "proxy", "direct"));
         } finally {
             Locale.setDefault(original);
         }
@@ -37,5 +58,7 @@ public class StringUtilsTest {
         assertFalse(StringUtils.equalsIgnoreCase("\uFB03", "FFI"));
         assertTrue(StringUtils.equalsIgnoreCase("\u0130", "i"));
         assertTrue(StringUtils.equalsIgnoreCase("\u03C2", "\u03C3"));
+        assertTrue(StringUtils.equalsAnyIgnoreCase("\u03C2", "x", "\u03C3"));
+        assertFalse(StringUtils.equalsAnyIgnoreCase("straße", "STRASSE", "STRASZE"));
     }
 }

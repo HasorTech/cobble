@@ -37,7 +37,7 @@ import net.hasor.cobble.io.IOUtils;
  * @since 1.4
  */
 public class AutoCloseInputStream extends ProxyInputStream {
-    private static final Cleaner CLEANER = Cleaner.create();
+    private static final Cleaner           CLEANER = Cleaner.create();
     private final        Cleaner.Cleanable cleanable;
 
     /**

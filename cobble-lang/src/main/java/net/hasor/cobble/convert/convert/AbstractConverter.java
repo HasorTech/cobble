@@ -150,8 +150,7 @@ public abstract class AbstractConverter implements Converter {
                 return null;
             }
         }
-        if (value instanceof Collection) {
-            Collection<?> collection = (Collection<?>) value;
+        if (value instanceof Collection<?> collection) {
             if (collection.size() > 0) {
                 return collection.iterator().next();
             } else {

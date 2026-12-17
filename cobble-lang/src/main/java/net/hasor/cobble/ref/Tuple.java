@@ -99,10 +99,9 @@ public class Tuple {
         if (this == obj) {
             return true;
         }
-        if (!(obj instanceof Tuple)) {
+        if (!(obj instanceof Tuple other)) {
             return false;
         }
-        Tuple other = (Tuple) obj;
         return Arrays.deepEquals(this.values.toArray(), other.values.toArray());
     }
 

@@ -751,7 +751,7 @@ public class StringUtils {
      * @see String#equals(Object)
      */
     public static boolean equals(final String str1, final String str2) {
-        return str1 == null ? str2 == null : str1.equals(str2);
+        return Objects.equals(str1, str2);
     }
 
     /**
@@ -774,6 +774,31 @@ public class StringUtils {
      */
     public static boolean equalsIgnoreCase(final String str1, final String str2) {
         return str1 == null ? str2 == null : str1.equalsIgnoreCase(str2);
+    }
+
+    /**
+     * Compares a string with each candidate using {@link #equalsIgnoreCase(String, String)}.
+     * Stops at the first match. A null string matches a null candidate.
+     * <pre>
+     * StringUtils.equalsAnyIgnoreCase("HTTPS", "http", "https") = true
+     * StringUtils.equalsAnyIgnoreCase("http", "https", "ws")   = false
+     * StringUtils.equalsAnyIgnoreCase(null, "http", null)       = true
+     * </pre>
+     * @param value the string to compare, may be null
+     * @param candidates the strings to compare against, may be null
+     * @return true if any candidate matches, false for a null or empty array
+     * @since 5.0.6
+     */
+    public static boolean equalsAnyIgnoreCase(final String value, final String... candidates) {
+        if (candidates == null) {
+            return false;
+        }
+        for (String candidate : candidates) {
+            if (equalsIgnoreCase(value, candidate)) {
+                return true;
+            }
+        }
+        return false;
     }
     // IndexOf
     //-----------------------------------------------------------------------
@@ -3564,7 +3589,7 @@ public class StringUtils {
         increase *= max < 0 ? 16 : Math.min(max, 64);
         StringBuilder buf = new StringBuilder(text.length() + increase);
         while (end != INDEX_NOT_FOUND) {
-            buf.append(text.substring(start, end)).append(replacement);
+            buf.append(text, start, end).append(replacement);
             start = end + replLength;
             if (--max == 0) {
                 break;

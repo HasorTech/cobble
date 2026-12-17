@@ -1059,10 +1059,7 @@ public final class NumberUtils {
         if (isFloatNumber(tester)) {
             return true;
         }
-        if (isDoubleNumber(tester)) {
-            return true;
-        }
-        return false;
+        return isDoubleNumber(tester);
     }
 
     private static Number newReal(int realType, long value) {
@@ -1159,7 +1156,7 @@ public final class NumberUtils {
             case SHORT:
             case CHAR:
             case INT:
-                return newReal(maxType, intValue(obj1) * intValue(obj2));
+                return newReal(maxType, (long) intValue(obj1) * intValue(obj2));
             case LONG:
                 return newReal(maxType, longValue(obj1) * longValue(obj2));
             default:

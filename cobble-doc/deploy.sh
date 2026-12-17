@@ -20,7 +20,9 @@ for argument in "$@"; do
     esac
 done
 
-# Keep deployment dependencies separate from the system Python environment.
+# Share the deployment environment across checkouts of the same site.
+site_name=$(python3 -B -c 'from deploy_site import SITE_NAME; print(SITE_NAME)')
+venv_dir="${HOME:?}/.cache/hasor/website/$site_name"
 dependency_log=$(mktemp)
 trap 'rm -f -- "$dependency_log"' EXIT
 
@@ -38,7 +40,7 @@ run_dependency_step() {
     fi
 }
 
-run_dependency_step python3 -m venv .deploy-venv
-run_dependency_step .deploy-venv/bin/python -m pip install --disable-pip-version-check -r requirements-deploy.txt
+run_dependency_step python3 -m venv "$venv_dir"
+run_dependency_step "$venv_dir/bin/python" -m pip install --disable-pip-version-check -r requirements-deploy.txt
 
-.deploy-venv/bin/python -B deploy.py "$@"
+"$venv_dir/bin/python" -B deploy.py "$@"

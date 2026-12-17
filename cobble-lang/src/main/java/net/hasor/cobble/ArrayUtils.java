@@ -130,11 +130,9 @@ public class ArrayUtils {
         final Map map = new HashMap((int) (array.length * 1.5));
         for (int i = 0; i < array.length; i++) {
             Object object = array[i];
-            if (object instanceof Entry) {
-                Entry entry = (Entry) object;
+            if (object instanceof Entry entry) {
                 map.put(entry.getKey(), entry.getValue());
-            } else if (object instanceof Object[]) {
-                Object[] entry = (Object[]) object;
+            } else if (object instanceof Object[] entry) {
                 if (entry.length < 2) {
                     throw new IllegalArgumentException("Array element " + i + ", '" + object + "', has a length less than 2");
                 }
@@ -943,10 +941,7 @@ public class ArrayUtils {
      * <code>null</code> as an empty array
      */
     public static boolean isSameLength(final Object[] array1, final Object[] array2) {
-        if (array1 == null && array2 != null && array2.length > 0 || array2 == null && array1 != null && array1.length > 0 || array1 != null && array2 != null && array1.length != array2.length) {
-            return false;
-        }
-        return true;
+        return (array1 != null || array2 == null || array2.length <= 0) && (array2 != null || array1 == null || array1.length <= 0) && (array1 == null || array2 == null || array1.length == array2.length);
     }
 
     /**
@@ -958,10 +953,7 @@ public class ArrayUtils {
      * <code>null</code> as an empty array
      */
     public static boolean isSameLength(final long[] array1, final long[] array2) {
-        if (array1 == null && array2 != null && array2.length > 0 || array2 == null && array1 != null && array1.length > 0 || array1 != null && array2 != null && array1.length != array2.length) {
-            return false;
-        }
-        return true;
+        return (array1 != null || array2 == null || array2.length <= 0) && (array2 != null || array1 == null || array1.length <= 0) && (array1 == null || array2 == null || array1.length == array2.length);
     }
 
     /**
@@ -973,10 +965,7 @@ public class ArrayUtils {
      * <code>null</code> as an empty array
      */
     public static boolean isSameLength(final int[] array1, final int[] array2) {
-        if (array1 == null && array2 != null && array2.length > 0 || array2 == null && array1 != null && array1.length > 0 || array1 != null && array2 != null && array1.length != array2.length) {
-            return false;
-        }
-        return true;
+        return (array1 != null || array2 == null || array2.length <= 0) && (array2 != null || array1 == null || array1.length <= 0) && (array1 == null || array2 == null || array1.length == array2.length);
     }
 
     /**
@@ -988,10 +977,7 @@ public class ArrayUtils {
      * <code>null</code> as an empty array
      */
     public static boolean isSameLength(final short[] array1, final short[] array2) {
-        if (array1 == null && array2 != null && array2.length > 0 || array2 == null && array1 != null && array1.length > 0 || array1 != null && array2 != null && array1.length != array2.length) {
-            return false;
-        }
-        return true;
+        return (array1 != null || array2 == null || array2.length <= 0) && (array2 != null || array1 == null || array1.length <= 0) && (array1 == null || array2 == null || array1.length == array2.length);
     }
 
     /**
@@ -1003,10 +989,7 @@ public class ArrayUtils {
      * <code>null</code> as an empty array
      */
     public static boolean isSameLength(final char[] array1, final char[] array2) {
-        if (array1 == null && array2 != null && array2.length > 0 || array2 == null && array1 != null && array1.length > 0 || array1 != null && array2 != null && array1.length != array2.length) {
-            return false;
-        }
-        return true;
+        return (array1 != null || array2 == null || array2.length <= 0) && (array2 != null || array1 == null || array1.length <= 0) && (array1 == null || array2 == null || array1.length == array2.length);
     }
 
     /**
@@ -1018,10 +1001,7 @@ public class ArrayUtils {
      * <code>null</code> as an empty array
      */
     public static boolean isSameLength(final byte[] array1, final byte[] array2) {
-        if (array1 == null && array2 != null && array2.length > 0 || array2 == null && array1 != null && array1.length > 0 || array1 != null && array2 != null && array1.length != array2.length) {
-            return false;
-        }
-        return true;
+        return (array1 != null || array2 == null || array2.length <= 0) && (array2 != null || array1 == null || array1.length <= 0) && (array1 == null || array2 == null || array1.length == array2.length);
     }
 
     /**
@@ -1033,10 +1013,7 @@ public class ArrayUtils {
      * <code>null</code> as an empty array
      */
     public static boolean isSameLength(final double[] array1, final double[] array2) {
-        if (array1 == null && array2 != null && array2.length > 0 || array2 == null && array1 != null && array1.length > 0 || array1 != null && array2 != null && array1.length != array2.length) {
-            return false;
-        }
-        return true;
+        return (array1 != null || array2 == null || array2.length <= 0) && (array2 != null || array1 == null || array1.length <= 0) && (array1 == null || array2 == null || array1.length == array2.length);
     }
 
     /**
@@ -1048,10 +1025,7 @@ public class ArrayUtils {
      * <code>null</code> as an empty array
      */
     public static boolean isSameLength(final float[] array1, final float[] array2) {
-        if (array1 == null && array2 != null && array2.length > 0 || array2 == null && array1 != null && array1.length > 0 || array1 != null && array2 != null && array1.length != array2.length) {
-            return false;
-        }
-        return true;
+        return (array1 != null || array2 == null || array2.length <= 0) && (array2 != null || array1 == null || array1.length <= 0) && (array1 == null || array2 == null || array1.length == array2.length);
     }
 
     /**
@@ -1063,10 +1037,7 @@ public class ArrayUtils {
      * <code>null</code> as an empty array
      */
     public static boolean isSameLength(final boolean[] array1, final boolean[] array2) {
-        if (array1 == null && array2 != null && array2.length > 0 || array2 == null && array1 != null && array1.length > 0 || array1 != null && array2 != null && array1.length != array2.length) {
-            return false;
-        }
-        return true;
+        return (array1 != null || array2 == null || array2.length <= 0) && (array2 != null || array1 == null || array1.length <= 0) && (array1 == null || array2 == null || array1.length == array2.length);
     }
     //-----------------------------------------------------------------------
 

@@ -132,7 +132,7 @@ public class ObjectUtils {
      * @since 2.6
      */
     public static boolean notEqual(Object object1, Object object2) {
-        return ObjectUtils.equals(object1, object2) == false;
+        return !ObjectUtils.equals(object1, object2);
     }
 
     /**

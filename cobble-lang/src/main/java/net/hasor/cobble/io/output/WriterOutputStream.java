@@ -16,7 +16,7 @@ import java.io.Writer;
  * @version 2009-5-13
  */
 public class WriterOutputStream extends OutputStream {
-    private Writer writer   = null;
+    private       Writer writer   = null;
     private       String encoding = null;
     private final byte[] buf      = new byte[1];
     //========================================================================================

@@ -80,7 +80,7 @@ public abstract class ThresholdingOutputStream extends OutputStream {
      * @throws IOException if an error occurs.
      */
     @Override
-    public void write(byte b[]) throws IOException {
+    public void write(byte[] b) throws IOException {
         checkThreshold(b.length);
         getStream().write(b);
         written += b.length;
@@ -95,7 +95,7 @@ public abstract class ThresholdingOutputStream extends OutputStream {
      * @throws IOException if an error occurs.
      */
     @Override
-    public void write(byte b[], int off, int len) throws IOException {
+    public void write(byte[] b, int off, int len) throws IOException {
         checkThreshold(len);
         getStream().write(b, off, len);
         written += len;

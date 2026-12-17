@@ -78,7 +78,7 @@ public class BooleanUtils {
         if (bool == null) {
             return false;
         }
-        return bool.booleanValue() ? true : false;
+        return bool.booleanValue();
     }
 
     /**
@@ -113,7 +113,7 @@ public class BooleanUtils {
         if (bool == null) {
             return false;
         }
-        return bool.booleanValue() ? false : true;
+        return !bool.booleanValue();
     }
 
     /**
@@ -163,7 +163,7 @@ public class BooleanUtils {
         if (bool == null) {
             return false;
         }
-        return bool.booleanValue() ? true : false;
+        return bool.booleanValue();
     }
 
     /**
@@ -181,7 +181,7 @@ public class BooleanUtils {
         if (bool == null) {
             return valueIfNull;
         }
-        return bool.booleanValue() ? true : false;
+        return bool.booleanValue();
     }
     // Integer to Boolean methods
     //-----------------------------------------------------------------------
@@ -199,7 +199,7 @@ public class BooleanUtils {
      * if zero
      */
     public static boolean toBoolean(int value) {
-        return value == 0 ? false : true;
+        return value != 0;
     }
 
     /**

@@ -87,7 +87,7 @@ public abstract class NumberConverter extends AbstractConverter {
     private static final Integer ZERO = 0;
     private static final Integer ONE  = 1;
     private              String  pattern;
-    private              boolean allowDecimals;
+    private final        boolean allowDecimals;
     private              boolean useLocaleFormat;
     private              Locale  locale;
     // ----------------------------------------------------------- Constructors

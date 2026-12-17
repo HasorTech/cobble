@@ -633,9 +633,9 @@ class WeakFastHashMap extends HashMap {
         }
 
         private class CollectionViewIterator implements Iterator {
-            private Map       expected;
-            private Map.Entry lastReturned = null;
-            private Iterator  iterator;
+            private       Map       expected;
+            private       Map.Entry lastReturned = null;
+            private final Iterator  iterator;
 
             public CollectionViewIterator() {
                 this.expected = WeakFastHashMap.this.map;

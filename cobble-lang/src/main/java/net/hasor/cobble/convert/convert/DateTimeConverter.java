@@ -266,30 +266,26 @@ public abstract class DateTimeConverter extends AbstractConverter {
     protected Object convertToType(final Class<?> targetType, final Object value) throws Exception {
         Class<?> sourceType = value.getClass();
         // Handle java.sql.Timestamp
-        if (value instanceof java.sql.Timestamp) {
+        if (value instanceof java.sql.Timestamp timestamp) {
             // ---------------------- JDK 1.3 Fix ----------------------
             // N.B. Prior to JDK 1.4 the Timestamp's getTime() method
             //      didn't include the milliseconds. The following code
             //      ensures it works consistently accross JDK versions
-            java.sql.Timestamp timestamp = (java.sql.Timestamp) value;
             long timeInMillis = timestamp.getTime() / 1000 * 1000;
             timeInMillis += timestamp.getNanos() / 1000000;
             // ---------------------- JDK 1.3 Fix ----------------------
             return this.toDate(targetType, timeInMillis);
         }
         // Handle Date (includes java.sql.Date & java.sql.Time)
-        if (value instanceof Date) {
-            Date date = (Date) value;
+        if (value instanceof Date date) {
             return this.toDate(targetType, date.getTime());
         }
         // Handle Calendar
-        if (value instanceof Calendar) {
-            Calendar calendar = (Calendar) value;
+        if (value instanceof Calendar calendar) {
             return this.toDate(targetType, calendar.getTime().getTime());
         }
         // Handle Long
-        if (value instanceof Long) {
-            Long longObj = (Long) value;
+        if (value instanceof Long longObj) {
             return this.toDate(targetType, longObj);
         }
         // Convert all other types to String & handle

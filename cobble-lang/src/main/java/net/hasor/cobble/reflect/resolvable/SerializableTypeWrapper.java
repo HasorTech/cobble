@@ -131,46 +131,46 @@ class SerializableTypeWrapper {
     }
 
     /**
-         * {@link Serializable} {@link InvocationHandler} used by the proxied {@link Type}.
-         * Provides serialization support and enhances any methods that return {@code Type}
-         * or {@code Type[]}.
-         */
-        private record TypeProxyInvocationHandler(TypeProvider provider) implements InvocationHandler, Serializable {
+     * {@link Serializable} {@link InvocationHandler} used by the proxied {@link Type}.
+     * Provides serialization support and enhances any methods that return {@code Type}
+     * or {@code Type[]}.
+     */
+    private record TypeProxyInvocationHandler(TypeProvider provider) implements InvocationHandler, Serializable {
 
         @Override
 
-            public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
-                switch (method.getName()) {
-                    case "equals":
-                        Object other = args[0];
-                        // Unwrap proxies for speed
-                        if (other instanceof Type) {
-                            other = unwrap((Type) other);
-                        }
-                        return Objects.deepEquals(this.provider.getType(), other);
-                    case "hashCode":
-                        return ObjectUtils.nullSafeHashCode(this.provider.getType());
-                    case "getTypeProvider":
-                        return this.provider;
-                }
-
-                if (Type.class == method.getReturnType() && CollectionUtils.isEmpty(args)) {
-                    return forTypeProvider(new MethodInvokeTypeProvider(this.provider, method, -1));
-                } else if (Type[].class == method.getReturnType() && CollectionUtils.isEmpty(args)) {
-                    Type[] result = new Type[((Type[]) method.invoke(this.provider.getType())).length];
-                    for (int i = 0; i < result.length; i++) {
-                        result[i] = forTypeProvider(new MethodInvokeTypeProvider(this.provider, method, i));
+        public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
+            switch (method.getName()) {
+                case "equals":
+                    Object other = args[0];
+                    // Unwrap proxies for speed
+                    if (other instanceof Type) {
+                        other = unwrap((Type) other);
                     }
-                    return result;
-                }
+                    return Objects.deepEquals(this.provider.getType(), other);
+                case "hashCode":
+                    return ObjectUtils.nullSafeHashCode(this.provider.getType());
+                case "getTypeProvider":
+                    return this.provider;
+            }
 
-                try {
-                    return method.invoke(this.provider.getType(), args);
-                } catch (InvocationTargetException ex) {
-                    throw ex.getTargetException();
+            if (Type.class == method.getReturnType() && CollectionUtils.isEmpty(args)) {
+                return forTypeProvider(new MethodInvokeTypeProvider(this.provider, method, -1));
+            } else if (Type[].class == method.getReturnType() && CollectionUtils.isEmpty(args)) {
+                Type[] result = new Type[((Type[]) method.invoke(this.provider.getType())).length];
+                for (int i = 0; i < result.length; i++) {
+                    result[i] = forTypeProvider(new MethodInvokeTypeProvider(this.provider, method, i));
                 }
+                return result;
+            }
+
+            try {
+                return method.invoke(this.provider.getType(), args);
+            } catch (InvocationTargetException ex) {
+                throw ex.getTargetException();
             }
         }
+    }
 
     /** {@link TypeProvider} for {@link Type Types} obtained from a {@link Field}. */
     static class FieldTypeProvider implements TypeProvider {

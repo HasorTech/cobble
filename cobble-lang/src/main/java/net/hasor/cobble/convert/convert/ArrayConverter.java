@@ -351,14 +351,8 @@ public class ArrayConverter extends AbstractConverter {
      */
     @Override
     public String toString() {
-        StringBuilder buffer = new StringBuilder();
-        buffer.append(this.toString(this.getClass()));
-        buffer.append("[UseDefault=");
-        buffer.append(this.isUseDefault());
-        buffer.append(", ");
-        buffer.append(this.elementConverter.toString());
-        buffer.append(']');
-        return buffer.toString();
+        String buffer = this.toString(this.getClass()) + "[UseDefault=" + this.isUseDefault() + ", " + this.elementConverter.toString() + ']';
+        return buffer;
     }
 
     /**
