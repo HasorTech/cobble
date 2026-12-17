@@ -6,18 +6,10 @@
  * https://www.apache.org/licenses/LICENSE-2.0
  */
 package net.hasor.cobble.bus;
-/**
- * 应用程序事件监听器
- * @author 赵永春 (zyc@hasor.net)
- * @version 2013-7-10
- */
+import java.util.EventListener;
+
+/** 回调返回或抛出异常表示本次处理结束。 */
 @FunctionalInterface
-public interface BusListener extends java.util.EventListener {
-    /**
-     * 处理事件的处理方法，参数是要处理的事件。
-     * @param event 事件
-     * @param data 事件参数
-     * @throws Throwable 执行事件期间引发的异常。
-     */
-    Object onEvent(String event, Object data) throws Throwable;
+public interface BusListener<T> extends EventListener {
+    void onEvent(T message) throws Throwable;
 }

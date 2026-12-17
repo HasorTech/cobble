@@ -6,112 +6,19 @@
  * https://www.apache.org/licenses/LICENSE-2.0
  */
 package net.hasor.cobble.bus;
-import java.util.concurrent.Executor;
-import java.util.concurrent.TimeUnit;
-import net.hasor.cobble.concurrent.future.Future;
-
-/**
- * @author 赵永春 (zyc@byshell.org)
- * @version 2014年5月22日
- */
+/** 按名称管理当前总线的主题。 */
 public interface BusContext {
-    BusContext DEFAULT = new EventBus();
+    /** 获取已有主题，首次创建时默认为 PARALLEL。 */
+    <T> Topic<T> topic(String name, Class<T> type);
 
-    /**
-     * pushPhaseEvent方法注册的事件监听器当收到一次事件之后会被自动删除。
-     * @param event 事件
-     * @param eventListener 事件监听器。
-     */
-    boolean pushListener(String event, BusListener eventListener);
+    /** 显式声明模式。同名主题的类型和模式必须一致。 */
+    <T> Topic<T> topic(String name, Class<T> type, TopicMode mode);
 
-    /**
-     * 添加一种类型事件的事件监听器。
-     * @param event 事件
-     * @param eventListener 事件监听器。
-     */
-    boolean addListener(String event, BusListener eventListener);
+    /** 声明有界串行主题，容量仅计算排队中的消息，不含正在派发的消息。 */
+    <T> Topic<T> serialTopic(String name, Class<T> type, int queueCapacity);
 
-    /**
-     * 删除某个监听器的注册。
-     * @param event 事件
-     * @param eventListener 事件监听器。
-     */
-    boolean removeListener(String event, BusListener eventListener);
+    boolean containsTopic(String name);
 
-    /**
-     * 删除所有监听器的注册。
-     */
+    /** 清除订阅，保留主题和普通订阅的发布快照，取消有界订阅尚未执行的交付。 */
     void clearAllListener();
-
-    /**
-     * 删除某个监听器的注册。
-     * @param event 事件
-     */
-    void clearListener(String event);
-
-    /**
-     * 触发事件。
-     * @param event 事件
-     * @param args 事件参数
-     */
-    void fireEvent(String event, Object args) throws Throwable;
-
-    /**
-     * 触发事件。
-     * @param event 事件
-     * @param args 事件参数
-     * @param caller 决定怎样处理对 Event 监听器的调用，并且可以处理 event 的返回值。
-     */
-    Object fireEvent(String event, Object args, BusCaller caller) throws Throwable;
-
-    /**
-     * 触发事件，不会被任何异常打断。
-     * @param event 事件
-     * @param args 事件参数
-     */
-    void fireEventWithoutThrow(String event, Object args);
-
-    /**
-     * 触发事件，不会被任何异常打断。
-     * @param event 事件
-     * @param args 事件参数
-     * @param caller 决定怎样处理对 Event 监听器的调用，并且可以处理 event 的返回值。
-     */
-    Object fireEventWithoutThrow(String event, Object args, BusCaller caller);
-
-    /**
-     * 异步触发事件。
-     * @param executor 异步执行的线程
-     * @param event 事件
-     * @param args 事件参数
-     */
-    Future<Void> asyncFireEvent(Executor executor, String event, Object args);
-
-    /**
-     * 异步触发事件。
-     * @param executor 异步执行的线程
-     * @param event 事件
-     * @param args 事件参数
-     */
-    Future<Object> asyncFireEvent(Executor executor, String event, Object args, BusCaller caller);
-
-    /**
-     * 延迟触发事件。
-     * @param executor 异步执行的线程
-     * @param event 事件
-     * @param args 事件参数
-     * @param sleep 延迟时间
-     * @param timeUnit 延迟时间单位
-     */
-    Future<Void> lazyFireEvent(Executor executor, String event, Object args, long sleep, TimeUnit timeUnit);
-
-    /**
-     * 延迟触发事件。
-     * @param executor 异步执行的线程
-     * @param event 事件
-     * @param args 事件参数
-     * @param sleep 延迟时间
-     * @param timeUnit 延迟时间单位
-     */
-    Future<Object> lazyFireEvent(Executor executor, String event, Object args, BusCaller caller, long sleep, TimeUnit timeUnit);
 }

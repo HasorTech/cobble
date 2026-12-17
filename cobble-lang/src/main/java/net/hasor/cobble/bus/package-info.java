@@ -5,7 +5,5 @@
  * See the LICENSE.txt file for the full license.
  * https://www.apache.org/licenses/LICENSE-2.0
  */
-/**
- * <p>提供一个 EventBus</p>
- */
+/** 支持外部执行器、有界异步订阅、背压和串行、并行主题的进程内事件总线。 */
 package net.hasor.cobble.bus;

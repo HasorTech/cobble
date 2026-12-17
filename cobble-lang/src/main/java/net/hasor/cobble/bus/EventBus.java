@@ -6,218 +6,56 @@
  * https://www.apache.org/licenses/LICENSE-2.0
  */
 package net.hasor.cobble.bus;
-import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
-import java.util.concurrent.Executor;
-import java.util.concurrent.TimeUnit;
-import net.hasor.cobble.StringUtils;
-import net.hasor.cobble.concurrent.future.BasicFuture;
-import net.hasor.cobble.concurrent.future.Future;
 
-/**
- * 标准事件处理器接口的实现类
- * @author 赵永春 (zyc@hasor.net)
- * @version 2013-5-6
- */
+/** 每个总线独立管理主题，不创建或关闭执行器。 */
 public class EventBus implements BusContext {
-    private final ConcurrentMap<String, ListenerPool> listenerMap = new ConcurrentHashMap<>();
+    private static final EventBus                               GLOBAL = new EventBus();
+    private final        ConcurrentMap<String, DefaultTopic<?>> topics = new ConcurrentHashMap<>();
 
-    private ListenerPool getOrCreateListenerPool(String event) {
-        ListenerPool pool = listenerMap.get(event);
-        if (pool == null) {
-            ListenerPool newPool = new ListenerPool();
-            pool = listenerMap.putIfAbsent(event, newPool);
-            if (pool == null) {
-                pool = newPool;
-            }
-        }
-        return pool;
-    }
-
-    private ListenerPool getListenerPool(String event) {
-        return listenerMap.get(event);
+    public static EventBus global() {
+        return GLOBAL;
     }
 
     @Override
-    public boolean pushListener(final String event, final BusListener eventListener) {
-        if (StringUtils.isBlank(event) || eventListener == null) {
-            return false;
-        }
-        return this.getOrCreateListenerPool(event).pushOnceListener(eventListener);
+    public <T> Topic<T> topic(String name, Class<T> type) {
+        return resolve(name, type, null, null);
     }
 
     @Override
-    public boolean addListener(final String event, final BusListener eventListener) {
-        if (StringUtils.isBlank(event) || eventListener == null) {
-            return false;
-        }
-        return this.getOrCreateListenerPool(event).addListener(eventListener);
+    public <T> Topic<T> topic(String name, Class<T> type, TopicMode mode) {
+        return resolve(name, type, Objects.requireNonNull(mode, "mode"), null);
     }
 
     @Override
-    public boolean removeListener(final String event, final BusListener eventListener) {
-        if (StringUtils.isBlank(event) || eventListener == null) {
-            return false;
+    public <T> Topic<T> serialTopic(String name, Class<T> type, int queueCapacity) {
+        if (queueCapacity <= 0) {
+            throw new IllegalArgumentException("queueCapacity must be positive");
         }
-        ListenerPool listenerPool = this.getListenerPool(event);
-        if (listenerPool != null) {
-            return listenerPool.removeListener(eventListener);
-        } else {
-            return false;
+        return resolve(name, type, TopicMode.SERIAL, queueCapacity);
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T> Topic<T> resolve(String name, Class<T> type, TopicMode mode, Integer capacity) {
+        if (name.isBlank() || type.isPrimitive()) {
+            throw new IllegalArgumentException("Expected a non-blank topic name and a reference type");
         }
+        DefaultTopic<?> topic = topics.computeIfAbsent(name, key -> new DefaultTopic<>(key, type, mode == null ? TopicMode.PARALLEL : mode, capacity == null ? Integer.MAX_VALUE : capacity));
+        if (topic.getType() != type || (mode != null && topic.getMode() != mode) || (capacity != null && topic.queueCapacity() != capacity)) {
+            throw new IllegalArgumentException("Conflicting topic declaration: " + name);
+        }
+        return (Topic<T>) topic;
+    }
+
+    @Override
+    public boolean containsTopic(String name) {
+        return topics.containsKey(name);
     }
 
     @Override
     public void clearAllListener() {
-        this.listenerMap.clear();
-    }
-
-    @Override
-    public void clearListener(String event) {
-        if (StringUtils.isBlank(event)) {
-            return;
-        }
-        ListenerPool listenerPool = this.getListenerPool(event);
-        if (listenerPool != null) {
-            this.getListenerPool(event).clearListener();
-        }
-    }
-
-    @Override
-    public void fireEvent(String event, Object data) throws Throwable {
-        fireEvent(event, data, (listener, lastResult) -> {
-            listener.onEvent(event, data);
-            return null;
-        });
-    }
-
-    @Override
-    public Object fireEvent(String event, Object data, BusCaller caller) throws Throwable {
-        ListenerPool listenerPool = this.getListenerPool(event);
-        if (listenerPool == null) {
-            return null;
-        }
-
-        Object lastResult = null;
-
-        List<BusListener> snapshot = listenerPool.getListenerSnapshot();
-        for (BusListener item : snapshot) {
-            lastResult = caller.doEvent(item, lastResult);
-        }
-
-        List<BusListener> onceList = listenerPool.popOnceListener();
-        if (onceList != null) {
-            for (BusListener item : onceList) {
-                lastResult = caller.doEvent(item, lastResult);
-            }
-        }
-        return lastResult;
-    }
-
-    public void fireEventWithoutThrow(String event, Object data) {
-        fireEventWithoutThrow(event, data, (listener, lastResult) -> {
-            listener.onEvent(event, data);
-            return null;
-        });
-    }
-
-    @Override
-    public Object fireEventWithoutThrow(String event, Object data, BusCaller caller) {
-        ListenerPool listenerPool = this.getListenerPool(event);
-        if (listenerPool == null) {
-            return null;
-        }
-
-        Object lastResult = null;
-
-        List<BusListener> snapshot = listenerPool.getListenerSnapshot();
-        for (BusListener item : snapshot) {
-            try {
-                lastResult = caller.doEvent(item, lastResult);
-            } catch (Throwable ignore) {
-
-            }
-        }
-
-        List<BusListener> onceList = listenerPool.popOnceListener();
-        if (onceList != null) {
-            for (BusListener item : onceList) {
-                try {
-                    lastResult = caller.doEvent(item, lastResult);
-                } catch (Throwable ignore) {
-
-                }
-            }
-        }
-        return lastResult;
-    }
-
-    @Override
-    public Future<Void> asyncFireEvent(Executor executor, String event, Object args) {
-        BasicFuture<Void> future = new BasicFuture<>();
-        executor.execute(() -> {
-            try {
-                if (!future.isCancelled()) {
-                    fireEvent(event, args);
-                    future.completed(null);
-                }
-            } catch (Throwable e) {
-                future.failed(e);
-            }
-        });
-        return future;
-    }
-
-    @Override
-    public Future<Object> asyncFireEvent(Executor executor, String event, Object args, BusCaller caller) {
-        BasicFuture<Object> future = new BasicFuture<>();
-        executor.execute(() -> {
-            try {
-                if (!future.isCancelled()) {
-                    Object result = fireEvent(event, args, caller);
-                    future.completed(result);
-                }
-            } catch (Throwable e) {
-                future.failed(e);
-            }
-        });
-        return future;
-    }
-
-    @Override
-    public Future<Void> lazyFireEvent(Executor executor, String event, Object args, long sleep, TimeUnit timeUnit) {
-        BasicFuture<Void> future = new BasicFuture<>();
-        executor.execute(() -> {
-            try {
-                timeUnit.sleep(sleep);
-
-                if (!future.isCancelled()) {
-                    fireEvent(event, args);
-                    future.completed(null);
-                }
-            } catch (Throwable e) {
-                future.failed(e);
-            }
-        });
-        return future;
-    }
-
-    @Override
-    public Future<Object> lazyFireEvent(Executor executor, String event, Object args, BusCaller caller, long sleep, TimeUnit timeUnit) {
-        BasicFuture<Object> future = new BasicFuture<>();
-        executor.execute(() -> {
-            try {
-                timeUnit.sleep(sleep);
-
-                if (!future.isCancelled()) {
-                    Object result = fireEvent(event, args, caller);
-                    future.completed(result);
-                }
-            } catch (Throwable e) {
-                future.failed(e);
-            }
-        });
-        return future;
+        topics.values().forEach(Topic::clearListener);
     }
 }
