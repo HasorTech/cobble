@@ -19,7 +19,7 @@ import net.hasor.cobble.ArrayUtils;
 import net.hasor.cobble.BeanUtils;
 import net.hasor.cobble.ClassUtils;
 import net.hasor.cobble.StringUtils;
-import net.hasor.cobble.provider.Provider;
+import net.hasor.cobble.reflect.resolvable.ResolvableType;
 
 /**
  * 策略执行顺序：1. superClass、2. interceptorMethods、3. dynamicPropertyMap、4. implementMap、
@@ -32,7 +32,7 @@ public class DynamicConfig {
     private final Map<String, DynamicPropertyInfo> dynamicPropertyMap = new HashMap<>();
     private final Map<String, MethodInterceptor[]> interceptorMap     = new HashMap<>();
     private final Map<String, Method>              interceptorMethods = new HashMap<>();
-    private final Map<Class<?>, InvocationHandler> implementMap       = new HashMap<>();
+    private final Map<Class<?>, InvocationHandler> implementMap       = new LinkedHashMap<>();
     private       File                             debugOutputDir;
 
     /** 创建 {@link DynamicConfig} 类型对象，用于生成一个自定义类 */
@@ -60,7 +60,9 @@ public class DynamicConfig {
             throw new IllegalArgumentException("superClass " + superClass + " must be public class and cannot be form [Primitive/Array/Enum/AnonymousClass/Interface]");
         }
 
-        if (Modifier.isAbstract(this.superClass.getModifiers())) {
+        if (superClass != null && superClass.isInterface() && handler != null) {
+            this.addImplements(superClass, handler);
+        } else if (Modifier.isAbstract(this.superClass.getModifiers())) {
             if (handler == null) {
                 throw new NullPointerException("superClass is abstract, must a handler");
             } else {
@@ -81,9 +83,7 @@ public class DynamicConfig {
      * @param rwType 读写权限
      */
     public void addProperty(String propertyName, Class<?> propertyType, ReadWriteType rwType) {
-        Object defaultValue = BeanUtils.getDefaultValue(propertyType);
-        SimpleDynamicProperty dynamic = new SimpleDynamicProperty(defaultValue);
-        this.addProperty(propertyName, propertyType, Provider.of(dynamic), rwType);
+        this.registerProperty(propertyName, propertyType, null, rwType);
     }
 
     /**
@@ -104,9 +104,16 @@ public class DynamicConfig {
      * @param rwType 读写权限
      */
     public void addProperty(String propertyName, Class<?> propertyType, Supplier<? extends DynamicProperty> delegate, ReadWriteType rwType) {
-        Objects.requireNonNull(propertyType, "args propertyType is null.");
         Objects.requireNonNull(delegate, "args delegate is null.");
+        this.registerProperty(propertyName, propertyType, delegate, rwType);
+    }
+
+    private void registerProperty(String propertyName, Class<?> propertyType, Supplier<? extends DynamicProperty> delegate, ReadWriteType rwType) {
+        Objects.requireNonNull(propertyType, "args propertyType is null.");
         Objects.requireNonNull(rwType, "args rwType is null.");
+        if (propertyType == void.class) {
+            throw new IllegalArgumentException("Property type cannot be void.");
+        }
         if (StringUtils.isBlank(propertyName)) {
             throw new IllegalArgumentException("args propertyName is null.");
         }
@@ -119,7 +126,8 @@ public class DynamicConfig {
     }
 
     Supplier<? extends DynamicProperty> findDynamicProperty(String name) {
-        return this.dynamicPropertyMap.get(name).delegateSupplier;
+        DynamicPropertyInfo info = this.dynamicPropertyMap.get(name);
+        return info == null ? null : info.delegateSupplier;
     }
 
     Map<String, DynamicPropertyInfo> getDynamicPropertyMap() {
@@ -134,6 +142,7 @@ public class DynamicConfig {
             return;
         }
 
+        Set<Method> matched = new HashSet<>();
         Method[] targetMethodArrays = this.getSuperClass().getMethods();
         for (Method targetMethod : targetMethodArrays) {
             int dataModifiers = targetMethod.getModifiers();
@@ -142,6 +151,13 @@ public class DynamicConfig {
             }
 
             if (!matcher.test(targetMethod)) {
+                continue;
+            }
+
+            if (targetMethod.isBridge()) {
+                targetMethod = resolveBridge(targetMethod);
+            }
+            if (!matched.add(targetMethod)) {
                 continue;
             }
 
@@ -156,6 +172,29 @@ public class DynamicConfig {
             this.interceptorMap.put(interceptorMethodDesc, interceptorArray);
             this.interceptorMethods.put(interceptorMethodDesc, targetMethod);
         }
+    }
+
+    // 用父类型的泛型声明还原桥接方法的实际参数，避免误选同名重载。
+    private Method resolveBridge(Method bridge) {
+        List<Class<?>> parents = ClassUtils.getAllInterfaces(this.superClass);
+        parents.addAll(ClassUtils.getAllSuperclasses(this.superClass));
+        for (Class<?> parent : parents) {
+            try {
+                Method declaration = parent.getDeclaredMethod(bridge.getName(), bridge.getParameterTypes());
+                Class<?>[] parameters = declaration.getParameterTypes();
+                for (int i = 0; i < parameters.length; i++) {
+                    parameters[i] = ResolvableType.forMethodParameter(declaration, i, this.superClass).resolve(parameters[i]);
+                }
+                Method implementation = this.superClass.getMethod(bridge.getName(), parameters);
+                int modifiers = implementation.getModifiers();
+                if (!implementation.isBridge() && !Modifier.isFinal(modifiers) && !Modifier.isAbstract(modifiers)) {
+                    return implementation;
+                }
+            } catch (NoSuchMethodException ignored) {
+                // 继续查找其他父类型上的声明。
+            }
+        }
+        return bridge;
     }
 
     /** 根据方法查找这个方法的所有拦截器 */
@@ -182,6 +221,9 @@ public class DynamicConfig {
         // method
         Method[] targetMethodArrays = this.getSuperClass().getMethods();
         for (Method method : targetMethodArrays) {
+            if (method.isBridge() && !resolveBridge(method).isBridge()) {
+                continue;
+            }
             Set<Class<? extends MethodInterceptor>> methodLevels = extractAopType(method);
             for (Class<? extends MethodInterceptor> interceptorType : methodLevels) {
                 if (classLevels.contains(interceptorType)) {
@@ -200,7 +242,7 @@ public class DynamicConfig {
             extractAopAnnotation(annotation, annotationList, new ArrayList<>());
         }
 
-        Set<Class<? extends MethodInterceptor>> config = new HashSet<>();
+        Set<Class<? extends MethodInterceptor>> config = new LinkedHashSet<>();
         for (Annotation annotation : annotationList) {
             config.addAll(Arrays.asList(((Aop) annotation).value()));
         }

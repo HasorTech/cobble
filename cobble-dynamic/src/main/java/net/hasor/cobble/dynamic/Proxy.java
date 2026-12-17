@@ -15,9 +15,7 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BiFunction;
-import java.util.function.Function;
 import java.util.function.Predicate;
-import java.util.stream.Stream;
 import net.hasor.cobble.ClassUtils;
 import net.hasor.cobble.ExceptionUtils;
 import net.hasor.cobble.StringUtils;
@@ -77,6 +75,12 @@ public final class Proxy {
     private static final class ProxyClassFactory implements BiFunction<ClassLoader, DynamicConfig, Class<?>> {
         @Override
         public Class<?> apply(ClassLoader classLoader, DynamicConfig config) {
+            // 包装已有对象时，生成的构造器必须先调用 super()，再保存原始对象。
+            Class<?> base = config.getSuperClass();
+            boolean canConstruct = Arrays.stream(base.getDeclaredConstructors()).anyMatch(c -> c.getParameterCount() == 0 && isVisibleToSubclass(config, c));
+            if (!canConstruct) {
+                throw new IllegalArgumentException("Instance proxy requires an accessible no-argument constructor on " + base.getName());
+            }
             try {
                 return buildAndLoadClass(config, true);
             } catch (Exception e) {
@@ -158,7 +162,7 @@ public final class Proxy {
         final List<Predicate<Method>> matcherList = new LinkedList<>();
         for (Class<?> face : interfaces) {
             if (face.isInstance(instance)) {
-                matcherList.add(Matchers.anyMethod(face));
+                matcherList.add(Matchers.anyMethod(face, instance.getClass()));
             }
         }
 
@@ -223,7 +227,7 @@ public final class Proxy {
         final List<Predicate<Method>> matcherList = new LinkedList<>();
         for (Class<?> face : interfaces) {
             if (face.isAssignableFrom(superType)) {
-                matcherList.add(Matchers.anyMethod(face));
+                matcherList.add(Matchers.anyMethod(face, superType));
             }
         }
 
@@ -283,7 +287,7 @@ public final class Proxy {
         };
     }
 
-    /** 对象增强类型 */
+    /** 包装已有实例，父类必须提供可访问的无参构造方法。 */
     public static Class<?> buildInstanceClass(DynamicConfig config) {
         return proxyClassCache.get(toClassLoader(config), config);
     }
@@ -294,12 +298,17 @@ public final class Proxy {
     }
 
     private static Class<?> buildAndLoadClass(DynamicConfig config, boolean isProxy) throws Exception {
-        String className = getClassName(config);
-        byte[] classBytes = buildClassBytes(config, className, isProxy);
+        Map<Class<?>, List<Method>> implementations = implementationMethods(config);
+        Class<?> host = definitionHost(config, implementations);
+        String className = getClassName(config, host);
+        byte[] classBytes = buildClassBytes(config, className, isProxy, implementations);
         logClassBytes(className, classBytes, config.getDebugOutputDir());
 
         // load class
-        MethodHandles.Lookup lookup = MethodHandles.privateLookupIn(config.getSuperClass(), MethodHandles.lookup());
+        MethodHandles.Lookup lookup = MethodHandles.lookup();
+        if (host != Proxy.class) {
+            lookup = MethodHandles.privateLookupIn(host, lookup);
+        }
         Class<?> buildType = lookup.defineClass(classBytes);
 
         Field dynamicConfig = buildType.getDeclaredField("dynamicConfig");
@@ -326,22 +335,103 @@ public final class Proxy {
         }
     }
 
-    private static String getClassName(DynamicConfig config) {
-        String specialNamePrefix = config.getSpecialNamePrefix();
-        if (StringUtils.isBlank(specialNamePrefix)) {
-            specialNamePrefix = "";
-        } else {
-            specialNamePrefix += ".";
+    private static Class<?> definitionHost(DynamicConfig config, Map<Class<?>, List<Method>> implementations) {
+        if (config.getSpecialNamePrefix() != null) {
+            // java.* 包中不能定义应用类。
+            return Proxy.class;
         }
-        return specialNamePrefix + config.getSuperClass().getName() + aopClassSuffix + spinIndex.getAndIncrement();
+        Class<?> host = config.getSuperClass();
+        if (host == BasicObject.class) {
+            // 纯接口代理需要访问非 public 接口及其签名中包可见的参数和返回类型。
+            for (Map.Entry<Class<?>, List<Method>> ent : implementations.entrySet()) {
+                Class<?> type = ent.getKey();
+                if (!Modifier.isPublic(type.getModifiers())) {
+                    return type;
+                }
+                // 插件可以在子加载器定义同名接口，父加载器中的同名类型不能替代它。
+                if (!isVisibleFrom(type, host.getClassLoader())) {
+                    host = type;
+                }
+                for (Method method : ent.getValue()) {
+                    if (!Modifier.isPublic(method.getReturnType().getModifiers())) {
+                        return method.getDeclaringClass();
+                    }
+                    for (Class<?> parameter : method.getParameterTypes()) {
+                        if (!Modifier.isPublic(parameter.getModifiers())) {
+                            return method.getDeclaringClass();
+                        }
+                    }
+                }
+            }
+        }
+        return host;
+    }
+
+    private static boolean isVisibleFrom(Class<?> type, ClassLoader loader) {
+        try {
+            return type.getClassLoader() == loader || Class.forName(type.getName(), false, loader) == type;
+        } catch (ClassNotFoundException e) {
+            return false;
+        }
+    }
+
+    private static String getClassName(DynamicConfig config, Class<?> host) {
+        String baseName = config.getSuperClass().getName();
+        if (host != config.getSuperClass()) {
+            baseName = host.getName() + "$" + baseName.replace('.', '$');
+        }
+        return baseName + aopClassSuffix + spinIndex.getAndIncrement();
+    }
+
+    private static boolean isVisibleToSubclass(DynamicConfig config, Member member) {
+        int modifiers = member.getModifiers();
+        if (Modifier.isPublic(modifiers) || Modifier.isProtected(modifiers)) {
+            return true;
+        }
+        Class<?> owner = member.getDeclaringClass();
+        return !Modifier.isPrivate(modifiers) && config.getSpecialNamePrefix() == null //
+                && owner.getClassLoader() == config.getSuperClass().getClassLoader() //
+                && owner.getPackageName().equals(config.getSuperClass().getPackageName());
+    }
+
+    private static Map<Class<?>, List<Method>> implementationMethods(DynamicConfig config) {
+        Map<Class<?>, List<Method>> result = new LinkedHashMap<>();
+        for (Class<?> type : config.getImplementMap().keySet()) {
+            List<Method> methods = new ArrayList<>();
+            result.put(type, methods);
+            if (type.isInterface()) {
+                for (Method method : type.getMethods()) {
+                    if (!Modifier.isStatic(method.getModifiers())) {
+                        methods.add(method);
+                    }
+                }
+                continue;
+            }
+
+            // getMethods 包含继承的接口方法，非 public 的抽象方法则须沿父类逐层查找。
+            Set<String> seen = new HashSet<>();
+            for (Method method : type.getMethods()) {
+                if (seen.add(AsmTools.toAsmFullDesc(method)) && Modifier.isAbstract(method.getModifiers())) {
+                    methods.add(method);
+                }
+            }
+            for (Class<?> current = type; current != null; current = current.getSuperclass()) {
+                for (Method method : current.getDeclaredMethods()) {
+                    if (isVisibleToSubclass(config, method) && seen.add(AsmTools.toAsmFullDesc(method)) && Modifier.isAbstract(method.getModifiers())) {
+                        methods.add(method);
+                    }
+                }
+            }
+        }
+        return result;
     }
 
     /** 调用ClassLoader，生成字节码并装载它 */
-    private static byte[] buildClassBytes(DynamicConfig config, String newClassName, boolean isProxy) throws ReflectiveOperationException {
+    private static byte[] buildClassBytes(DynamicConfig config, String newClassName, boolean isProxy, Map<Class<?>, List<Method>> implementations) throws ReflectiveOperationException {
         String thisClassName = AsmTools.replaceClassName(newClassName);
         String superClassName = AsmTools.replaceClassName(config.getSuperClass());
         Set<String> interfaces = new LinkedHashSet<>();
-        List<String> writerMethod = new ArrayList<>();
+        Set<String> writerMethod = new HashSet<>();
 
         interfaces.add(AsmTools.replaceClassName(DynamicClass.class));
         config.getImplementMap().keySet().stream().filter(Class::isInterface).forEach(c -> interfaces.add(AsmTools.replaceClassName(c)));
@@ -360,15 +450,19 @@ public final class Proxy {
         // .构造方法
         if (isProxy) {
             buildConstructorForProxy(config, classWriter, thisClassName, superClassName);
+            writerMethod.add("getOriginalObject()Ljava/lang/Object;");
         } else {
             buildConstructorForBuild(config, classWriter, thisClassName, superClassName);
         }
 
         //.静态代码块 static
-        Map<String, Integer> indexMap = buildStatic(config, classWriter, thisClassName, isProxy);
+        Map<String, Integer> indexMap = buildStatic(config, classWriter, thisClassName, isProxy, implementations);
 
         // .代理方法
         for (Map.Entry<String, Method> ent : config.getInterceptorMethods().entrySet()) {
+            if (writerMethod.contains(ent.getKey())) {
+                continue;
+            }
             List<String> dynamicMethods = buildDynamicMethod(ent.getKey(), ent.getValue(), indexMap, classWriter, superClassName, thisClassName, isProxy);
             writerMethod.addAll(dynamicMethods);
         }
@@ -380,36 +474,30 @@ public final class Proxy {
         }
 
         // .动态接口
-        for (Map.Entry<Class<?>, InvocationHandler> ent : config.getImplementMap().entrySet()) {
-            Class<?> faceType = ent.getKey();
-            if (faceType == config.getSuperClass()) {
-                // 父类是抽象类只有这种情况下才会出现, 那么只处理 抽象方法，相当于实现抽象类
-                for (Method implMethod : faceType.getMethods()) {
-                    if (Modifier.isAbstract(implMethod.getModifiers())) {
-                        String methodName = implMethod.getName();
-                        String methodDescriptor = AsmTools.toAsmDesc(implMethod);
-
-                        if (writerMethod.contains(methodName + methodDescriptor)) {
-                            continue;
-                        }
-                        writerMethod.add(methodName + methodDescriptor);
-                        buildDynamicImpl(faceType, implMethod, indexMap, classWriter, thisClassName, isProxy);
-                    }
+        for (Method method : config.getSuperClass().getMethods()) {
+            if (Modifier.isFinal(method.getModifiers())) {
+                writerMethod.add(AsmTools.toAsmFullDesc(method));
+            }
+        }
+        for (Map.Entry<Class<?>, List<Method>> ent : implementations.entrySet()) {
+            for (Method method : ent.getValue()) {
+                String descriptor = AsmTools.toAsmFullDesc(method);
+                if (writerMethod.add(descriptor)) {
+                    buildDynamicImpl(ent.getKey(), method, indexMap, classWriter, thisClassName, isProxy);
                 }
-            } else if (faceType.isInterface()) {
-                // 常规下动态接口,全部是 接口
-                for (Method implMethod : faceType.getMethods()) {
-                    String methodName = implMethod.getName();
-                    String methodDescriptor = AsmTools.toAsmDesc(implMethod);
+            }
+        }
 
-                    if (writerMethod.contains(methodName + methodDescriptor)) {
-                        continue;
-                    }
-                    writerMethod.add(methodName + methodDescriptor);
-                    buildDynamicImpl(faceType, implMethod, indexMap, classWriter, thisClassName, isProxy);
+        if (isProxy) {
+            for (Method method : config.getSuperClass().getMethods()) {
+                int modifiers = method.getModifiers();
+                if (method.getDeclaringClass() == Object.class || method.isBridge() || Modifier.isStatic(modifiers) || Modifier.isAbstract(modifiers)) {
+                    continue;
                 }
-            } else {
-                throw new RuntimeException("Internal error.");
+                String descriptor = AsmTools.toAsmFullDesc(method);
+                if (writerMethod.add(descriptor)) {
+                    buildForwardingMethod(method, classWriter, superClassName, thisClassName);
+                }
             }
         }
 
@@ -417,15 +505,15 @@ public final class Proxy {
         return classWriter.toByteArray();
     }
 
-    private static Map<String, Integer> buildStatic(DynamicConfig config, ClassWriter classWriter, String thisClassName, boolean isProxy) throws NoSuchMethodException {
+    private static Map<String, Integer> buildStatic(DynamicConfig config, ClassWriter classWriter, String thisClassName, boolean isProxy, Map<Class<?>, List<Method>> implementations) throws NoSuchMethodException {
         Map<String, Integer> indexMap = new HashMap<>();
-        List<Class<?>> implClassList = new ArrayList<>(config.getImplementMap().keySet());
-        long arraySize = (config.getInterceptorMap().size() + implClassList.stream().flatMap((Function<Class<?>, Stream<Method>>) t -> Arrays.stream(t.getMethods())).count());
+        boolean needProxyMethods = !isProxy || !implementations.isEmpty();
+        long arraySize = config.getInterceptorMap().size() + implementations.values().stream().mapToLong(List::size).sum();
         if (arraySize > Integer.MAX_VALUE) {
             throw new ArrayIndexOutOfBoundsException("there are too many ways to method.");
         }
 
-        if (!isProxy) {
+        if (needProxyMethods) {
             FieldVisitor fv1 = classWriter.visitField(ACC_PRIVATE + ACC_STATIC, "proxyMethod", AsmTools.toAsmType(Method[].class), null, null);
             fv1.visitEnd();
         }
@@ -434,7 +522,6 @@ public final class Proxy {
 
         int superClassIndex = 0;// 0 位置是 superClass
         int thisClassIndex = 1;// 0 位置是 thisClass
-        int implsClassIndex = 2;// 0 位置是 implsClass
 
         MethodVisitor mv = classWriter.visitMethod(ACC_STATIC, "<clinit>", "()V", null, null);
         mv.visitCode();
@@ -452,21 +539,11 @@ public final class Proxy {
         mv.visitLdcInsn(Type.getType("L" + thisClassName + ";"));
         mv.visitVarInsn(ASTORE, thisClassIndex);
 
-        AsmTools.pushInt(mv, implClassList.size());
-        mv.visitTypeInsn(ANEWARRAY, AsmTools.replaceClassName(Class.class));
-        for (int i = 0; i < implClassList.size(); i++) {
-            mv.visitInsn(DUP);
-            AsmTools.pushInt(mv, i);
-            mv.visitLdcInsn(Type.getType("L" + AsmTools.replaceClassName(implClassList.get(i)) + ";"));
-            mv.visitInsn(AASTORE);
-        }
-        mv.visitVarInsn(ASTORE, implsClassIndex);
-
         mv.visitLabel(tryStartCodeLabel);
         AsmTools.pushInt(mv, (int) arraySize);
         mv.visitTypeInsn(ANEWARRAY, AsmTools.replaceClassName(Method.class));
         mv.visitFieldInsn(PUTSTATIC, thisClassName, "targetMethod", AsmTools.toAsmType(Method[].class));
-        if (!isProxy) {
+        if (needProxyMethods) {
             AsmTools.pushInt(mv, (int) arraySize);
             mv.visitTypeInsn(ANEWARRAY, AsmTools.replaceClassName(Method.class));
             mv.visitFieldInsn(PUTSTATIC, thisClassName, "proxyMethod", AsmTools.toAsmType(Method[].class));
@@ -515,13 +592,12 @@ public final class Proxy {
             }
         }
 
-        for (Class<?> ent : implClassList) {
-            String classType = AsmTools.toAsmType(ent);
-            for (Method entMethod : ent.getMethods()) {
+        for (Map.Entry<Class<?>, List<Method>> ent : implementations.entrySet()) {
+            String classType = AsmTools.toAsmType(ent.getKey());
+            for (Method entMethod : ent.getValue()) {
                 String asmMethodName = entMethod.getName();
                 String[] parameterTypes = AsmTools.splitAsmType(AsmTools.toAsmType(entMethod.getParameterTypes()));
                 indexMap.put(classType + "." + AsmTools.toAsmFullDesc(entMethod), ++i);
-                int implIndex = implClassList.indexOf(ent);
 
                 // targetMethod[n] = superClass.getMethod("xxxx",new Class[] { xxx,xxx});
                 mv.visitFieldInsn(GETSTATIC, thisClassName, "targetMethod", AsmTools.toAsmType(Method[].class));
@@ -532,15 +608,14 @@ public final class Proxy {
                 mv.visitMethodInsn(INVOKEVIRTUAL, AsmTools.replaceClassName(Class.class), "getMethod", getMethodDesc, false);
                 mv.visitInsn(AASTORE);
 
-                // proxyMethod[n] = superClass.getMethod("xxxx",new Class[] { xxx,xxx});
+                // 非 public 的抽象方法只能在原声明类中查找。
+                boolean isPublic = Modifier.isPublic(entMethod.getModifiers());
                 mv.visitFieldInsn(GETSTATIC, thisClassName, "proxyMethod", AsmTools.toAsmType(Method[].class));
                 AsmTools.pushInt(mv, i);
-                mv.visitVarInsn(ALOAD, implsClassIndex); // implsClass
-                AsmTools.pushInt(mv, implIndex);
-                mv.visitInsn(AALOAD);
+                mv.visitLdcInsn(Type.getType(isPublic ? ent.getKey() : entMethod.getDeclaringClass()));
                 mv.visitLdcInsn(asmMethodName);
                 AsmTools.codeBuilder_2(mv, parameterTypes);
-                mv.visitMethodInsn(INVOKEVIRTUAL, AsmTools.replaceClassName(Class.class), "getMethod", getMethodDesc, false);
+                mv.visitMethodInsn(INVOKEVIRTUAL, AsmTools.replaceClassName(Class.class), isPublic ? "getMethod" : "getDeclaredMethod", getMethodDesc, false);
                 mv.visitInsn(AASTORE);
             }
         }
@@ -560,7 +635,6 @@ public final class Proxy {
         mv.visitInsn(RETURN);
         mv.visitLocalVariable("superClass", AsmTools.toAsmType(Class.class), "Ljava/lang/Class<*>;", tryStartLabel, tryCacheLabel, 0);
         mv.visitLocalVariable("thisClass", AsmTools.toAsmType(Class.class), "Ljava/lang/Class<*>;", tryStartLabel, tryCacheLabel, 1);
-        mv.visitLocalVariable("implClass", "[Ljava/lang/Class;", "[Ljava/lang/Class<*>;", tryStartLabel, tryCacheLabel, 2);
         //mv.visitLocalVariable("e", AsmTools.toAsmType(Throwable.class), null, cacheStartCodeLabel, returnLabel, 0);
         mv.visitMaxs(8, 1);
         mv.visitEnd();
@@ -569,24 +643,10 @@ public final class Proxy {
     }
 
     private static void buildConstructorForBuild(DynamicConfig config, ClassWriter classWriter, String thisClassName, String superClassName) {
-        Constructor<?>[] constructorArray = config.getSuperClass().getConstructors();
-        if (constructorArray.length == 0) {
-            MethodVisitor mv = classWriter.visitMethod(ACC_PUBLIC, "<init>", "()V", null, null);
-            mv.visitCode();
-            Label l0 = new Label();
-            mv.visitLabel(l0);
-            mv.visitLineNumber(4, l0);
-            mv.visitVarInsn(ALOAD, 0);
-            mv.visitMethodInsn(INVOKESPECIAL, superClassName, "<init>", "()V", false);
-            mv.visitInsn(RETURN);
-            Label l1 = new Label();
-            mv.visitLabel(l1);
-            mv.visitLocalVariable("this", "L" + thisClassName + ";", null, l0, l1, 0);
-            mv.visitMaxs(1, 1);
-            mv.visitEnd();
-        }
-
-        for (Constructor<?> constructor : constructorArray) {
+        for (Constructor<?> constructor : config.getSuperClass().getDeclaredConstructors()) {
+            if (!isVisibleToSubclass(config, constructor)) {
+                continue;
+            }
             String[] asmParams = AsmTools.splitAsmType(AsmTools.toAsmType(constructor.getParameterTypes()));//"IIIILjava/lang/Integer;F[[[ILjava/lang.Boolean;"
             String[] throwStrArray = AsmTools.replaceClassName(constructor.getExceptionTypes());
             String paramsStr = "(" + AsmTools.toAsmType(constructor.getParameterTypes()) + ")V";
@@ -607,7 +667,7 @@ public final class Proxy {
             Label startBlock = new Label();
             Label endBlock = new Label();
             //
-            MethodVisitor mv = classWriter.visitMethod(ACC_PUBLIC, "<init>", paramsStr, null, throwStrArray);
+            MethodVisitor mv = classWriter.visitMethod(ACC_PUBLIC | (constructor.getModifiers() & ACC_VARARGS), "<init>", paramsStr, null, throwStrArray);
             mv.visitCode();
             mv.visitLabel(startBlock);
             mv.visitVarInsn(ALOAD, paramIndexMap.get("this"));
@@ -642,7 +702,6 @@ public final class Proxy {
             Label endBlock = new Label();
             MethodVisitor mv = classWriter.visitMethod(ACC_PUBLIC, "<init>", "(" + superClassRef + ")V", null, null);
             mv.visitCode();
-            mv.visitCode();
             mv.visitLabel(startBlock);
             mv.visitVarInsn(ALOAD, 0);
             mv.visitMethodInsn(INVOKESPECIAL, superClassName, "<init>", "()V", false);
@@ -670,6 +729,40 @@ public final class Proxy {
             mv.visitMaxs(1, 1);
             mv.visitEnd();
         }
+    }
+
+    // 父类构造期间调用可覆写方法时，代理字段尚未赋值，直接调用父类实现。
+    private static void callSuperIfConstructing(MethodVisitor mv, Method method, String superClassName, String thisClassName) {
+        Label initialized = new Label();
+        mv.visitVarInsn(ALOAD, 0);
+        mv.visitFieldInsn(GETFIELD, thisClassName, "proxy", "L" + superClassName + ";");
+        mv.visitJumpInsn(IFNONNULL, initialized);
+        mv.visitVarInsn(ALOAD, 0);
+        invokeAndReturn(mv, INVOKESPECIAL, superClassName, method);
+        mv.visitLabel(initialized);
+    }
+
+    private static void invokeAndReturn(MethodVisitor mv, int opcode, String owner, Method method) {
+        int index = 1;
+        for (Type argument : Type.getArgumentTypes(method)) {
+            mv.visitVarInsn(argument.getOpcode(ILOAD), index);
+            index += argument.getSize();
+        }
+        mv.visitMethodInsn(opcode, owner, method.getName(), Type.getMethodDescriptor(method), false);
+        mv.visitInsn(Type.getReturnType(method).getOpcode(IRETURN));
+    }
+
+    // 对象代理中，未匹配拦截器的方法也必须读写原对象的状态。
+    private static void buildForwardingMethod(Method method, ClassWriter classWriter, String superClassName, String thisClassName) {
+        int access = ACC_PUBLIC | (method.getModifiers() & ACC_VARARGS);
+        MethodVisitor mv = classWriter.visitMethod(access, method.getName(), Type.getMethodDescriptor(method), null, AsmTools.replaceClassName(method.getExceptionTypes()));
+        mv.visitCode();
+        callSuperIfConstructing(mv, method, superClassName, thisClassName);
+        mv.visitVarInsn(ALOAD, 0);
+        mv.visitFieldInsn(GETFIELD, thisClassName, "proxy", "L" + superClassName + ";");
+        invokeAndReturn(mv, INVOKEVIRTUAL, superClassName, method);
+        mv.visitMaxs(0, 0);
+        mv.visitEnd();
     }
 
     private static List<String> buildDynamicMethod(String aopMethodKey, Method aopMethod, Map<String, Integer> indexMap, ClassWriter classWriter, String superClassName, String thisClassName, boolean isProxy) throws NoSuchMethodException {
@@ -722,9 +815,12 @@ public final class Proxy {
         String methodName = aopMethod.getName();
         String methodDesc = AsmTools.toAsmDesc(aopMethod);
         outputMethod.add(methodName + methodDesc);
-        MethodVisitor mv = classWriter.visitMethod(ACC_PUBLIC, methodName, methodDesc, AsmTools.toAsmSignature(aopMethod), throwStrArray);
+        MethodVisitor mv = classWriter.visitMethod(ACC_PUBLIC | (aopMethod.getModifiers() & ACC_VARARGS), methodName, methodDesc, AsmTools.toAsmSignature(aopMethod), throwStrArray);
         mv.visitCode();
         mv.visitTryCatchBlock(tryStartLabel, tryCacheLabel, tryEndLabel, AsmTools.replaceClassName(Throwable.class));
+        if (isProxy) {
+            callSuperIfConstructing(mv, aopMethod, superClassName, thisClassName);
+        }
         mv.visitLabel(tryStartLabel);
         //
         // Object[] paramObjects = new Object[] { longValue, doubleValue };
@@ -821,55 +917,63 @@ public final class Proxy {
     private static List<String> buildDynamicProperty(String propertyName, DynamicPropertyInfo propertyInfo, ClassWriter classWriter, String newClassName, String thisClassName, boolean isProxy) throws NoSuchMethodException {
         List<String> outputMethod = new ArrayList<>();
         String asmType = AsmTools.toAsmType(propertyInfo.propertyType);
-        {
-            Label sLabel = new Label();
-            Label eLabel = new Label();
-            String methodName = ((propertyInfo.propertyType == Boolean.TYPE) ? "is" : "get") + StringUtils.firstCharToUpperCase(propertyName);
-            String methodDescriptor = "()" + asmType;
-            Method propertyMethod = InvokerDynamicProperty.class.getMethod("getProperty", boolean.class, DynamicConfig.class, String.class, Object.class, String.class);
-            //
-            outputMethod.add(methodName + methodDescriptor);
-            MethodVisitor mv = classWriter.visitMethod(Opcodes.ACC_PUBLIC, methodName, methodDescriptor, null, new String[] { "java/lang/Throwable" });
-            mv.visitLabel(sLabel);
-            mv.visitInsn(isProxy ? ICONST_1 : ICONST_0);
-            mv.visitFieldInsn(GETSTATIC, thisClassName, "dynamicConfig", AsmTools.toAsmType(DynamicConfig.class));
-            mv.visitLdcInsn(newClassName + "_get_" + propertyName);
-            mv.visitVarInsn(ALOAD, 0);// this
-            mv.visitLdcInsn(propertyName);
-            mv.visitMethodInsn(Opcodes.INVOKESTATIC, AsmTools.replaceClassName(InvokerDynamicProperty.class), propertyMethod.getName(), AsmTools.toAsmDesc(propertyMethod), false);
-            AsmTools.codeBuilder_Cast(mv, asmType, null);
-            mv.visitInsn(AsmTools.getReturn(asmType));
-            mv.visitLabel(eLabel);
-            mv.visitLocalVariable("this", AsmTools.toAsmType(InvokerDynamicProperty.class), null, sLabel, eLabel, 0);
-            mv.visitMaxs(3, 1);
-            mv.visitEnd();
+        String suffix = StringUtils.firstCharToUpperCase(propertyName);
+        String fieldName = "$property$" + propertyName;
+        boolean delegated = propertyInfo.delegateSupplier != null;
+        if (!delegated) {
+            // 普通属性存放在实例字段中，只有显式配置委托时才通过共享配置访问。
+            classWriter.visitField(ACC_PRIVATE, fieldName, asmType, null, null).visitEnd();
         }
-        if (propertyInfo.rwType == ReadWriteType.ReadWrite) {
-            Label sLabel = new Label();
-            Label eLabel = new Label();
-            String methodName = "set" + StringUtils.firstCharToUpperCase(propertyName);
-            String methodDescriptor = "(" + asmType + ")V";
-            Method propertyMethod = InvokerDynamicProperty.class.getMethod("setProperty", boolean.class, DynamicConfig.class, String.class, Object.class, String.class, Object.class);
-            //
-            outputMethod.add(methodName + methodDescriptor);
-            MethodVisitor mv = classWriter.visitMethod(Opcodes.ACC_PUBLIC, methodName, methodDescriptor, null, new String[] { "java/lang/Throwable" });
-            mv.visitCode();
-            mv.visitLabel(sLabel);
-            mv.visitInsn(isProxy ? ICONST_1 : ICONST_0);
-            mv.visitFieldInsn(GETSTATIC, thisClassName, "dynamicConfig", AsmTools.toAsmType(DynamicConfig.class));
-            mv.visitLdcInsn(newClassName + "_set_" + propertyName);
-            mv.visitVarInsn(ALOAD, 0);// this
-            mv.visitLdcInsn(propertyName);
-            mv.visitVarInsn(AsmTools.getLoad(asmType), 1);
-            AsmTools.codeBuilder_valueOf(mv, AsmTools.toAsmType(propertyInfo.propertyType));
-            mv.visitMethodInsn(Opcodes.INVOKESTATIC, AsmTools.replaceClassName(InvokerDynamicProperty.class), propertyMethod.getName(), AsmTools.toAsmDesc(propertyMethod), false);
-            mv.visitInsn(Opcodes.RETURN);
-            mv.visitLabel(eLabel);
-            mv.visitLocalVariable("this", AsmTools.toAsmType(InvokerDynamicProperty.class), null, sLabel, eLabel, 0);
-            mv.visitLocalVariable(propertyName, AsmTools.toAsmType(Object.class), null, sLabel, eLabel, 1);
-            mv.visitMaxs(4, 2);
-            mv.visitEnd();
+
+        String getterName = (propertyInfo.propertyType == boolean.class ? "is" : "get") + suffix;
+        String getterDesc = "()" + asmType;
+        outputMethod.add(getterName + getterDesc);
+        MethodVisitor getter = classWriter.visitMethod(ACC_PUBLIC, getterName, getterDesc, null, new String[] { "java/lang/Throwable" });
+        getter.visitCode();
+        if (delegated) {
+            Method method = InvokerDynamicProperty.class.getMethod("getProperty", boolean.class, DynamicConfig.class, String.class, Object.class, String.class);
+            getter.visitInsn(isProxy ? ICONST_1 : ICONST_0);
+            getter.visitFieldInsn(GETSTATIC, thisClassName, "dynamicConfig", AsmTools.toAsmType(DynamicConfig.class));
+            getter.visitLdcInsn(newClassName + "_get_" + propertyName);
+            getter.visitVarInsn(ALOAD, 0);
+            getter.visitLdcInsn(propertyName);
+            getter.visitMethodInsn(INVOKESTATIC, AsmTools.replaceClassName(InvokerDynamicProperty.class), method.getName(), AsmTools.toAsmDesc(method), false);
+            AsmTools.codeBuilder_Cast(getter, asmType, null);
+        } else {
+            getter.visitVarInsn(ALOAD, 0);
+            getter.visitFieldInsn(GETFIELD, thisClassName, fieldName, asmType);
         }
+        getter.visitInsn(AsmTools.getReturn(asmType));
+        getter.visitMaxs(0, 0);
+        getter.visitEnd();
+
+        if (propertyInfo.rwType == ReadWriteType.ReadOnly) {
+            return outputMethod;
+        }
+
+        String setterName = "set" + suffix;
+        String setterDesc = "(" + asmType + ")V";
+        outputMethod.add(setterName + setterDesc);
+        MethodVisitor setter = classWriter.visitMethod(ACC_PUBLIC, setterName, setterDesc, null, new String[] { "java/lang/Throwable" });
+        setter.visitCode();
+        if (delegated) {
+            Method method = InvokerDynamicProperty.class.getMethod("setProperty", boolean.class, DynamicConfig.class, String.class, Object.class, String.class, Object.class);
+            setter.visitInsn(isProxy ? ICONST_1 : ICONST_0);
+            setter.visitFieldInsn(GETSTATIC, thisClassName, "dynamicConfig", AsmTools.toAsmType(DynamicConfig.class));
+            setter.visitLdcInsn(newClassName + "_set_" + propertyName);
+            setter.visitVarInsn(ALOAD, 0);
+            setter.visitLdcInsn(propertyName);
+            setter.visitVarInsn(AsmTools.getLoad(asmType), 1);
+            AsmTools.codeBuilder_valueOf(setter, asmType);
+            setter.visitMethodInsn(INVOKESTATIC, AsmTools.replaceClassName(InvokerDynamicProperty.class), method.getName(), AsmTools.toAsmDesc(method), false);
+        } else {
+            setter.visitVarInsn(ALOAD, 0);
+            setter.visitVarInsn(AsmTools.getLoad(asmType), 1);
+            setter.visitFieldInsn(PUTFIELD, thisClassName, fieldName, asmType);
+        }
+        setter.visitInsn(RETURN);
+        setter.visitMaxs(0, 0);
+        setter.visitEnd();
         return outputMethod;
     }
 
@@ -906,7 +1010,7 @@ public final class Proxy {
 
         String methodName = implMethod.getName();
         String methodDesc = AsmTools.toAsmDesc(implMethod);
-        MethodVisitor mv = classWriter.visitMethod(ACC_PUBLIC, methodName, methodDesc, AsmTools.toAsmSignature(implMethod), throwStrArray);
+        MethodVisitor mv = classWriter.visitMethod(ACC_PUBLIC | (implMethod.getModifiers() & ACC_VARARGS), methodName, methodDesc, AsmTools.toAsmSignature(implMethod), throwStrArray);
         mv.visitCode();
         mv.visitTryCatchBlock(tryStartLabel, tryCacheLabel, tryEndLabel, AsmTools.replaceClassName(Throwable.class));
         mv.visitLabel(tryStartLabel);

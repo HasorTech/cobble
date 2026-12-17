@@ -51,37 +51,37 @@ public class InvokerMethodInvocation implements MethodInvocation {
     }
 
     private record InnerChainMethodInvocation(boolean isProxy, Method proxyMethod, Method targetMethod, Object targetObject, Object[] paramObjects) implements MethodInvocation {
-            private InnerChainMethodInvocation(boolean isProxy, Method proxyMethod, Method targetMethod, Object targetObject, Object[] paramObjects) {
-                this.isProxy = isProxy;
-                if (isProxy) {
-                    this.proxyMethod = targetMethod;
-                    this.targetObject = ((DynamicObject) targetObject).getOriginalObject();
-                } else {
-                    this.proxyMethod = proxyMethod;
-                    this.targetObject = targetObject;
-                }
-                this.targetMethod = targetMethod;
-                this.paramObjects = paramObjects;
+        private InnerChainMethodInvocation(boolean isProxy, Method proxyMethod, Method targetMethod, Object targetObject, Object[] paramObjects) {
+            this.isProxy = isProxy;
+            if (isProxy) {
+                this.proxyMethod = targetMethod;
+                this.targetObject = ((DynamicObject) targetObject).getOriginalObject();
+            } else {
+                this.proxyMethod = proxyMethod;
+                this.targetObject = targetObject;
             }
+            this.targetMethod = targetMethod;
+            this.paramObjects = paramObjects;
+        }
 
-            public Method getMethod() {
-                return this.targetMethod;
-            }
+        public Method getMethod() {
+            return this.targetMethod;
+        }
 
-            public Object[] getArguments() {
-                return this.paramObjects;
-            }
+        public Object[] getArguments() {
+            return this.paramObjects;
+        }
 
-            public Object proceed() throws Throwable {
-                try {
-                    return proxyMethod.invoke(this.targetObject, this.paramObjects);
-                } catch (InvocationTargetException e) {
-                    throw e.getTargetException();
-                }
-            }
-
-            public Object getThis() {
-                return this.targetObject;
+        public Object proceed() throws Throwable {
+            try {
+                return proxyMethod.invoke(this.targetObject, this.paramObjects);
+            } catch (InvocationTargetException e) {
+                throw e.getTargetException();
             }
         }
+
+        public Object getThis() {
+            return this.targetObject;
+        }
+    }
 }

@@ -35,12 +35,12 @@ public class NotifyDynamicProperty extends SimpleDynamicProperty {
 
     @Override
     public void set(Object target, Object newValue) {
-        if (this.getValue() == newValue) {
+        Object oldValue = super.get(target);
+        if (oldValue == newValue) {
             return;
         }
 
-        Object oldValue = this.getValue();
-        this.setValue(newValue);
+        super.set(target, newValue);
         this.pcs.firePropertyChange("value", oldValue, newValue);
     }
 }

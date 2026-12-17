@@ -8,6 +8,7 @@
 package net.hasor.cobble.dynamic;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.Set;
@@ -93,70 +94,96 @@ public class Matchers {
 
     /** 属于接口的任意一个方法 */
     public static Predicate<Method> anyMethod(Class<?> face) {
-        return m -> m.getDeclaringClass() == face;
+        return anyMethod(face, null);
+    }
+
+    static Predicate<Method> anyMethod(Class<?> face, Class<?> implementation) {
+        if (!face.isInterface()) {
+            return m -> m.getDeclaringClass() == face;
+        }
+
+        // 子类可能沿用父类实现，也可能覆写方法并缩小返回类型。
+        Method[] methods = face.getMethods();
+        return target -> {
+            if (!Modifier.isPublic(target.getModifiers()) || Modifier.isStatic(target.getModifiers())) {
+                return false;
+            }
+            Class<?> owner = implementation != null ? implementation : target.getDeclaringClass();
+            if (!face.isAssignableFrom(owner) && !owner.isAssignableFrom(face)) {
+                return false;
+            }
+            for (Method method : methods) {
+                if (!Modifier.isStatic(method.getModifiers()) && method.getName().equals(target.getName()) //
+                        && Arrays.equals(method.getParameterTypes(), target.getParameterTypes()) //
+                        && method.getReturnType().isAssignableFrom(target.getReturnType())) {
+                    return true;
+                }
+            }
+            return false;
+        };
     }
 
     /** 匹配方法 */
-        private record MethodOf(MatchTypeEnum matchTypeEnum, String matcherExpression) implements Predicate<Method> {
+    private record MethodOf(MatchTypeEnum matchTypeEnum, String matcherExpression) implements Predicate<Method> {
 
         public boolean test(Method target) {
-                String methodStr = ClassUtils.getDescNameWithOutModifiers(target);
-                return MatchUtils.wildToRegex(matcherExpression, methodStr, this.matchTypeEnum);
-            }
+            String methodStr = ClassUtils.getDescNameWithOutModifiers(target);
+            return MatchUtils.wildToRegex(matcherExpression, methodStr, this.matchTypeEnum);
+        }
 
-            public boolean equals(final Object other) {
-                if (other instanceof MethodOf methodOf) {
-                    MatchTypeEnum otherMatchTypeEnum = methodOf.matchTypeEnum;
-                    String otherMatcherExpression = methodOf.matcherExpression;
-                    return this.matchTypeEnum.equals(otherMatchTypeEnum) && this.matcherExpression.equals(otherMatcherExpression);
-                }
-                return false;
+        public boolean equals(final Object other) {
+            if (other instanceof MethodOf methodOf) {
+                MatchTypeEnum otherMatchTypeEnum = methodOf.matchTypeEnum;
+                String otherMatcherExpression = methodOf.matcherExpression;
+                return this.matchTypeEnum.equals(otherMatchTypeEnum) && this.matcherExpression.equals(otherMatcherExpression);
             }
+            return false;
+        }
 
         public String toString() {
-                return "MethodOf(" + this.matchTypeEnum.name() + ")";
-            }
+            return "MethodOf(" + this.matchTypeEnum.name() + ")";
         }
+    }
 
     /** 匹配类名 */
-        private record ClassOf(MatchTypeEnum matchTypeEnum, String matcherExpression) implements Predicate<Class<?>> {
+    private record ClassOf(MatchTypeEnum matchTypeEnum, String matcherExpression) implements Predicate<Class<?>> {
 
         public boolean test(Class<?> target) {
-                return MatchUtils.wildToRegex(matcherExpression, target.getName(), this.matchTypeEnum);
-            }
+            return MatchUtils.wildToRegex(matcherExpression, target.getName(), this.matchTypeEnum);
+        }
 
-            public boolean equals(final Object other) {
-                if (other instanceof ClassOf classOf) {
-                    MatchTypeEnum otherMatchTypeEnum = classOf.matchTypeEnum;
-                    String otherMatcherExpression = classOf.matcherExpression;
-                    return this.matchTypeEnum.equals(otherMatchTypeEnum) && this.matcherExpression.equals(otherMatcherExpression);
-                }
-                return false;
+        public boolean equals(final Object other) {
+            if (other instanceof ClassOf classOf) {
+                MatchTypeEnum otherMatchTypeEnum = classOf.matchTypeEnum;
+                String otherMatcherExpression = classOf.matcherExpression;
+                return this.matchTypeEnum.equals(otherMatchTypeEnum) && this.matcherExpression.equals(otherMatcherExpression);
             }
+            return false;
+        }
 
         public String toString() {
-                return "ClassOf(" + this.matchTypeEnum.name() + ")";
-            }
+            return "ClassOf(" + this.matchTypeEnum.name() + ")";
         }
+    }
 
     /** 匹配子类 */
-        private record SubClassesOf(Class<?> superclass) implements Predicate<Class<?>> {
-            private SubClassesOf(final Class<?> superclass) {
-                this.superclass = Objects.requireNonNull(superclass, "superclass");
-            }
+    private record SubClassesOf(Class<?> superclass) implements Predicate<Class<?>> {
+        private SubClassesOf(final Class<?> superclass) {
+            this.superclass = Objects.requireNonNull(superclass, "superclass");
+        }
 
-            public boolean test(final Class<?> subclass) {
-                return this.superclass.isAssignableFrom(subclass);
-            }
+        public boolean test(final Class<?> subclass) {
+            return this.superclass.isAssignableFrom(subclass);
+        }
 
-            public boolean equals(final Object other) {
-                return other instanceof SubClassesOf && ((SubClassesOf) other).superclass.equals(this.superclass);
-            }
+        public boolean equals(final Object other) {
+            return other instanceof SubClassesOf && ((SubClassesOf) other).superclass.equals(this.superclass);
+        }
 
         public String toString() {
-                return "SubClassesOf(" + this.superclass.getSimpleName() + ".class)";
-            }
+            return "SubClassesOf(" + this.superclass.getSimpleName() + ".class)";
         }
+    }
 
     /** 匹配类或类方法上标记的注解 */
     private static class ClassAnnotationOf implements Predicate<Class<?>> {
@@ -208,10 +235,8 @@ public class Matchers {
         }
 
         public boolean test(final Method matcherType) {
-            if (matcherType.isAnnotationPresent(this.annotationType)) {
-                return true;
-            }
-            return matcherType.getDeclaringClass().isAnnotationPresent(this.annotationType);
+            return matcherType.getAnnotationsByType(this.annotationType).length > 0 //
+                    || matcherType.getDeclaringClass().getAnnotationsByType(this.annotationType).length > 0;
         }
 
         public boolean equals(final Object other) {
