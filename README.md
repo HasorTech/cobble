@@ -1,15 +1,37 @@
-# Cobble 工具包
+# Cobble
 
-&emsp;&emsp; cobble 译名:鹅卵石，是一种非常常见的小石头。通常用来当作建筑辅材以及景观布置。
+Cobble 是一套 Java 17+ 工具库。可以按需引入单个模块，也可以用 `cobble-all` 一次引入全部功能。
 
-分为 4 个部分（按字母序）：
+## 选择模块
 
-- cobble-dynamic，基于 ASM 的 Java 动态代理、可平替 jdk 内置 Proxy类。
-- cobble-lang，一些整理工具类和组建。
-- cobble-loader，资源的扫描/加载、加载器编排、类隔离工具框架。
-- cobble-settings，提供统一的配置文件访问接口，兼容 properties、xml、yaml 三种文件格式。
+| 模块                                         | 适用场景                                                   |
+|----------------------------------------------|------------------------------------------------------------|
+| [cobble-lang](cobble-lang/README.md)         | 处理字符串、集合、文件和域名，使用反射、并发工具和事件总线 |
+| [cobble-dynamic](cobble-dynamic/README.md)   | 拦截方法调用，为对象添加接口或属性                         |
+| [cobble-loader](cobble-loader/README.md)     | 扫描目录和 JAR，加载资源，隔离插件类                       |
+| [cobble-settings](cobble-settings/README.md) | 读取和合并 Properties、XML、YAML 配置                      |
 
-- MyBatis、Netty、Spring、SpringBoot、JDK8、Apache Commons(Lang3\BeanUtils\Collections\IO\Codec)
+## 引入依赖
 
-https://glassfish.dev.java.net/public/CDDL+GPL.html
-http://www.apache.org/licenses/LICENSE-2.0
+各模块的 Maven `groupId` 均为 `net.hasor`。将 `cobble.version` 设为所需的版本(https://www.hasor.net/cobble) 。
+
+```xml
+
+<dependency>
+    <groupId>net.hasor</groupId>
+    <artifactId>cobble-all</artifactId>
+    <version>${cobble.version}</version>
+</dependency>
+```
+
+`cobble-all` 已包含上表四个模块，避免在同一项目中重复引入。
+
+## 本地构建
+
+在仓库根目录运行 `./build.sh package` 打包，或运行 `./build.sh package test` 同时执行单元测试。当前开发版本见 [gradle.properties](gradle.properties)。
+
+文档预览与构建见 [Cobble 文档站](cobble-doc/README.md)。
+
+## 许可
+
+项目采用 [Apache License 2.0](LICENSE.txt)。部分代码源自 MyBatis、Netty、Spring、Spring Boot、JDK 和 Apache Commons 等项目，相关许可见各源文件头部。

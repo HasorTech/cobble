@@ -1,41 +1,39 @@
 # Cobble Loader
 
-&emsp;&emsp; 资源的扫描/加载、加载器编排、类隔离/沙箱 工具框架。
+Cobble Loader 用于扫描和加载资源，也支持按来源隔离类。依赖坐标为 `net.hasor:cobble-loader`，版本选择见[引入依赖](../README.md#引入依赖)。
 
-## 功能和特性
+## 选择加载器
 
-- 资源加载：可以处理 classpath、目录、外部Jar/Zip、Jar in Jar
-- 加载编排：可以处理不同加载器之间的导入、导出、聚合
-- 类隔离：
-- 资源扫描：支持 6 种匹配策略
+| 资源来源或需求 | 加载器 |
+| --- | --- |
+| 应用类路径 | `ClassPathResourceLoader` |
+| 本地目录 | `PathResourceLoader` |
+| JAR、ZIP 和嵌套 JAR | `JarResourceLoader` |
+| 将子目录作为资源根目录 | `PrefixResourceLoader` |
+| 合并多个来源 | `MultiResourceLoader` |
+| 限制导入或导出的资源范围 | `ImportResourceLoader`、`ExportResourceLoader` |
 
-## 内置扫描策略
+## 扫描目录
 
-- 内置 6 种资源匹配策略
-    - None：扫描所有资源
-    - ContainsAny 含有字符串
-    - Match：全字匹配
-    - Prefix：前缀匹配
-    - Suffix：尾缀匹配
-    - Regex：正则表达式匹配
-- 支持自定义匹配策略
-- 真对 classpath 支持扫描系统类，例如：rt.jar
+递归查找 `config/` 下的 Properties 文件，打印相对于该目录的路径。例如，`config/db/app.properties` 会输出 `db/app.properties`。
 
-## 加载器
+```java
+import java.io.File;
+import java.io.IOException;
+import net.hasor.cobble.loader.MatchType;
+import net.hasor.cobble.loader.ScanEvent;
+import net.hasor.cobble.loader.providers.PathResourceLoader;
 
-- 基础加载器
+public class ScanDemo {
+    public static void main(String[] args) throws IOException {
+        try (var loader = new PathResourceLoader(new File("config"))) {
+            var files = loader.scanResources(MatchType.Suffix, ScanEvent::getName, new String[] { ".properties" });
+            files.forEach(System.out::println);
+        }
+    }
+}
+```
 
-| 类名                      | 作用                    |
-|-------------------------|-----------------------|
-| ClassPathResourceLoader | 处理 Classpath 中的资源加载   |
-| JarResourceLoader       | 外部独立的Jar 或 Jar in Jar |
-| PathResourceLoader      | 处理本地文件路径中的资源加载        |
+扫描类路径时须指定[匹配方式](src/main/java/net/hasor/cobble/loader/MatchType.java)和非空路径，不能使用 `MatchType.None`。
 
-- 加载器编排
-
-| 类名                   | 作用                                                                                              |
-|----------------------|-------------------------------------------------------------------------------------------------|
-| MultiResourceLoader  | 简单的将多个 ResourceLoader 整合一起                                                                      |
-| ExportResourceLoader | 对一个 ResourceLoader 提供资源访问白名单能力                                                                  |
-| ImportResourceLoader | 按照导入规则将不同的 ResourceLoader 整合一起，相当于 ExportResourceLoader + MultiResourceLoader                   |
-| IsolResourceLoader   | 扩展自 ImportResourceLoader，提供类加载的隔离机制。例如：A.class -> C1.class, B.class -> C2.class，C1 和C2 是同名类不同版本 |
+更多用法见[嵌套 JAR](src/test/java/net/hasor/cobble/loader/providers/JarResourceLoaderTests.java)和[类加载隔离](src/test/java/net/hasor/cobble/loader/providers/MultiResourceLoaderTests.java)。

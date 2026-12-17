@@ -1,39 +1,38 @@
 # Cobble Dynamic
 
-&emsp;&emsp; Cobble Dynamic 是一款基于 ASM 的 Java 动态代理工具，它最具特色的是可以通过装饰器模式为已有对象做增强。
+Cobble Dynamic 基于 ASM 生成 Java 代理类。依赖坐标为 `net.hasor:cobble-dynamic`，版本选择见[引入依赖](../README.md#引入依赖)。
 
-## 功能和特性
+## 选择代理方式
 
-- 支持 动态代理，针对类型做增强生成动态代理类(即Aop)
-- 支持 对象代理，通过装饰模式为一个对象加装动态代理
-- 支持 接口代理，让对象或类型动态实现一个或多个接口
-- 支持 动态属性，给对象或类型设置动态属性
-- 支持 兼容 JDK Proxy 原生 API
+| 需求 | 入口 |
+| --- | --- |
+| 拦截已有对象的方法调用 | `Proxy.newProxyInstance` |
+| 生成增强类，再按需创建实例 | `Proxy.newProxyClass` |
+| 为代理添加接口或属性 | `DynamicConfig.addImplements`、`DynamicConfig.addProperty` |
 
-## 同类对比
+## 拦截已有对象的方法
 
-| 特性           | Cobble | CGLIB | Java Proxy | AspectJ | Javassist |
-|--------------|--------|-------|------------|---------|-----------|
-| 动态代理         | ✅      | ✅     | ✅          | ✅       | ✅         |
-| 接口代理         | ✅      | ✅     | ✅          | ❌       | ❌         |
-| 动态属性         | ✅      | ✅     | ❌          | ❌       | ✅         |
-| JDK Proxy 兼容 | ✅      | ✅     | 原生         | ❌       | ❌         |
-| 对象代理         | ✅      | ❌     | ❌          | ❌       | ❌         |
-| 难易程度         | 简单     | 简单    | 简单         | 中等（配置多） | 难（需要编码）   |
-| 动态编译         | ❌      | ❌     | ❌          | ❌       | ✅         |
+下面只拦截 `greet`，调用 `proceed()` 执行原方法，再给返回值加上感叹号。
 
-## 引入依赖
+```java
+import net.hasor.cobble.dynamic.Proxy;
 
-```xml
-<dependency>
-    <groupId>net.hasor</groupId>
-    <artifactId>cobble-dynamic</artifactId>
-    <version>4.6.1</version>
-</dependency>
+public class GreetingDemo {
+    public static class Greeter {
+        public String greet(String name) {
+            return "你好，" + name;
+        }
+    }
+
+    public static void main(String[] args) {
+        Greeter proxy = Proxy.newProxyInstance(new Greeter(),
+                method -> method.getName().equals("greet"),
+                call -> call.proceed() + "！");
+        System.out.println(proxy.greet("小林")); // 你好，小林！
+    }
+}
 ```
 
-## 软件质量
+包装已有对象时，目标类须为可继承的公开类，并提供可访问的无参构造方法。`final` 方法无法拦截。
 
-- 行测试覆盖率：84%
-- 有效代码行：1230
-- 时间：2014年始，已有 10 年
+更多用法见[注解拦截](src/test/java/net/hasor/cobble/dynamic/AnnoTest.java)和[动态属性](src/test/java/net/hasor/cobble/dynamic/PropertyTest.java)。

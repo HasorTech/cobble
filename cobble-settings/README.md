@@ -1,32 +1,35 @@
 # Cobble Settings
 
-&emsp;&emsp; 提供统一的配置文件访问接口，同时兼容多种文件格式。
+Cobble Settings 用统一的接口读取和合并 Properties、XML、YAML 配置。依赖坐标为 `net.hasor:cobble-settings`，版本选择见[引入依赖](../README.md#引入依赖)。
 
-## 能力
+## 选择配置来源
 
-- 支持 properties、xml、yaml 三种格式配置文件
-- 支持同时加载多个配置文件，配置遇到冲突时候后面会覆盖前面的
+| 来源 | 入口 |
+| --- | --- |
+| 类路径资源 | `new DefaultSettings("app.yaml")` |
+| 本地文件 | `new DefaultSettings(new File("config/app.properties"))` |
+| 配置文本 | `settings.loadStringBody(text, type)` |
 
-## 用法
+## 合并配置
+
+先用 Properties 设置默认端口，再用 YAML 覆盖。读取单值时取最后加载的值，读取数组时按加载顺序保留所有值。
 
 ```java
-Settings settings = new DefaultSettings("net_hasor_core_settings/value-config.xml");
+import java.io.IOException;
+import java.util.Arrays;
+import net.hasor.cobble.setting.DefaultSettings;
+import net.hasor.cobble.setting.provider.StreamType;
 
-String myName = settings.getString("mySelf.myName");
+public class SettingsDemo {
+    public static void main(String[] args) throws IOException {
+        var settings = new DefaultSettings();
+        settings.loadStringBody("server.port=8080", StreamType.Properties);
+        settings.loadStringBody("server:\n  port: 9090", StreamType.Yaml);
 
+        System.out.println(settings.getInteger("server.port"));                       // 9090
+        System.out.println(Arrays.toString(settings.getIntegerArray("server.port"))); // [8080, 9090]
+    }
+}
 ```
 
-## 引入依赖
-
-```xml
-<dependency>
-    <groupId>net.hasor</groupId>
-    <artifactId>cobble-settings</artifactId>
-    <version>4.6.1</version>
-</dependency>
-```
-
-## 软件质量
-
-- 行测试覆盖率：81%
-- 有效代码行：808
+更多用法见[配置读取与合并](src/test/java/net/hasor/cobble/setting/SettingsTest.java)和 [XML 配置](src/test/java/net/hasor/cobble/setting/XmlProviderTest.java)。
