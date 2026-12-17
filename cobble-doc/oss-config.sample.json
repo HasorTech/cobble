@@ -6,14 +6,14 @@
     }
   },
   "sites": {
-    "site-id": {
+    "cobble": {
       "credential": "oss",
       "endpoint": "https://oss-endpoint.example.invalid",
       "bucketName": "your-bucket",
-      "prefix": "your-prefix",
-      "cdnUrl": "https://cdn.example.invalid/your-refresh-directory/",
+      "prefix": "cobble/",
+      "cdnUrl": "https://docs.example.invalid/cobble/",
       "publicUrl": "https://docs.example.invalid",
-      "baseUrl": "/your-public-path/"
+      "baseUrl": "/cobble/"
     },
     "portal": {
       "credential": "oss",
