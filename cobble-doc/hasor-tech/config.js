@@ -35,7 +35,7 @@ module.exports = function ecosystem(config, site) {
         if (site === 'dbvisitor') {
             items.push(
                 {to: '/docs/features/overview', label: '数据源', activeBaseRegex: '/docs/features/', position: 'left'},
-                {to: '/docs/drivers/about', label: 'JDBC 驱动', activeBaseRegex: '/docs/drivers/', position: 'left'},
+                {to: '/docs/drivers/dev', label: 'JDBC 驱动', activeBaseRegex: '/docs/drivers/', position: 'left'},
             );
         }
     }
@@ -44,11 +44,16 @@ module.exports = function ecosystem(config, site) {
         {type: 'custom-ecosystemTools', position: 'right', repositories},
     );
     const previous = config.themeConfig.footer || {};
+    const {presets, registerDates} = require('./knowledge/dates').sitemapDates(config.presets);
     return {
         ...config,
+        presets,
+        markdown: {...config.markdown, parseFrontMatter: require('./seo/index.js').withSummary(config.markdown.parseFrontMatter)},
         url: origins[site] || config.url,
         i18n: {...config.i18n, path: 'docs', localeConfigs},
-        plugins: [...(config.plugins ?? []), [require.resolve('./language-entry'), {site, mount, mode}]],
+        plugins: [...(config.plugins ?? []), require.resolve('./seo/index.js'),
+            require.resolve('./product-search'),
+            [require.resolve('./knowledge'), {site, mount, mode, registerDates}], [require.resolve('./language-entry'), {site, mount, mode}]],
         customFields: {
             ...config.customFields,
             ...(config.customFields?.portalBlogUrl && {portalBlogUrl: publicLink(config.customFields.portalBlogUrl)}),
@@ -64,7 +69,7 @@ module.exports = function ecosystem(config, site) {
                 title: 'Hasor Tech',
                 logo: {
                     src: logo,
-                    alt: '',
+                    alt: portal ? 'Hasor Tech' : 'Hasor Tech · ' + current[0].name,
                     ...(portal ? {} : {
                         href: publicLink(portalUrl + '/'),
                         target: '_self',

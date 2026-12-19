@@ -1,6 +1,13 @@
+const path = require('node:path');
+const {javaVersions} = require('../hasor-tech/knowledge/java');
 const {version: lastReleaseVer, lastReleaseTime} = require('../package.json');
 
+const {additional} = javaVersions({
+    siteDir: path.resolve(__dirname, '..'), project: 'cobble', version: lastReleaseVer,
+});
+
 const projectVars = {
+    developmentVer: additional.find(v => v.endsWith('-SNAPSHOT')) ?? lastReleaseVer,
     lastReleaseVer,
     lastReleaseTime,
     lastReleaseNotesPath: `./${lastReleaseVer.split('.')[0]}.x/v${lastReleaseVer}.md`,

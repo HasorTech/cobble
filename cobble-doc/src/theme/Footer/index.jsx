@@ -106,7 +106,7 @@ export default function Footer() {
     const publicSecurityRecord = '33011002013536';
     const legalNotice = `<div class="ecosystem-footer-filings">
     <a target="_blank" rel="noopener noreferrer" href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=${publicSecurityRecord}">
-        <img src="${filingIcon}" alt="">浙公网安备 ${publicSecurityRecord}号
+        <img src="${filingIcon}" width="16" height="16" alt="" loading="lazy">浙公网安备 ${publicSecurityRecord}号
     </a>
     <a target="_blank" rel="noopener noreferrer" href="https://beian.miit.gov.cn/#/Integrated/index">浙ICP备18034797号-1</a>
 </div>

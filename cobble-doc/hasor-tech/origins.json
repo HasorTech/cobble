@@ -7,7 +7,8 @@
     "dataway": "https://www.hasor.net",
     "meteor": "https://www.hasor.net",
     "neta": "https://www.hasor.net",
-    "cobble": "https://www.hasor.net"
+    "cobble": "https://www.hasor.net",
+    "nhttp": "https://www.hasor.net"
   },
   "dev": {
     "www": "http://localhost:5300",
@@ -17,6 +18,7 @@
     "dataway": "http://localhost:5307",
     "meteor": "http://localhost:5304",
     "neta": "http://localhost:5305",
-    "cobble": "http://localhost:5306"
+    "cobble": "http://localhost:5306",
+    "nhttp": "http://localhost:5308"
   }
 }

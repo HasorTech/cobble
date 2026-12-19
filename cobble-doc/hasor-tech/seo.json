@@ -1,0 +1,12 @@
+{
+  "name": "Cobble",
+  "source": "https://gitee.com/hasortech/cobble",
+  "zh-cn": [
+    "Java 工具包、动态代理与资源加载",
+    "按需引入 Cobble 的通用工具、ASM 动态代理、资源扫描和配置模块，了解各模块的依赖和用法。"
+  ],
+  "en": [
+    "Java utilities, dynamic proxies and resource loading",
+    "Choose Cobble modules for common Java utilities, ASM proxies, resource discovery and configuration in Properties, XML or YAML."
+  ]
+}

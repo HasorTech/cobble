@@ -126,7 +126,7 @@ export default function Community({children}) {
                         return <li key={group.href}>
                             <a href={group.href} target="_blank" rel="noopener noreferrer"
                                 aria-label={`QQ ${label} (${group.number})`}>
-                                <img src={`${qrBaseUrl}qq-${index + 1}.svg`} alt="" width="128" height="128"/>
+                                <img src={`${qrBaseUrl}qq-${index + 1}.svg`} alt={english ? `Join QQ group ${group.number} by QR code` : `加入 QQ 群 ${group.number} 的二维码`} width="128" height="128"/>
                                 <span className={styles.groupCaption}>
                                     <span className={styles.groupLabel}><GroupIcon aria-hidden="true" focusable="false" />{label}</span>
                                     <span>{group.number}</span>
@@ -143,10 +143,10 @@ export default function Community({children}) {
                     <WeChatIcon className={styles.wechat} aria-hidden="true" focusable="false"/>
                 </button>
                 <div className={`${styles.popover} ${styles.qr}`} id={id + '-wechat'} hidden={openPanel !== 'wechat'}>
-                    {wechatCodes.map(({file, label, Icon, badge}) => (
+                    {openPanel === 'wechat' && wechatCodes.map(({file, label, Icon, badge}) => (
                         <figure className={styles.wechatCard} key={file}>
                             <div className={styles.wechatCode}>
-                                <img src={qrBaseUrl + file} alt="" width="168" height="168" />
+                                <img src={qrBaseUrl + file} alt={english ? `${label} QR code` : `${label}二维码`} width="168" height="168" />
                                 <span className={`${styles.wechatMark} ${badge}`} aria-hidden="true">
                                     <Icon focusable="false" />
                                 </span>

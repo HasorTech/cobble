@@ -74,7 +74,8 @@ def collect_files(output, mode):
     files = [file for file in files if file.is_file()]
     if mode == "portal":
         files = [file for file in files if owns_portal_path(file.relative_to(output).as_posix())]
-    return files
+    # Exclude stale script downloads when reusing an older build directory.
+    return [file for file in files if file.suffix.lower() != ".mjs"]
 
 
 def upload_to_oss(config, output, files):

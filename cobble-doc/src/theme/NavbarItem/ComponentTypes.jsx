@@ -4,6 +4,7 @@ import Link from '@docusaurus/Link';
 import {useLocation} from '@docusaurus/router';
 import useBaseUrl, {useBaseUrlUtils} from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import useRouteContext from '@docusaurus/useRouteContext';
 import {useHistorySelector} from '@docusaurus/theme-common';
 import {useAlternatePageUtils} from '@docusaurus/theme-common/internal';
 import componentTypes from '@theme-original/NavbarItem/ComponentTypes';
@@ -11,6 +12,7 @@ import DefaultNavbarItem from '@theme/NavbarItem/DefaultNavbarItem';
 import DropdownNavbarItem from '@theme/NavbarItem/DropdownNavbarItem';
 import NavbarSearch from '@theme/Navbar/Search';
 import SearchBar from '@theme/SearchBar';
+import AiLink from '@site/hasor-tech/ai/AiLink';
 import IconLanguage from '@theme/Icon/Language';
 import GiteeIcon from '@site/static/img/projects/icons/gitee.svg';
 import GitHubIcon from '@site/static/img/projects/icons/github.svg';
@@ -26,6 +28,7 @@ const frameworks = [
     ['cobble', '工具库、涵盖常用工具类', 'A library of commonly used Java utility classes'],
     ['dataway', '配置化 API 发布平台', 'A platform for publishing APIs through configuration'],
     ['dataql', '专为数据查询而生的语言', 'A language built for data queries'],
+    ['nhttp', '基于 Neta 的 Java HTTP 客户端与服务端', 'Java HTTP client and server built on Neta'],
     ['neta', 'Java AIO 高性能网络开发框架', 'A high-performance networking framework built on Java AIO'],
 ];
 
@@ -96,7 +99,7 @@ function Projects({mobile, ...props}) {
     if (mobile) {
         const items = links.map(({name, icon, destination}) => ({
             ...destination,
-            label: <><img className="ecosystem-project-mobile-icon" src={icon} alt="" width="20" height="20"/>{name}</>,
+            label: <><img loading="lazy" className="ecosystem-project-mobile-icon" src={icon} alt="" width="20" height="20"/>{name}</>,
         }));
         return <DropdownNavbarItem {...props} mobile label={label} items={items}
             className={frameworkHome ? 'menu__link--active' : undefined} aria-current={frameworkHome || undefined} />;
@@ -130,7 +133,7 @@ function Projects({mobile, ...props}) {
                         return (
                             <li key={id}>
                                 <Link {...destination} onClick={() => setOpen(false)} aria-current={current || undefined}>
-                                    <img className="ecosystem-project-icon" src={icon} alt="" width="38" height="38"/>
+                                    <img loading="lazy" className="ecosystem-project-icon" src={icon} alt="" width="38" height="38"/>
                                     <span>
                                         <span className="ecosystem-project-name">
                                             {name}
@@ -193,6 +196,8 @@ function LanguageMenu() {
     const {i18n: {currentLocale, localeConfigs, locales}, siteConfig} = useDocusaurusContext();
     const suffix = useHistorySelector(history => history.location.search + history.location.hash);
     const {createUrl} = useAlternatePageUtils();
+    // The static error page has no translated destination for the missing path.
+    const missing = useRouteContext().plugin.name === 'native';
     const disclosure = useRef(null);
     const label = currentLocale === 'en' ? 'Change language' : '切换语言';
     useEffect(() => {
@@ -222,10 +227,12 @@ function LanguageMenu() {
             <ul className="ecosystem-language-list" aria-label={label}>
                 {locales.map(locale => {
                     const config = localeConfigs[locale];
-                    const href = createUrl({locale, fullyQualified: config.url !== siteConfig.url}) + suffix;
+                    const external = config.url !== siteConfig.url;
+                    const href = missing ? (external ? config.url : '') + config.baseUrl
+                        : createUrl({locale, fullyQualified: external}) + suffix;
                     return (
                         <li key={locale}>
-                            <a className="dropdown__link" aria-current={locale === currentLocale ? 'page' : undefined}
+                            <a className="dropdown__link" aria-current={!missing && locale === currentLocale ? 'page' : undefined}
                                 href={href} onClick={() => {
                                     try { window.localStorage.setItem(languagePreferenceKey, locale); } catch {}
                                 }} hrefLang={config.htmlLang} lang={config.htmlLang}>{config.label}</a>
@@ -257,15 +264,18 @@ function Tools({repositories, mobile, onClick}) {
     }
 
     return (
-        <div className="ecosystem-tools">
-            {sources.map(({id, label, href, Icon}) => (
-                <a key={id} className={`ecosystem-tool-button ecosystem-${id}`} href={href}
-                    target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
-                    <Icon width="20" height="20" aria-hidden="true" focusable="false" />
-                </a>
-            ))}
-            {hasLocales && <LanguageMenu />}
-        </div>
+        <>
+            <AiLink />
+            <div className="ecosystem-tools">
+                {sources.map(({id, label, href, Icon}) => (
+                    <a key={id} className={`ecosystem-tool-button ecosystem-${id}`} href={href}
+                        target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
+                        <Icon width="20" height="20" aria-hidden="true" focusable="false" />
+                    </a>
+                ))}
+                {hasLocales && <LanguageMenu />}
+            </div>
+        </>
     );
 }
 

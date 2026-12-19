@@ -1,0 +1,53 @@
+/* Licensed under the Apache License, Version 2.0. See LICENSE.txt. */
+.link {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0 9px;
+    margin: 0 8px 0 2px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #2d51b2;
+    border-radius: 7px;
+    border: 1px solid #d7e2fb;
+    background: #f2f6ff;
+}
+.link:is(:hover, :focus-visible, [aria-current="page"]) {
+    color: #fff;
+    text-decoration: none;
+    background: #2d51b2;
+    border-color: #2d51b2;
+}
+@media (max-width: 1319px) {
+    .link {
+        margin-inline: 6px;
+        padding-inline: 6px;
+    }
+}
+@media (max-width: 996px) {
+    /* Docusaurus normally positions search over the last navbar item. */
+    :global(.navbar__items--right) > div:has(+ .link) {
+        position: static;
+    }
+    .link {
+        min-width: 34px;
+        margin-inline-end: 0;
+    }
+}
+@media (max-width: 576px) {
+    :global(.navbar__items--right) > div:focus-within:has(+ .link) {
+        position: absolute;
+        z-index: 1;
+    }
+    :global(.navbar__items--right) > div:has(input:focus) + .link {
+        visibility: hidden;
+    }
+}
+@media (max-width: 400px), (min-width: 997px) and (max-width: 1079px) {
+    .link svg {
+        display: none;
+    }
+}

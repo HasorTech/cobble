@@ -29,6 +29,13 @@ module.exports = ecosystem({
         docs: {
             path: 'docs/cn/docusaurus-plugin-content-docs/current',
             sidebarPath: require.resolve('./sidebars.js'),
+            // Keep e.g. strings/strings.md as a leaf beside strings/index.md.
+            sidebarItemsGenerator({defaultSidebarItemsGenerator, ...args}) {
+                if (args.item.dirName === 'guides') {
+                    args.isCategoryIndex = ({fileName}) => fileName === 'index';
+                }
+                return defaultSidebarItemsGenerator(args);
+            },
         },
         theme: {customCss: require.resolve('./src/css/custom.css')},
     }]],
