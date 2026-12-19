@@ -27,6 +27,15 @@ description: 维护 Hasor 系列双语文档、同步英文翻译、核验构建
 3. 按站点 README 构建到独立目录，避免覆盖其他会话的产物。运行 `node "$skill/check.mjs" "$out"`，out 指向含 cn 和 en 的单站构建根目录。核对页面元数据、两种语言的索引路由、各版本方法签名集合。源文件和索引数量不同时排查草稿、排除规则和过期产物。Neta 的 docusaurus.config.js 排除了部分历史发布目录，按本地配置核对差额，保留源文件的双语检查。检查实际变更页面的链接、示例和中英文切换。
 4. 有 www 工作区时，再用其 scripts/check-seo.mjs 和 scripts/check-knowledge.mjs 检查构建目录。门户聚合和统一 MCP 需要配齐产品产物。不要部署或上传知识库。
 
+## 发布记录
+
+站点 README 只保留构建和发布步骤。正式版和日期取站点 `package.json`，正文用 `@project.lastReleaseVer@` 和 `@project.lastReleaseTime@`，历史版本号保持固定。
+
+- 两种语言的 `releases/latest.md` 或 `latest.mdx` 固定为 `sidebar_position: 0`。升级指南、开发版入口等独立页面保留原顺序。
+- 每个版本目录独立编号。按主、次、补丁版本的数值从旧到新排列，首篇为 `999`，后续依次为 `998`、`997`。跳过的版本不占位。新增最新版取本组最小值减一，无需改动旧记录。
+- `N.x/_category_.json` 的 `position` 为 `999 - N`。按次版本分组的站点沿用现有编号，新组取上一组减一。英文可继承中文分类配置，单独配置时排序值必须一致。
+- 运行 `node "$skill/check.mjs"` 核对双语源码，包括构建排除的历史记录。再检查生成侧栏中最新版本在前，中英文顺序一致。
+
 ## 示例验证
 
 执行前审阅程序、依赖和外部访问。仅运行可信示例。配置、数据库、网络和成对运行示例按对应工程准备隔离环境。DataQL、Dataway、Neta、nHTTP 的部分示例已有套件，可从 www 执行 `node scripts/verify-examples.mjs "$out"`，按实际通过用例报告。其余片段按教程补足上下文，区分片段和独立程序。
@@ -41,6 +50,8 @@ python3 -B "$skill/guide_runner.py" "$source" "$expected" \
 产品站的 `sidebars.js` 只声明自动生成的根目录。新增页面时同步维护两种语言的目录和排序。DataQL 和 Dataway 分站检查，dbVisitor 另查 drivers 和 features。没有导读的分组可用 `_category_.json`，有导读的新分类使用 `index.md`。没有导读的英文分组名在英文插件目录的 `current.json` 中翻译。检查脚本对比中英文页面的侧栏层级、顺序和上下页目标，并报告英文分类中残留的中文。移动页面后核对首页、跨站链接、搜索、llms.txt 和统一 MCP 的引用。
 
 Cobble 的指南由 `guides/` 自动生成。目录名不带数字，分类首页为 `index.md`。维护双语页面时同步核对 `sidebar_position`、`slug` 和相对链接，标签从各自的 `sidebar_label` 读取。保持前两级编号、三级无编号。模块入口的 `sidebar_custom_props.artifact` 决定示例依赖。`guide-tree.mjs` 从文件元数据推导预期导航，移动页面后对比新旧构建的实际 URL、侧栏顺序和锚点。
+
+Cobble 一级页集中介绍模块、依赖和阅读路径。二级导读按能力分组，以类名引导到三级页或小节。同一类可跨组，重载可合并讲解，每个完整签名只在一处方法表登记。开发版依赖集中在模块首页的 `#development`，示例通过首段代码前或对应二级小节内的链接选择开发版。本地依赖仓库可用 `MAVEN_REPO_LOCAL` 指定。
 
 Cobble 另有专用脚本，使用已安装的站点依赖、示例所需本地 JAR 和当前构建索引。只验证示例时运行第一项，覆盖模式会再次执行示例。独立站的知识目录改用 `$out/cn/knowledge`。
 

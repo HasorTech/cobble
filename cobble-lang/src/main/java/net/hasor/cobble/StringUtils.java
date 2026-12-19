@@ -787,7 +787,7 @@ public class StringUtils {
      * @param value the string to compare, may be null
      * @param candidates the strings to compare against, may be null
      * @return true if any candidate matches, false for a null or empty array
-     * @since 5.0.6
+     * @since 5.1.0
      */
     public static boolean equalsAnyIgnoreCase(final String value, final String... candidates) {
         if (candidates == null) {

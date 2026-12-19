@@ -30,9 +30,53 @@ if (!blog) {
     }
     assert(roots.size, 'Missing documentation sidebars');
 }
+
+function checkReleases(root) {
+    const dir = join(root, 'releases');
+    if (!existsSync(dir)) return;
+    const numeric = new Intl.Collator('en', {numeric: true});
+    function checkPosition(file, expected) {
+        const header = read(file).split(/^---\s*$/m)[1] || '';
+        const actual = header.match(/^sidebar_position:[ \t]*(\d+)[ \t]*\r?$/m)?.[1];
+        if (actual !== String(expected)) errors.push(file + ' expected sidebar_position ' + expected + ', got ' + actual);
+    }
+
+    const entries = readdirSync(dir, {withFileTypes: true});
+    const latest = entries.filter(entry => /^latest\.mdx?$/.test(entry.name));
+    if (latest.length !== 1) errors.push(dir + ' needs one latest page');
+    for (const entry of latest) checkPosition(join(dir, entry.name), 0);
+
+    let previous = 1000;
+    const groups = entries.filter(entry => entry.isDirectory()).map(entry => entry.name);
+    for (const group of groups.sort(numeric.compare)) {
+        const folder = join(dir, group);
+        const versions = readdirSync(folder).filter(name => /^v\d+\.\d+\.\d+\.mdx?$/.test(name));
+        if (!versions.length) continue;
+        versions.sort(numeric.compare).forEach((name, i) => checkPosition(join(folder, name), 999 - i));
+
+        // Translations can inherit the default locale's category metadata.
+        const category = join(folder, '_category_.json');
+        const original = join('docs', 'cn', source, 'releases', group, '_category_.json');
+        if (!existsSync(original)) {
+            errors.push('missing ' + original);
+            continue;
+        }
+        const position = json(original).position;
+        if (existsSync(category) && json(category).position !== position) errors.push(category + ' position differs from cn');
+        if (group === 'archive') continue;
+        const major = group.match(/^(\d+)\.x$/);
+        if (!Number.isInteger(position) || position <= 0 || position >= previous ||
+            (major && position !== 999 - Number(major[1]))) {
+            errors.push(original + ' invalid release group position ' + position);
+        }
+        previous = position;
+    }
+}
+
 let sourceCount;
 for (const locale of ['en', 'cn']) {
     const root = join('docs', locale, source);
+    if (!blog) checkReleases(root);
     const pages = readdirSync(root, {recursive: true}).filter(path => /\.mdx?$/.test(path));
     assert(pages.length, root);
     sourceCount = pages.length;
