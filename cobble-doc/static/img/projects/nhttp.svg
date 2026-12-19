@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254">
+  <title>nHTTP</title>
+  <g stroke="#41180c" stroke-width="39" stroke-linejoin="round" stroke-linecap="round">
+    <g fill="#cc7e54">
+      <circle cx="149" cy="661" r="98"/>
+      <circle cx="1103" cy="661" r="98"/>
+      <path d="M626 478C940 478 1169 660 1169 904C1169 1118 952 1207 626 1207S83 1118 83 904C83 660 312 478 626 478Z"/>
+    </g>
+    <path fill="#fff0dc" stroke="none" d="M626 751C480 751 457 882 333 833C180 764 101 861 121 966C149 1115 352 1185 626 1185S1103 1115 1131 966C1151 861 1072 764 919 833C795 882 772 751 626 751Z"/>
+    <g fill="#41180c" stroke="none">
+      <circle cx="376" cy="769" r="59"/>
+      <circle cx="876" cy="769" r="59"/>
+      <path d="M626 789C555 789 512 800 546 848Q588 903 626 915Q664 903 706 848C740 800 697 789 626 789Z"/>
+    </g>
+    <path d="M448 930C456 1038 597 1033 626 900C655 1033 796 1038 804 930" fill="none" stroke-width="50"/>
+    <g fill="#ff9865" stroke="none">
+      <ellipse cx="271" cy="918" rx="75" ry="52"/>
+      <ellipse cx="981" cy="918" rx="75" ry="52"/>
+    </g>
+    <g fill="#009688" stroke-width="34">
+      <path d="M166 593C74 340 320 87 626 87S1178 340 1086 593Z"/>
+      <path d="M171 582C326 454 926 454 1081 582C1119 620 1077 673 1008 647C776 576 476 576 244 647C175 673 133 620 171 582Z"/>
+    </g>
+  </g>
+  <g fill="#fff4df" fill-rule="evenodd">
+    <path d="M274 248H337V319H390V248H453V452H390V379H337V452H274Z"/>
+    <path d="M472 248H628V309H581V452H519V309H472Z"/>
+    <path d="M647 248H803V309H756V452H694V309H647Z"/>
+    <path d="M822 248H910C1012 248 1012 395 910 395H883V452H822ZM883 299V342H902C935 342 935 299 902 299Z"/>
+  </g>
+</svg>

@@ -34,3 +34,17 @@
 确认目标后去掉 `--dry-run` 即可发布。脚本在 `~/.cache/hasor/website/cobble/` 创建或复用 Python 虚拟环境，构建站点、上传文件并提交 CDN 刷新。`--dry-run` 和 `--help` 跳过虚拟环境准备。
 
 上传覆盖同名文件，保留远端旧文件。更多选项见 `./deploy.sh --help`。
+
+## 指南验收
+
+维护 [三级目录](sidebars.js) 时，同时更新英文分类翻译 `docs/en/docusaurus-plugin-content-docs/current.json`。每篇指南的中英文文件名和英文锚点保持一致，目录标签使用短任务名，标题补上主要 API。按类名查找工具的入口在 `guides/tool-finder.md`。
+
+在本目录执行以下检查。示例验证需要 Python 3.10+、JDK 17 和本地 Maven 仓库中的 Cobble 依赖。设置 `MAVEN_REPO_LOCAL` 可指定其他仓库目录。正式版取自 package.json，开发版示例用 `@project.developmentVer@` 引用工程的 gradle.properties。开发版依赖的本地安装步骤见对应示例。
+
+```bash
+python3 scripts/verify-guides.py
+npm run build:portal
+node scripts/verify-guide-site.mjs
+```
+
+第一项从中文和英文 Markdown 中提取 Java 代码，按模块依赖编译，在临时目录中分别启动 JVM 并比对输出。最后一项检查构建结果中的侧栏层级、标题、摘要、关键词、语言链接、规范地址、结构化数据、站点地图和静态知识索引。独立站可改用 `npm run build:alone`，自定义构建目录可作为最后一项的参数。

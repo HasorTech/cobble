@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Build, validate and upload a documentation artifact to its configured OSS prefix."""
 
-import mimetypes
 import os
 import re
 import subprocess
@@ -9,6 +8,7 @@ import sys
 from urllib.parse import urlsplit
 
 from deploy_config import DOCUMENT_DIR
+from deploy_content import content_headers
 from deploy_site import SITE_NAME
 
 
@@ -84,8 +84,7 @@ def upload_to_oss(config, output, files):
                          config["endpoint"], config["bucketName"])
     for file in files:
         object_name = config["prefix"] + file.relative_to(output).as_posix()
-        content_type = mimetypes.guess_type(file.name)[0]
-        headers = {"Content-Type": content_type} if content_type else {}
+        headers = content_headers(file)
         try:
             bucket.put_object_from_file(object_name, str(file), headers=headers)
         except Exception as error:

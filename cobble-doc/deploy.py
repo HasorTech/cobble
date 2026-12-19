@@ -7,6 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from deploy_config import deployment_lock, load_config
+from deploy_indexnow import Publication, notify_after_publish
 from deploy_to_oss import build_project, collect_files, upload_to_oss
 from refresh_website_cdn import refresh_cdn, refresh_targets
 
@@ -16,12 +17,15 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="Build and validate without uploading or refreshing.")
     parser.add_argument("--mode", choices=("alone", "portal"), required=True,
                         help="Build and publish as a standalone site (alone) or as part of the portal (portal).")
+    parser.add_argument("--indexnow", action="store_true", help="Notify IndexNow after a successful deployment.")
     parser.add_argument("--upload-only", action="store_true", help="Upload without submitting a CDN refresh.")
     parser.add_argument("--artifact", type=Path, help="Validate an existing build in dry-run mode.")
     if len(sys.argv) == 1:
         parser.print_help()
         return 0
     args = parser.parse_args()
+    if args.indexnow and args.upload_only:
+        parser.error("--indexnow requires a complete deployment including CDN refresh")
     if args.artifact and not args.dry_run:
         parser.error("--artifact requires --dry-run")
     mode = args.mode
@@ -35,6 +39,7 @@ def main():
                 if not args.artifact:
                     build_project(output, config, mode)
                 files = collect_files(output, mode)
+                notice = Publication(config, mode, output, files, args.dry_run) if args.indexnow else None
                 print(f"Validated {len(files)} files.", flush=True)
                 if args.dry_run:
                     for name in (file.relative_to(output).as_posix() for file in files):
@@ -48,6 +53,7 @@ def main():
                     upload_to_oss(config, output, files)
                     if not args.upload_only:
                         refresh_cdn(config, mode)
+                        notify_after_publish(notice)
     except Exception as error:
         print(f"Publication failed: {error}", file=sys.stderr)
         return 1
