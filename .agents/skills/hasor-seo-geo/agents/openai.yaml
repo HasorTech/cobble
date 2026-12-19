@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hasor 双语文档 SEO/GEO"
+  short_description: "编写、翻译和审校中英文技术文档，验证静态页面、章节引用与搜索结果"
+  default_prompt: "用 $hasor-seo-geo 编写或审校当前项目的中英文文档，核对源码、章节引用和静态构建结果。"
