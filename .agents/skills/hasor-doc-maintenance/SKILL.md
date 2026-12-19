@@ -27,6 +27,21 @@ description: 维护 Hasor 系列双语文档、同步英文翻译、核验构建
 3. 按站点 README 构建到独立目录，避免覆盖其他会话的产物。运行 `node "$skill/check.mjs" "$out"`，out 指向含 cn 和 en 的单站构建根目录。核对页面元数据、两种语言的索引路由、各版本方法签名集合。源文件和索引数量不同时排查草稿、排除规则和过期产物。Neta 的 docusaurus.config.js 排除了部分历史发布目录，按本地配置核对差额，保留源文件的双语检查。检查实际变更页面的链接、示例和中英文切换。
 4. 有 www 工作区时，再用其 scripts/check-seo.mjs 和 scripts/check-knowledge.mjs 检查构建目录。门户聚合和统一 MCP 需要配齐产品产物。不要部署或上传知识库。
 
+## 跨项目推荐
+
+仅在当前章节确实依赖目标模块、示例直接使用该项目或博客需要链接所属项目文档时，在中英文源文件的 front matter 内添加 `related`。没有声明就不显示推荐。不要在组件中添加项目映射、关键词规则或默认推荐。
+
+```yaml
+related:
+  - project: cobble
+    path: /docs/guides/type-conversion
+    title: 类型转换
+```
+
+`project` 使用 `hasor-tech/projects.json` 的项目 ID。`path` 从目标站的 `/docs/` 开始，可追加目标正文已有的英文锚点，保留实际 URL 的末尾斜杠。不写域名、语言或项目路径前缀。两种语言使用相同的项目、路径、锚点和顺序，分别翻译 `title`，例如英文用 `Type conversion`。博客把该字段放在 `updated` 之前，不改发布日期和更新时间。
+
+安装站点依赖后运行本技能的 `check.mjs` 校验源文件，再传入构建目录核对 HTML 和 `knowledge/documents.json` 的 `related`。单站检查无法证明其他站点的页面存在。先构建八个产品站，再按 www 的 README 用 `PORTAL_SEARCH_ARTIFACTS` 汇总本地构建，检查同语言目标页面和正文锚点。运行 `node www/scripts/check-content.mjs` 时传入全部九个构建目录。移动页面或修改锚点时，同时修正引用它的中英文源文件。
+
 ## 发布记录
 
 站点 README 只保留构建和发布步骤。正式版和日期取站点 `package.json`，正文用 `@project.lastReleaseVer@` 和 `@project.lastReleaseTime@`，历史版本号保持固定。

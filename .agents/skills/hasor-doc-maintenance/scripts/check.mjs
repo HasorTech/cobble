@@ -1,4 +1,4 @@
-// Run in a documentation site. Source checks need no installed site dependencies.
+// Run in a documentation site. Use the site parser for documents with related links.
 import {existsSync, readFileSync, readdirSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {createRequire} from 'node:module';
@@ -73,6 +73,17 @@ function checkReleases(root) {
     }
 }
 
+const requireSite = createRequire(resolve('package.json'));
+const siteId = blog ? 'www' : product.replace(/-doc$/, '');
+const {relatedGuides} = requireSite('./hasor-tech/seo/related');
+async function recommendations(text, locale, file) {
+    if (!/^related\s*:/m.test(text.split(/^---\s*$/m)[1] ?? '')) return [];
+    const {DEFAULT_PARSE_FRONT_MATTER} = requireSite('@docusaurus/utils');
+    const {frontMatter} = await DEFAULT_PARSE_FRONT_MATTER({fileContent: text});
+    return relatedGuides(frontMatter.related, siteId, locale === 'en', file)
+        .map(link => link.url.replace(/\/(cn|en)\//, '/'));
+}
+
 let sourceCount;
 for (const locale of ['en', 'cn']) {
     const root = join('docs', locale, source);
@@ -83,15 +94,17 @@ for (const locale of ['en', 'cn']) {
     let java = 0;
     for (const file of pages) {
         const text = read(join(root, file));
+        const related = await recommendations(text, locale, join(root, file));
         const blocks = [...text.matchAll(/^\s*```java\b[^\n]*\n([\s\S]*?)^\s*```\s*$/gm)];
         java += blocks.length;
         const anchors = [...text.matchAll(/^#{1,6} .*?\{#([^}]+)\}\s*$/gm)].map(m => m[1]);
         if (locale === 'en') {
-            english.set(file, {java: blocks.length, anchors});
+            english.set(file, {java: blocks.length, anchors, related});
         } else {
             const other = english.get(file);
             if (!other) errors.push('missing English ' + file);
             else {
+                if (JSON.stringify(other.related) !== JSON.stringify(related)) errors.push('Bilingual related guides differ at ' + file);
                 if (other.java !== blocks.length) review.push('Java block count ' + file);
                 if (other.anchors.join() !== anchors.join()) review.push('heading IDs ' + file);
                 english.delete(file);
@@ -146,6 +159,13 @@ function inspect(locale, language) {
         assert(!routes.has(route), doc.id);
         routes.add(route);
         const $ = load(read(join(base, decodeURI(route), 'index.html')));
+        const links = $('[data-article-resources] li a').toArray();
+        const related = doc.related ?? [];
+        if (links.length !== related.length || links.some((link, i) =>
+            $(link).text().trim() !== related[i].title || $(link).attr('href') !== related[i].url ||
+            !new URL(related[i].url).pathname.startsWith('/' + locale + '/' + related[i].project + '/docs/'))) {
+            errors.push('HTML and AI recommendations differ at ' + doc.id);
+        }
         if (!blog) checkNavigation($, mount, route, language);
         if ($('head link[rel=canonical]').attr('href') !== doc.url ||
             !$('head title').text() || !$('head meta[name=description]').attr('content') ||
@@ -155,7 +175,7 @@ function inspect(locale, language) {
     if (!blog) {
         for (const v of [manifest.api, ...manifest.versions]) {
             const rows = json(join(knowledge, v.directory || '', 'api.json'));
-            assert(rows.length, v.version);
+            if (!rows.length) errors.push(language + ' missing Java API ' + v.version + ' ' + (v.reason ?? ''));
             for (const row of rows) {
                 if (row.kind === 'method') methods.add([v.version, row.module, row.type, row.signature].join('|'));
             }

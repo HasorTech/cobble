@@ -23,10 +23,10 @@ function previewReader({siteDir, siteConfig, i18n}) {
         });
         if (source === undefined) return;
         const fileContent = replace(source);
-        const {content} = await DEFAULT_PARSE_FRONT_MATTER({fileContent});
+        const {content, frontMatter} = await DEFAULT_PARSE_FRONT_MATTER({fileContent});
         const url = new URL(page.permalink, siteConfig.url);
         if (siteConfig.trailingSlash) url.pathname = url.pathname.replace(/\/?$/, '/');
-        return {url: url.href, ...sourceDocument(content)};
+        return {url: url.href, related: frontMatter.related, ...sourceDocument(content)};
     };
 }
 

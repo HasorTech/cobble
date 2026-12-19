@@ -9,6 +9,7 @@ const {buildJavaIndex, javaVersions} = require('./java');
 const projects = require('../projects.json');
 const {portalUrl, projectHomeUrl, siteBaseUrl, ecosystemUrl} = require('../routes');
 const seo = require('../seo.json');
+const {relatedGuides} = require('../seo/related');
 
 async function writeJson(directory, file, data) {
     await writeFile(path.join(directory, file), JSON.stringify(data) + '\n');
@@ -79,6 +80,12 @@ async function buildRecord(outDir, page, context, project, language, dates, prev
     const {title, frontMatter} = page;
     const description = data.description || page.description || title;
     const keywords = frontMatter?.keywords ?? [];
+    const related = relatedGuides(preview ? data.related : frontMatter.related, project, language === 'en',
+        page.source, context.siteConfig.customFields.ecosystemOrigins);
+    if (!preview && (related.length !== data.related.length || related.some(({title, url}, i) =>
+        data.related[i].url !== url || data.related[i].title !== title))) {
+        throw new Error('Rendered recommendations differ from front matter in ' + page.source);
+    }
     const tag = releaseTag(route);
     const category = project === 'www' ? 'blog' : tag ? 'release' : 'docs';
     const release = tag !== 'latest' && tag?.replace(/^v/, '');
@@ -98,7 +105,7 @@ async function buildRecord(outDir, page, context, project, language, dates, prev
     const modified = new Date(dates[page.permalink]);
     return {id: new URL(url).pathname, project: product, category, language, title, description, keywords, modified,
         url, markdown: source, sections, examples, text,
-        ...(data.related?.length && {related: data.related})};
+        ...(related.length && {related})};
 }
 
 // Both the development preview and the static site publish the same index and topic links.
