@@ -21,10 +21,10 @@
     "message": "Java utility toolkit"
   },
   "cobble.home.description": {
-    "message": "Use general utilities, dynamic proxies, resource loading, and configuration as needed."
+    "message": "Process data, read configuration files, load resources and create proxies for Java applications and frameworks."
   },
   "cobble.modules.title": {
-    "message": "Modules"
+    "message": "Choose your modules"
   },
   "cobble.lang": {
     "message": "Utilities for strings, collections, and type conversion."
@@ -37,5 +37,92 @@
   },
   "cobble.settings": {
     "message": "Read Properties, XML, and YAML through one interface."
+  },
+  "cobble.lang.label": {
+    "message": "Utilities"
+  },
+  "cobble.lang.title": {
+    "message": "Check for blank text"
+  },
+  "cobble.guide.strings": {
+    "message": "Blank strings"
+  },
+  "cobble.guide.conversion": {
+    "message": "Type conversion"
+  },
+  "cobble.guide.i18n": {
+    "message": "I18n"
+  },
+  "cobble.settings.label": {
+    "message": "Settings"
+  },
+  "cobble.settings.title": {
+    "message": "Read YAML settings"
+  },
+  "cobble.guide.quickstart": {
+    "message": "Read YAML"
+  },
+  "cobble.guide.configuration": {
+    "message": "Merge settings"
+  },
+  "cobble.guide.setting-refresh": {
+    "message": "Reload settings"
+  },
+  "cobble.loader.label": {
+    "message": "Loaders"
+  },
+  "cobble.loader.title": {
+    "message": "Find properties files in a JAR"
+  },
+  "cobble.guide.resource-loading": {
+    "message": "Scan a JAR"
+  },
+  "cobble.guide.class-isolation": {
+    "message": "Class isolation"
+  },
+  "cobble.dynamic.label": {
+    "message": "Proxies"
+  },
+  "cobble.dynamic.title": {
+    "message": "Intercept an order lookup"
+  },
+  "cobble.guide.dynamic-proxy": {
+    "message": "Object proxies"
+  },
+  "cobble.guide.method-interception": {
+    "message": "Method interception"
+  },
+  "cobble.copied": {
+    "message": "Copied"
+  },
+  "cobble.manual": {
+    "message": "Copy manually"
+  },
+  "cobble.examples": {
+    "message": "Java examples"
+  },
+  "cobble.copy": {
+    "message": "Copy code"
+  },
+  "cobble.output": {
+    "message": "Output"
+  },
+  "cobble.full": {
+    "message": "Full example"
+  },
+  "cobble.slogan": {
+    "message": "Write cleaner code"
+  },
+  "cobble.choice": {
+    "message": "one module at a time"
+  },
+  "cobble.index": {
+    "message": "Class index"
+  },
+  "cobble.modules.intro": {
+    "message": "Select a module for installation instructions and examples."
+  },
+  "cobble.lead": {
+    "message": "A lightweight Java toolkit. Add {choice}."
   }
 }
