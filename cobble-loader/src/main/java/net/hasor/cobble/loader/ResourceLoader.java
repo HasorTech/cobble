@@ -12,6 +12,8 @@ import java.io.InputStream;
 import java.net.URI;
 import java.net.URL;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.jar.Manifest;
 
@@ -21,6 +23,9 @@ import java.util.jar.Manifest;
  * @version : 2021-09-29
  */
 public interface ResourceLoader extends Closeable {
+    /** 按接口全名的前缀扫描 Java SPI，空串匹配全部。结果按发现顺序对实现类去重，不校验类名，也不加载类。 */
+    Map<String, Set<String>> scanServices(String servicePrefix) throws IOException;
+
     <T> List<T> scanResources(MatchType matchType, Scanner<T> scanner, String[] scanPaths) throws IOException;
 
     <T> List<T> scanResources(MatchType matchType, Predicate<URI> matcher, Scanner<T> scanner, String[] scanPaths) throws IOException;

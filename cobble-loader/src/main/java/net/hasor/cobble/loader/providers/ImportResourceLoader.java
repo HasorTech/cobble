@@ -34,6 +34,29 @@ public class ImportResourceLoader extends AbstractResourceLoader implements Merg
         this.packageLoaders = new ConcurrentHashMap<>();
     }
 
+    /** 仅导入 SPI 描述文件和实现类。成功返回 true 时由本加载器接管源加载器的关闭。 */
+    public boolean importServices(String servicePrefix, ResourceLoader loader) throws IOException {
+        Set<String> resources = serviceResources(servicePrefix, loader);
+        synchronized (this) {
+            // 先查重再导入，避免冲突时留下部分可见的 SPI。
+            for (String path : resources) {
+                if (!path.endsWith(".class") || path.startsWith("META-INF/")) {
+                    continue;
+                }
+                for (LoaderWrap source : this.packageLoaders.getOrDefault(path, Collections.emptyList())) {
+                    if (source.loader != loader) {
+                        String name = path.substring(0, path.length() - ".class".length()).replace('/', '.');
+                        throw new IOException("Duplicate provider " + name + " in " + source.loader.getResource(path) + " and " + loader.getResource(path));
+                    }
+                }
+            }
+            for (String path : resources) {
+                importResources(path, loader);
+            }
+        }
+        return !resources.isEmpty();
+    }
+
     /** import all path */
     public void importResources(ResourceLoader loader) {
         this.importResources(0, "", loader);

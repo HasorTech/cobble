@@ -6,8 +6,11 @@
  * https://www.apache.org/licenses/LICENSE-2.0
  */
 package net.hasor.cobble.loader;
+import java.io.BufferedReader;
 import java.io.IOException;
-import java.util.List;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -17,6 +20,46 @@ import java.util.function.Predicate;
  * @version : 2021-09-29
  */
 public abstract class AbstractResourceLoader implements ResourceLoader {
+    private static final String SERVICES = "META-INF/services/";
+
+    @Override
+    public Map<String, Set<String>> scanServices(String servicePrefix) throws IOException {
+        Map<String, Set<String>> services = new LinkedHashMap<>();
+        String prefix = SERVICES + Objects.requireNonNull(servicePrefix, "servicePrefix");
+        scanResources(MatchType.Prefix, event -> {
+            String service = event.getName().substring(SERVICES.length());
+            if (service.contains("/")) {
+                return null;
+            }
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(event.getStream(), StandardCharsets.UTF_8))) {
+                for (String line; (line = reader.readLine()) != null; ) {
+                    int comment = line.indexOf('#');
+                    String provider = (comment < 0 ? line : line.substring(0, comment)).trim();
+                    if (provider.isEmpty()) {
+                        continue;
+                    }
+                    services.computeIfAbsent(service, key -> new LinkedHashSet<>()).add(provider);
+                }
+            }
+            return null;
+        }, new String[] { prefix });
+        return services;
+    }
+
+    protected static Set<String> serviceResources(String servicePrefix, ResourceLoader loader) throws IOException {
+        Set<String> resources = new LinkedHashSet<>();
+        for (var entry : loader.scanServices(servicePrefix).entrySet()) {
+            resources.add(SERVICES + entry.getKey());
+            for (String provider : entry.getValue()) {
+                if (provider.indexOf('/') >= 0 || provider.indexOf('\\') >= 0 || provider.startsWith(".")) {
+                    throw new IOException("Invalid SPI resource path: " + provider);
+                }
+                resources.add(provider.replace('.', '/') + ".class");
+            }
+        }
+        return resources;
+    }
+
     public <T> List<T> scanResources(MatchType matchType, Scanner<T> scanner, String[] scanPaths) throws IOException {
         return this.scanResources(matchType, t -> true, scanner, scanPaths);
     }

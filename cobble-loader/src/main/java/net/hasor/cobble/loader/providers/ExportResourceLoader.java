@@ -10,7 +10,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.net.URL;
-import java.util.*;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.jar.Manifest;
 import net.hasor.cobble.loader.AbstractResourceLoader;
@@ -40,6 +43,13 @@ public class ExportResourceLoader extends AbstractResourceLoader {
 
     public void setExportAll(boolean exportAll) {
         this.exportAll = exportAll;
+    }
+
+    /** 仅导出匹配的 SPI 描述文件和实现类，保留已有导出规则。 */
+    public boolean exportServices(String servicePrefix) throws IOException {
+        Set<String> resources = serviceResources(servicePrefix, this.resourceLoader);
+        this.exportPathSet.addAll(resources);
+        return !resources.isEmpty();
     }
 
     public void addExport(String exportResources) {
@@ -90,6 +100,9 @@ public class ExportResourceLoader extends AbstractResourceLoader {
             return false;
         }
 
+        if (this.exportPathSet.contains(dirPath.startsWith("/") ? dirPath.substring(1) : dirPath)) {
+            return true;
+        }
         dirPath = fmtDirPath(dirPath);
         if (this.exportPathSet.contains(dirPath)) {
             return true;
