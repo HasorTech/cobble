@@ -8,9 +8,33 @@
 .home a { color: var(--blue); }
 .home a:hover { text-decoration: underline; }
 .hero {
-    background: #fbf7f4 url('@site/static/img/cobble-stream.webp') 40% bottom no-repeat;
-    background-size: clamp(830px, 115%, 2000px) auto;
-    padding: 10px 5% clamp(130px, 16vw, 285px);
+    background: #fbf7f4;
+    padding: clamp(22px, 4vw, 64px) 5%;
+}
+@media (min-width: 1600px) {
+    .hero {
+        position: relative;
+        isolation: isolate;
+        padding: 3rem max(36%, calc(50% - 538px)) clamp(5rem, 4.5vw, 172px) 3%;
+    }
+    .hero::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: url('@site/static/img/cobble-stream.webp') center bottom / min(100%, 3840px) auto no-repeat;
+        mix-blend-mode: multiply;
+    }
+    .hero .heroLayout h1 { font-size: min(3.8vw, 66px); }
+    .hero .heroLayout {
+        margin-right: 0;
+        max-width: 1380px;
+    }
+}
+@media (min-width: 1600px) and (max-width: 3399px) {
+    .hero::before {
+        mask-image: linear-gradient(to right, transparent 20%, black 38%);
+    }
 }
 .heroLayout {
     max-width: 1180px;
@@ -146,7 +170,6 @@
 :is(.links, .result, .actions) a svg g { fill: currentColor; }
 @media (max-width: 1000px) {
     .heroLayout { grid-template-columns: 100%; gap: 24px; max-width: 690px; }
-    .hero { padding-block: 22px max(138px, 18vw); }
     .topics article { grid-template-columns: 70px 1fr auto; gap: 8px 12px; padding: 12px 0; }
     .links { grid-column: 2 / -1; }
 }
