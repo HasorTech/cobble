@@ -11,29 +11,25 @@
     background: #fbf7f4;
     padding: clamp(22px, 4vw, 64px) 5%;
 }
-@media (min-width: 1600px) {
+@media (min-width: 2100px) {
     .hero {
         position: relative;
         isolation: isolate;
-        padding: 3rem max(36%, calc(50% - 538px)) clamp(5rem, 4.5vw, 172px) 3%;
+        padding-block: 3rem clamp(5rem, 4.5vw, 172px);
     }
+    /* Keep the toolbox to the right of the centered 1180px example area. */
     .hero::before {
         content: '';
         position: absolute;
         inset: 0;
         z-index: -1;
-        background: url('@site/static/img/cobble-stream.webp') center bottom / min(100%, 3840px) auto no-repeat;
+        background-image: url('@site/static/img/cobble-stream.webp');
+        background-position: calc(50% + max(82px, 620px - 14vw)) bottom;
+        background-size: min(100%, 3840px) auto;
+        background-repeat: no-repeat;
         mix-blend-mode: multiply;
-    }
-    .hero .heroLayout h1 { font-size: min(3.8vw, 66px); }
-    .hero .heroLayout {
-        margin-right: 0;
-        max-width: 1380px;
-    }
-}
-@media (min-width: 1600px) and (max-width: 3399px) {
-    .hero::before {
-        mask-image: linear-gradient(to right, transparent 20%, black 38%);
+        mask-image: linear-gradient(to right, black calc(50% - 700px), transparent calc(50% - 590px) 46%, black 54%),
+                    linear-gradient(to top, black, transparent 5rem);
     }
 }
 .heroLayout {

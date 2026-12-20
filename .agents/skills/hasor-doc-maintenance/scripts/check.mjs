@@ -4,8 +4,10 @@ import {join, resolve} from 'node:path';
 import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
 
-const [output] = process.argv.slice(2);
-const product = JSON.parse(readFileSync('package.json')).name;
+const [arg, targetVersion, targetDate] = process.argv.slice(2);
+const verifyRelease = arg === '--release';
+const output = verifyRelease ? undefined : arg;
+const {name: product, version, lastReleaseTime} = JSON.parse(readFileSync('package.json'));
 const blog = existsSync('docs/cn/docusaurus-plugin-content-blog') &&
     !existsSync('docs/cn/docusaurus-plugin-content-docs/current');
 const source = blog ? 'docusaurus-plugin-content-blog' : 'docusaurus-plugin-content-docs/current';
@@ -31,9 +33,61 @@ if (!blog) {
     assert(roots.size, 'Missing documentation sidebars');
 }
 
-function checkReleases(root) {
+if (verifyRelease) {
+    assert(!blog, 'Run --release in a product documentation site');
+    assert.match(targetVersion ?? '', /^\d+\.\d+\.\d+$/, 'Expected --release X.Y.Z YYYY-MM-DD');
+    assert.match(targetDate ?? '', /^\d{4}-\d{2}-\d{2}$/, 'Expected --release X.Y.Z YYYY-MM-DD');
+    assert.equal(version, targetVersion, 'package.json version');
+    assert.equal(lastReleaseTime, targetDate, 'package.json lastReleaseTime');
+}
+
+async function checkCurrentRelease(dir, overview) {
+    if (!verifyRelease && version.endsWith('-SNAPSHOT')) return;
+    const id = 'v' + version;
+    const title = id + ' (' + lastReleaseTime + ')';
+    const date = new Date(lastReleaseTime);
+    if (!/^\d+\.\d+\.\d+$/.test(version) || !/^\d{4}-\d{2}-\d{2}$/.test(lastReleaseTime) ||
+        !Number.isFinite(date.valueOf()) || date.toISOString().slice(0, 10) !== lastReleaseTime) {
+        errors.push('Invalid package.json release ' + title);
+        return;
+    }
+    const index = read(overview);
+    for (const token of ['@project.lastReleaseVer@', '@project.lastReleaseTime@']) {
+        if (!index.includes(token)) errors.push(overview + ' missing ' + token);
+    }
+    // Follow the first history link. Archived series can reuse a version number.
+    const first = index.match(/^\[(v\d+\.\d+\.\d+)\]\((?:\.\/)?((?:\d+\.)+x\/v\d+\.\d+\.\d+\.mdx?)\)/m);
+    if (first?.[1] !== id || first[2].split('/')[1].replace(/\.mdx?$/, '') !== id) {
+        errors.push(overview + ' expected first history link to ' + id);
+        return;
+    }
+    const file = join(dir, first[2]);
+    if (!existsSync(file)) {
+        errors.push('Missing release ' + file);
+        return;
+    }
+    const {DEFAULT_PARSE_FRONT_MATTER} = requireSite('@docusaurus/utils');
+    for (const page of [file, overview]) {
+        const text = read(page);
+        const {frontMatter: meta} = await DEFAULT_PARSE_FRONT_MATTER({fileContent: text});
+        if (meta.unlisted || meta.draft || /\bnoindex\b/i.test(text.split(/^---\s*$/m)[1] ?? '')) {
+            errors.push(page + ' release must be public and indexable');
+        }
+        if (/待发布|即将发布|开发快照|\b(?:pending release|upcoming release|snapshot)\b/i.test(text)) {
+            errors.push(page + ' contains a provisional release marker');
+        }
+        if (page === file && (meta.id !== id || meta.title !== title || text.match(/^# (.+)$/m)?.[1] !== title)) {
+            errors.push(file + ' expected id ' + id + ' and title/H1 ' + title);
+        }
+    }
+}
+
+async function checkReleases(root) {
     const dir = join(root, 'releases');
-    if (!existsSync(dir)) return;
+    if (!existsSync(dir)) {
+        if (verifyRelease || !version.endsWith('-SNAPSHOT')) errors.push('Missing ' + dir);
+        return;
+    }
     const numeric = new Intl.Collator('en', {numeric: true});
     function checkPosition(file, expected) {
         const header = read(file).split(/^---\s*$/m)[1] || '';
@@ -44,7 +98,11 @@ function checkReleases(root) {
     const entries = readdirSync(dir, {withFileTypes: true});
     const latest = entries.filter(entry => /^latest\.mdx?$/.test(entry.name));
     if (latest.length !== 1) errors.push(dir + ' needs one latest page');
-    for (const entry of latest) checkPosition(join(dir, entry.name), 0);
+    for (const entry of latest) {
+        const overview = join(dir, entry.name);
+        checkPosition(overview, 0);
+        await checkCurrentRelease(dir, overview);
+    }
 
     let previous = 1000;
     const groups = entries.filter(entry => entry.isDirectory()).map(entry => entry.name);
@@ -87,7 +145,7 @@ async function recommendations(text, locale, file) {
 let sourceCount;
 for (const locale of ['en', 'cn']) {
     const root = join('docs', locale, source);
-    if (!blog) checkReleases(root);
+    if (!blog) await checkReleases(root);
     const pages = readdirSync(root, {recursive: true}).filter(path => /\.mdx?$/.test(path));
     assert(pages.length, root);
     sourceCount = pages.length;
