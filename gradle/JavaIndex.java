@@ -4,6 +4,7 @@ import com.sun.source.util.*;
 import java.io.*;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.*;
 import java.util.stream.Collectors;
 import javax.lang.model.element.Modifier;
@@ -12,15 +13,18 @@ import javax.tools.*;
 /** Parse declarations only. No annotation processing, class loading or resolution of application dependencies. */
 public final class JavaIndex {
     private static final class Source extends SimpleJavaFileObject {
-        final String module;
+        final String module, group;
+        final List<String> rows;
         final String path;
         final String content;
 
-        Source(String module, String path, String content) {
-            super(URI.create("string:///" + path), Kind.SOURCE);
+        Source(String module, String group, File root, File file, List<String> rows) throws IOException {
+            super(file.toURI(), Kind.SOURCE);
             this.module = module;
-            this.path = path;
-            this.content = content;
+            this.group = group;
+            this.rows = rows;
+            this.path = root.toPath().relativize(file.toPath()).toString().replace(File.separatorChar, '/');
+            this.content = Files.readString(file.toPath());
         }
 
         public CharSequence getCharContent(boolean ignoreEncodingErrors) {
@@ -38,20 +42,14 @@ public final class JavaIndex {
         this.source = source;
     }
 
-    public static void main(String[] args) throws IOException {
+    public static String generate(File root, String module, String group, List<File> inputs) throws IOException {
+        List<String> rows = new ArrayList<>();
         Map<URI, Source> sources = new LinkedHashMap<>();
-        try (DataInputStream in = new DataInputStream(new BufferedInputStream(System.in))) {
-            while (true) {
-                int length;
-                try {
-                    length = in.readInt();
-                } catch (EOFException end) {
-                    break;
-                }
-                Source src = new Source(read(in, length), read(in, in.readInt()), read(in, in.readInt()));
-                sources.put(src.toUri(), src);
-            }
+        for (File file : inputs) {
+            Source src = new Source(module, group, root, file, rows);
+            sources.put(src.toUri(), src);
         }
+        if (sources.isEmpty()) return "[]";
         JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
         DiagnosticCollector<JavaFileObject> diagnostics = new DiagnosticCollector<>();
         try (StandardJavaFileManager files = compiler.getStandardFileManager(diagnostics, Locale.ROOT, StandardCharsets.UTF_8)) {
@@ -70,12 +68,7 @@ public final class JavaIndex {
         for (Diagnostic<?> diagnostic : diagnostics.getDiagnostics()) {
             if (diagnostic.getKind() == Diagnostic.Kind.ERROR) throw new IOException(diagnostic.toString());
         }
-    }
-
-    private static String read(DataInputStream in, int length) throws IOException {
-        byte[] bytes = new byte[length];
-        in.readFully(bytes);
-        return new String(bytes, StandardCharsets.UTF_8);
+        return "[" + String.join(",\n", rows) + "]";
     }
 
     private static boolean visible(ModifiersTree modifiers, boolean inInterface) {
@@ -86,6 +79,7 @@ public final class JavaIndex {
     private Map<String, Object> entry(TreePath path, ModifiersTree modifiers, String type, String member, String kind) {
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("module", source.module);
+        row.put("group", source.group);
         row.put("path", source.path);
         long pos = docs.getSourcePositions().getStartPosition(unit, path.getLeaf());
         row.put("line", unit.getLineMap().getLineNumber(pos));
@@ -95,7 +89,10 @@ public final class JavaIndex {
         if (!modifiers.getFlags().isEmpty()) row.put("modifiers", modifiers.getFlags());
         if (!modifiers.getAnnotations().isEmpty()) row.put("annotations", modifiers.getAnnotations());
         String doc = docs.getDocComment(path);
-        if (doc != null && !doc.isBlank()) row.put("doc", doc.strip());
+        if (doc != null) {
+            doc.lines().map(String::strip).filter(line -> !line.isEmpty()).findFirst()
+                    .filter(line -> !line.startsWith("@")).ifPresent(line -> row.put("doc", line));
+        }
         return row;
     }
 
@@ -109,7 +106,7 @@ public final class JavaIndex {
         if (type.getExtendsClause() != null) row.put("extends", List.of(type.getExtendsClause()));
         if (!type.getImplementsClause().isEmpty()) row.put(contract ? "extends" : "implements", type.getImplementsClause());
         if (!type.getTypeParameters().isEmpty()) row.put("typeParameters", type.getTypeParameters());
-        System.out.println(json(row));
+        source.rows.add(json(row));
         for (Tree item : type.getMembers()) {
             if (item instanceof ClassTree nested) type(path, nested, name, contract);
             if (item instanceof MethodTree method && visible(method.getModifiers(), contract)) {
@@ -138,10 +135,9 @@ public final class JavaIndex {
         if (!constructor) row.put("returns", method.getReturnType());
         if (!method.getThrows().isEmpty()) row.put("throws", method.getThrows());
         if (!method.getTypeParameters().isEmpty()) row.put("typeParameters", method.getTypeParameters());
-        System.out.println(json(row));
+        source.rows.add(json(row));
     }
 
-    // Source-file mode uses only the JDK. Each declaration is emitted as one UTF-8 JSON line.
     private static String json(Object value) {
         if (value instanceof Number) return value.toString();
         if (value instanceof Map<?, ?> map) {

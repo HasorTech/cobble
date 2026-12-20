@@ -126,3 +126,6 @@ subprojects {
         }
     }
 }
+
+ext.javaApiDocDir = file('cobble-doc')
+apply from: 'gradle/java-api.gradle'

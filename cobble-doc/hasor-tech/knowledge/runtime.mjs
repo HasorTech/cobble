@@ -39,7 +39,7 @@ function resources(baseUrl) {
     return async (file, signal) => {
         const url = new URL(file, baseUrl);
         if (url.origin !== origin || url.username || url.password || url.search || url.hash ||
-            !/\/knowledge\/(?:manifest|documents|(?:versions\/[\w.-]+\/)?api)\.json$/.test(url.pathname)) throw new Error('Invalid knowledge path');
+            !/\/knowledge\/(?:manifest|documents|api)\.json$/.test(url.pathname)) throw new Error('Invalid knowledge path');
         signal?.throwIfAborted();
         const hit = cache.get(url.href);
         if (hit && hit.until > Date.now()) return hit.value;
@@ -138,16 +138,14 @@ export function createTools({baseUrl, project = 'www', language = 'zh'}) {
     }
 
     return [
-        defineTool('list_projects', 'Hasor projects', 'List documentation paths, source repositories and available Java versions.',
+        defineTool('list_projects', 'Hasor projects', 'List documentation paths, source repositories and Java API availability.',
             {language: languageField}, [], async (args, signal) => {
                 const sources = await catalog(signal);
                 const projects = await Promise.all(sources.map(async source => {
                     try {
                         const path = dir(source, args.language ?? language);
                         const info = await load(path + 'manifest.json', signal);
-                        const apiVersions = [info.api, ...(info.versions ?? [])].filter(v => v?.count).map(v => v.version);
-                        return {...source, description: info.description, version: info.version,
-                            apiVersions, documents: info.documents};
+                        return {...source, description: info.description, javaApi: Boolean(info.api?.count), documents: info.documents};
                     } catch (error) {
                         if (signal?.aborted) throw error;
                         return {...source, unavailable: true};
@@ -232,27 +230,22 @@ export function createTools({baseUrl, project = 'www', language = 'zh'}) {
                 return {results, unavailable};
             }),
         defineTool('lookup_java_api', 'Look up Java declarations',
-            'Resolve declared Java APIs. Omitting version selects the project default. Use an exact apiVersions entry from list_projects for a release or snapshot. Compare by querying each version separately. Inherited methods are not expanded.',
+            'Look up declarations from the local Java sources indexed at documentation build time. Inherited methods are not expanded.',
             {project: projectField, type: stringField('Simple or fully qualified Java type'),
-                module: stringField('Exact Maven artifact ID'), version: stringField('Exact release or snapshot version', 60),
+                module: stringField('Exact module name'),
                 member: stringField('Declared method name'), signature: stringField('Exact signature including parameter types', 512),
                 limit: limitField}, ['project', 'type'], async (args, signal) => {
                 const source = (await catalog(signal)).find(s => s.id === args.project && s.id !== 'www');
                 if (!source) throw new Error('Specify one Java project');
                 const path = dir(source, language);
-                const {api, versions} = await load(path + 'manifest.json', signal);
-                const selected = args.version && args.version !== api?.version
-                    ? versions?.find(v => v.version === args.version) : api;
-                if (!selected?.count) return {results: [], available: [api, ...(versions ?? [])].filter(v => v?.count).map(v => v.version),
-                    reason: selected?.reason ?? 'Version not indexed'};
-                const rows = await load(path + (selected.directory ?? '') + 'api.json', signal);
+                const rows = await load(path + 'api.json', signal);
                 const matches = rows.filter(r => (r.type === args.type || r.type.endsWith('.' + args.type)) &&
                     (!args.member || r.member === args.member) && (!args.module || r.module === args.module) &&
                     (!args.signature || r.signature === args.signature));
                 // A name match in documentation is a candidate, not proof of an exact overload.
                 const exampleSearch = matches.length ? {project: source.id,
                     language, codeLanguage: 'java', query: matches[0].member || args.type.split('.').at(-1)} : undefined;
-                return {total: matches.length, version: selected.version, source: source.source, exampleSearch,
+                return {total: matches.length, source: source.source, exampleSearch,
                     results: matches.slice(0, args.limit ?? 10)};
             }),
     ];

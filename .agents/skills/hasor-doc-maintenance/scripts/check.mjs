@@ -231,16 +231,14 @@ function inspect(locale, language) {
     }
     const methods = new Set();
     if (!blog) {
-        for (const v of [manifest.api, ...manifest.versions]) {
-            const rows = json(join(knowledge, v.directory || '', 'api.json'));
-            if (!rows.length) errors.push(language + ' missing Java API ' + v.version + ' ' + (v.reason ?? ''));
-            for (const row of rows) {
-                if (row.kind === 'method') methods.add([v.version, row.module, row.type, row.signature].join('|'));
-            }
+        const rows = json(join(knowledge, 'api.json'));
+        if (!rows.length || rows.length !== manifest.api.count) errors.push(language + ' incomplete Java API');
+        for (const row of rows) {
+            if (row.kind === 'method') methods.add([row.module, row.type, row.signature].join('|'));
         }
         assert(methods.size, 'No API methods');
     }
-    console.log(manifest.site, language, routes.size, 'indexed pages,', methods.size, 'versioned method signatures');
+    console.log(manifest.site, language, routes.size, 'indexed pages,', methods.size, 'method signatures');
     return {site: manifest.site, routes, methods};
 }
 if (output) {

@@ -71,7 +71,7 @@ def collect_files(output, mode):
     for name in artifact_paths(mode):
         if not (output / name).is_file():
             raise FileNotFoundError(f"Missing documentation artifact: {name}")
-    files = [file for file in files if file.is_file()]
+    files = [file for file in files if file.is_file() and file.relative_to(output).parts[0] != "java-api"]
     if mode == "portal":
         files = [file for file in files if owns_portal_path(file.relative_to(output).as_posix())]
     # Exclude stale script downloads when reusing an older build directory.

@@ -1,8 +1,7 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE.txt.
 import {portalUrl} from '@site/hasor-tech/routes';
 
-// Both locales describe the same organization and codebase. Dataway and
-// DataQL share a repository, so the project id disambiguates their entities.
+// Both locales describe the same organization and codebase.
 export const publisher = {
     '@type': 'Organization', '@id': portalUrl + '/#organization',
     name: 'Hasor Tech', url: portalUrl + '/',

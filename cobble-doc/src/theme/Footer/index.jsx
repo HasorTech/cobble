@@ -65,7 +65,7 @@ function FooterNavigation() {
             label: project.name,
             icon: withBaseUrl(project.icon),
             ...(project.site === ecosystemSite
-                ? {to: ecosystemSite === 'dataql' ? '/' + project.id + '/' : '/'}
+                ? {to: '/'}
                 : {href: ecosystemUrl(projectHomeUrl(project, english), ecosystemOrigins)}),
         }))},
         {id: 'about', title: english ? 'About' : '关于', links: about.map(item => ({

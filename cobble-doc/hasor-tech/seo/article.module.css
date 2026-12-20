@@ -1,0 +1,42 @@
+.row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.8rem;
+}
+
+.row > nav {
+    min-width: 0;
+    margin-bottom: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.row :global(.breadcrumbs) {
+    white-space: nowrap;
+}
+
+.meta {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    margin-inline-start: auto;
+    white-space: nowrap;
+    color: var(--ifm-color-emphasis-700);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.meta time,
+.meta a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 26px;
+}
+
+@media (max-width: 576px) {
+    .row, .meta { gap: 0.55rem; }
+    .meta { font-size: 0.82rem; }
+}

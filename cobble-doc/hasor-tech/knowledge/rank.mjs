@@ -276,6 +276,13 @@ function scoreRecord(record, question) {
             });
             if (qualified) score += pageWeights.heading;
         }
+        // In comparisons, a product-specific qualifier can precede a short
+        // topic in the question, even if the page title adds a suffix.
+        if (sameProject && projects.length > 1 && titleHits && matchers.some(({term}) =>
+            keywords.includes(term) && matchers.some(m => m.term !== term && title.startsWith(m.term) &&
+                question.text.includes(term + ' ' + m.term) && description.includes(term + ' ' + m.term)))) {
+            score += pageWeights.heading;
+        }
         if (titleHits > 1) score += 24 * titleHits;
         // A verb such as "query" can be incidental to a command lookup.
         // Prefer a command reference when its exact title and context both match.

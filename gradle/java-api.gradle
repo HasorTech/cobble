@@ -1,0 +1,73 @@
+// Licensed under the Apache License, Version 2.0. See LICENSE.txt.
+
+def repository = rootProject.findProperty('javaApiRepository') ?: rootDir
+def indexDir = new File(javaApiDocDir, 'build/java-api')
+def classes = layout.buildDirectory.dir('classes/javaApiScanner')
+def scanner = tasks.register('compileJavaApiScanner', JavaCompile) {
+    source file("${repository}/gradle/JavaIndex.java")
+    classpath = files()
+    destinationDirectory = classes
+    sourceCompatibility = '17'
+    targetCompatibility = '17'
+    options.release = 17
+    options.encoding = 'UTF-8'
+}
+
+def parts = objects.fileCollection()
+def producers = []
+gradle.projectsEvaluated {
+    allprojects { p ->
+        if (!p.plugins.hasPlugin('java') || !p.plugins.hasPlugin('maven-publish')) return
+        def module = p.name
+        def groupId = p.group.toString()
+        def target = new File(indexDir, "modules/${module}.json")
+        def java = p.sourceSets.main.java
+        def buildPath = p.layout.buildDirectory.get().asFile.toPath()
+        // Parse handwritten main sources only. Do not run generators or compile application code.
+        def sources = p.providers.provider { java.files.findAll { !it.toPath().startsWith(buildPath) }.sort() }
+        def generate = p.tasks.register('generateJavaApi') {
+            group = 'documentation'
+            description = "Index public Java declarations in ${module}"
+            dependsOn scanner
+            inputs.files(sources).withPathSensitivity(PathSensitivity.RELATIVE)
+            inputs.property('paths', sources.map { list -> list.collect { repository.toPath().relativize(it.toPath()).toString() } })
+            inputs.dir(classes)
+            inputs.property('module', module)
+            inputs.property('group', groupId)
+            outputs.file(target)
+            doLast {
+                new URLClassLoader([classes.get().asFile.toURI().toURL()] as URL[], ClassLoader.platformClassLoader).withCloseable { loader ->
+                    def index = loader.loadClass('JavaIndex').generate(repository, module, groupId, sources.get())
+                    target.setText(index + '\n', 'UTF-8')
+                }
+            }
+        }
+        parts.from(target)
+        producers.add(generate)
+    }
+}
+
+// A standalone included plugin produces its own module artifact.
+if (repository != rootDir) return
+gradle.includedBuilds.each { build ->
+    producers.add(build.task(':generateJavaApi'))
+    parts.from(new File(indexDir, "modules/${build.name}.json"))
+}
+
+def aggregate = new File(indexDir, 'api.json')
+tasks.register('generateJavaApi') {
+    group = 'documentation'
+    description = 'Combine local module indexes for the documentation site'
+    dependsOn { producers }
+    inputs.files(parts).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.file(aggregate)
+    doLast {
+        def rows = parts.files.sort().collect { part ->
+            // Each module writes one JSON array. Skip empty resource-only modules.
+            def array = part.getText('UTF-8').trim()
+            array.substring(1, array.length() - 1).trim()
+        }.findAll()
+        if (!rows) throw new GradleException('No public Java declarations')
+        aggregate.setText('[' + rows.join(',\n') + ']\n', 'UTF-8')
+    }
+}

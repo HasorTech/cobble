@@ -14,7 +14,7 @@ description: 在 Hasor 系列项目新增、修改、翻译、重写或审校技
 | 仓库 | 相对仓库根目录的站点目录 |
 | --- | --- |
 | cobble | `cobble-doc` |
-| dataql | `document` 统一构建。语言文档在 `docs/dataql/`，MCP 仍按产品索引 |
+| dataql | `document` 统一构建。语言文档在 `docs/dataql/`，MCP 统一使用 `dataway`，文档、示例和 Java API 共用 Dataway 索引 |
 | dbvisitor | `dbvisitor-doc` |
 | hasor | `document` |
 | meteor | `meteor-doc` |
@@ -43,7 +43,7 @@ description: 在 Hasor 系列项目新增、修改、翻译、重写或审校技
 
 ## 检索与引用约定
 
-文档和示例共用内容。`search_docs`、`search_examples` 的参数、结果和对应静态记录均不含 `version`。构建单独核对示例依赖。用 `list_projects` 读默认与可选 API 版本，开发版来自各工程 `gradle.properties`。对比时分别用 `lookup_java_api` 查询两个确切版本的同一签名。指南示例从索引读取版本。文档引用先搜索，再用 `get_document_section` 读取原文，核对上下文并引用带英文锚点的规范 URL。
+文档和示例共用内容。`search_docs`、`search_examples` 的参数、结果和对应静态记录均不含 `version`。构建单独核对示例依赖。用 `lookup_java_api` 按模块、类名和签名核对当前源码，只有 `get_release_notes` 支持版本筛选。文档引用先搜索，再用 `get_document_section` 读取原文，核对上下文并引用带英文锚点的规范 URL。
 
 从分词、词形、标识符、上下文、标题及正文证据解释排名。禁止按题目、目标 URL、预期锚点或题库编号写特判。新旧算法用同一批文档和题目对照，独立题与回归题分开。分别统计中英文首位、前三、前五和准确章节命中，章节分母只含指定锚点的题。保留未命中与退步记录。
 

@@ -5,7 +5,7 @@ const path = require('node:path');
 const {load} = require('cheerio');
 const {publicationDates} = require('./dates');
 const {extractDocument, releaseTag} = require('./markdown');
-const {buildJavaIndex, javaVersions} = require('./java');
+const {buildJavaIndex} = require('./java');
 const projects = require('../projects.json');
 const {portalUrl, projectHomeUrl, siteBaseUrl, ecosystemUrl} = require('../routes');
 const seo = require('../seo.json');
@@ -109,7 +109,7 @@ async function buildRecord(outDir, page, context, project, language, dates, prev
 }
 
 // Both the development preview and the static site publish the same index and topic links.
-async function writeArticleIndex({context, settings: {site, mode}, outDir, records, version}) {
+async function writeArticleIndex({context, settings: {site, mode}, outDir, records}) {
     const output = path.join(outDir, 'knowledge');
     await mkdir(path.join(output, 'topics'), {recursive: true});
     const base = new URL(context.siteConfig.baseUrl, context.siteConfig.url);
@@ -123,7 +123,6 @@ async function writeArticleIndex({context, settings: {site, mode}, outDir, recor
     const overview = path.join(context.siteDir, 'plugins/llms.js');
     const intro = existsSync(overview) ? await require(overview)(context, base) : '> ' + seo[context.i18n.currentLocale][1];
     const lines = ['# ' + seo.name, '', intro, ''];
-    if (version) lines.push((en ? 'Default Java API: ' : '默认 Java API：') + version, '');
     const origins = context.siteConfig.customFields?.ecosystemOrigins ?? {};
     const guide = site === 'www' ? new URL('ai/', base) : ecosystemUrl(portalUrl + siteBaseUrl('www', en) + 'ai/', origins);
     lines.push('- [' + (en ? 'AI guide' : 'AI 使用指南') + '](' + guide + ')',
@@ -158,23 +157,16 @@ async function writeArticleIndex({context, settings: {site, mode}, outDir, recor
     return bundles;
 }
 
-async function writeLibrary({context, settings, outDir, records, language, version, additional, preview}) {
+async function writeLibrary({context, settings, outDir, records, language, preview}) {
     const {site, mode} = settings;
     const output = path.join(outDir, 'knowledge');
     const catalog = sources(settings);
-    const bundles = await writeArticleIndex({context, settings, outDir, records, version});
-    const api = site === 'www' || preview ? undefined : await buildJavaIndex({siteDir: context.siteDir, project: site, version, output});
-    const versions = [];
-    for (const v of additional) {
-        const directory = 'versions/' + v + '/';
-        const summary = await buildJavaIndex({siteDir: context.siteDir, project: site, version: v,
-            output: path.join(output, directory)});
-        if (summary.count) versions.push({...summary, directory});
-    }
-    const manifest = {schema: 1, site, language, version, description: seo[context.i18n.currentLocale][1],
+    const bundles = await writeArticleIndex({context, settings, outDir, records});
+    const api = site === 'www' || preview ? undefined : await buildJavaIndex({siteDir: context.siteDir, output});
+    const manifest = {schema: 1, site, language, description: seo[context.i18n.currentLocale][1],
         sources: catalog, documents: records.length,
         sections: records.reduce((n, r) => n + r.sections.length, 0),
-        examples: records.reduce((n, r) => n + r.examples.length, 0), bundles, api, versions};
+        examples: records.reduce((n, r) => n + r.examples.length, 0), bundles, api};
     await writeJson(output, 'documents.json', records);
     await writeJson(output, 'manifest.json', manifest);
     if (site !== 'www') {
@@ -182,7 +174,7 @@ async function writeLibrary({context, settings, outDir, records, language, versi
     }
     console.log('[knowledge]', site, language, records.length, 'documents,', manifest.sections, 'sections,',
         manifest.examples, 'code blocks, Java APIs:', api
-            ? [api, ...versions].map(v => v.version + ' (' + v.count + ')').join(', ') : preview ? 'preview' : 'portal');
+            ? api.count : preview ? 'preview' : 'portal');
     if (preview) return;
     // Only the portal and standalone publications own the root of a deployment.
     if (language === 'zh' && (site === 'www' || mode === 'alone')) {
@@ -206,7 +198,7 @@ module.exports = function knowledge(context, settings) {
         ? require('./preview').createPreview(context, language) : null;
     let publication;
 
-    async function publish(outDir, {documents, dates, version, additional}, readPreview) {
+    async function publish(outDir, {documents, dates}, readPreview) {
         const records = [];
         for (const page of documents) {
             if (page.unlisted) continue;
@@ -214,7 +206,7 @@ module.exports = function knowledge(context, settings) {
             if (record) records.push(record);
         }
         records.sort((a, b) => a.id.localeCompare(b.id, 'en'));
-        await writeLibrary({context, settings, outDir, records, language, version, additional: preview ? [] : additional, preview});
+        await writeLibrary({context, settings, outDir, records, language, preview});
     }
 
     return {
@@ -225,20 +217,16 @@ module.exports = function knowledge(context, settings) {
         getPathsToWatch() {
             if (!preview) return [];
             const files = [path.join(siteDir, 'package.json'), path.join(siteDir, 'plugins/projectVars.js')];
-            if (site === 'meteor') files.push(path.resolve(siteDir, '../gradle.properties'));
             return files;
         },
         async allContentLoaded({allContent, actions}) {
             const articles = site === 'www' ? allContent['docusaurus-plugin-content-blog'].default.blogPosts.map(post => post.metadata)
                 : allContent['docusaurus-plugin-content-docs'].default.loadedVersions.flatMap(v => v.docs);
             const collect = async (outDir, readPreview) => {
-                const versions = site === 'www' ? {additional: []} : javaVersions({
-                    siteDir, project: site, version: require(path.join(siteDir, 'package.json')).version,
-                });
                 const otherPages = allContent['docusaurus-plugin-content-pages']?.default ?? [];
                 const dates = await publicationDates(siteDir, articles, otherPages);
-                const data = {documents: articles, dates: dates.modified, ...versions};
-                actions.setGlobalData({mount: settings.mount, mode: settings.mode, version: data.version, modified: data.dates});
+                const data = {documents: articles, dates: dates.modified};
+                actions.setGlobalData({mount: settings.mount, mode: settings.mode, modified: data.dates});
                 if (preview) return publish(outDir, data, readPreview);
                 publication = data;
                 settings.registerDates?.(context, dates);

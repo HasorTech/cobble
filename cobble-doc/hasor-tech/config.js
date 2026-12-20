@@ -22,7 +22,7 @@ module.exports = function ecosystem(config, site) {
         gitee: portal ? 'https://gitee.com/hasortech' : current[0].source,
         github: portal ? githubOrganization : `${githubOrganization}/${site}`,
     };
-    const releasesPath = site === 'dataql' ? '/dataql/docs/releases/latest' : '/docs/releases/latest';
+    const releasesPath = '/docs/releases/latest';
     const items = [
         {type: 'custom-ecosystemProjects', position: 'left'},
         {type: 'custom-ecosystemBlog', position: 'left'},
