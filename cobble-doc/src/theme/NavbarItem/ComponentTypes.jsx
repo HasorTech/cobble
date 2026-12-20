@@ -27,7 +27,6 @@ const frameworks = [
     ['meteor', '跨语言、跨协议的 RPC 框架', 'An RPC framework that spans languages and protocols'],
     ['cobble', '工具库、涵盖常用工具类', 'A library of commonly used Java utility classes'],
     ['dataway', '配置化 API 发布平台', 'A platform for publishing APIs through configuration'],
-    ['dataql', '专为数据查询而生的语言', 'A language built for data queries'],
     ['nhttp', '基于 Neta 的 Java HTTP 客户端与服务端', 'Java HTTP client and server built on Neta'],
     ['neta', 'Java AIO 高性能网络开发框架', 'A high-performance networking framework built on Java AIO'],
 ];

@@ -19,7 +19,7 @@ description: 编写和核对 Hasor 系列中英文发布说明（Release Notes�
 | meteor | meteor-doc |
 | neta | neta-doc |
 | nhttp | nhttp-doc |
-| dataql | document/dataql 和 document/dataway 分别检查 |
+| dataql | document，含 DataQL 语言与合并的发布记录 |
 | www | 仓库根目录，按博客项目和文件名配对 |
 
 1. 执行 `node "$skill/check.mjs"` 对照 docs/cn 和 docs/en。检查缺页、英文锚点和 Java 代码块数量。逐项复核 REVIEW。数量一致仍需核对变更段落、参数、边界行为、输出、标题、摘要、关键词和 UI 翻译。保留有意展示的国际化样本。
@@ -40,7 +40,7 @@ related:
 
 `project` 使用 `hasor-tech/projects.json` 的项目 ID。`path` 从目标站的 `/docs/` 开始，可追加目标正文已有的英文锚点，保留实际 URL 的末尾斜杠。不写域名、语言或项目路径前缀。两种语言使用相同的项目、路径、锚点和顺序，分别翻译 `title`，例如英文用 `Type conversion`。博客把该字段放在 `updated` 之前，不改发布日期和更新时间。
 
-安装站点依赖后运行本技能的 `check.mjs` 校验源文件，再传入构建目录核对 HTML 和 `knowledge/documents.json` 的 `related`。单站检查无法证明其他站点的页面存在。先构建八个产品站，再按 www 的 README 用 `PORTAL_SEARCH_ARTIFACTS` 汇总本地构建，检查同语言目标页面和正文锚点。运行 `node www/scripts/check-content.mjs` 时传入全部九个构建目录。移动页面或修改锚点时，同时修正引用它的中英文源文件。
+安装站点依赖后运行本技能的 `check.mjs` 校验源文件，再传入构建目录核对 HTML 和 `knowledge/documents.json` 的 `related`。单站检查无法证明其他站点的页面存在。先构建七个产品站，再按 www 的 README 用 `PORTAL_SEARCH_ARTIFACTS` 汇总本地构建，检查同语言目标页面和正文锚点。运行 `node www/scripts/check-content.mjs` 时传入全部八个构建目录。移动页面或修改锚点时，同时修正引用它的中英文源文件。
 
 ## 发布记录
 
@@ -72,7 +72,7 @@ python3 -B "$skill/guide_runner.py" "$source" "$expected" \
   --main "$main" --prefix "$package" --classpath "$classpath"
 ```
 
-产品站的 `sidebars.js` 只声明自动生成的根目录。新增页面时同步维护两种语言的目录和排序。DataQL 和 Dataway 分站检查，dbVisitor 另查 drivers 和 features。没有导读的分组可用 `_category_.json`，有导读的新分类使用 `index.md`。没有导读的英文分组名在英文插件目录的 `current.json` 中翻译。检查脚本对比中英文页面的侧栏层级、顺序和上下页目标，并报告英文分类中残留的中文。移动页面后核对首页、跨站链接、搜索、llms.txt 和统一 MCP 的引用。
+产品站的 `sidebars.js` 只声明自动生成的根目录。新增页面时同步维护两种语言的目录和排序。DataQL 和 Dataway 在同一站点检查两个文档目录，dbVisitor 另查 drivers 和 features。没有导读的分组可用 `_category_.json`，有导读的新分类使用 `index.md`。没有导读的英文分组名在英文插件目录的 `current.json` 中翻译。检查脚本对比中英文页面的侧栏层级、顺序和上下页目标，并报告英文分类中残留的中文。移动页面后核对首页、跨站链接、搜索、llms.txt 和统一 MCP 的引用。
 
 Cobble 的指南由 `guides/` 自动生成。目录名不带数字，分类首页为 `index.md`。维护双语页面时同步核对 `sidebar_position`、`slug` 和相对链接，标签从各自的 `sidebar_label` 读取。保持前两级编号、三级无编号。模块入口的 `sidebar_custom_props.artifact` 决定示例依赖。`guide-tree.mjs` 从文件元数据推导预期导航，移动页面后对比新旧构建的实际 URL、侧栏顺序和锚点。
 

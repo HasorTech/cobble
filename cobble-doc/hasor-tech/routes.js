@@ -13,7 +13,7 @@ function siteBaseUrl(site, english = false) {
 
 function localeBaseUrl(site, locale, baseUrl, mode) {
     const mount = baseUrl.replace(/\/$/, '');
-    const project = mode === 'portal' && site !== 'www' && site !== 'dataql' ? site + '/' : '';
+    const project = mode === 'portal' && site !== 'www' ? site + '/' : '';
     return mount + '/' + languagePaths[locale] + '/' + project;
 }
 
