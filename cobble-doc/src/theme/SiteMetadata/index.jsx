@@ -21,7 +21,7 @@ export default function SiteMetadata() {
     const url = locale => createUrl({locale, fullyQualified: true});
     const alias = seo.homeAliases?.includes(route);
     const canonical = alias ? siteConfig.url + siteConfig.baseUrl : route === '404.html' ? siteConfig.url + siteConfig.baseUrl + route : url(locale);
-    const utility = alias || ['search', '404.html', 'markdown-page'].includes(route);
+    const utility = alias || ['search', '404.html'].includes(route);
     const localized = Object.keys(localeConfigs).filter(key => translated || key === defaultLocale);
     const ogLocale = key => key === 'en' ? 'en_US' : 'zh_CN';
 

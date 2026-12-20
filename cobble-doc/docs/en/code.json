@@ -8,15 +8,6 @@
   "project.home.quickstart": {
     "message": "Quick start"
   },
-  "project.home.overview": {
-    "message": "About Cobble"
-  },
-  "project.home.details": {
-    "message": "Learn more"
-  },
-  "navbar.title": {
-    "message": "Hasor Tech"
-  },
   "cobble.home.title": {
     "message": "Java utility toolkit"
   },
