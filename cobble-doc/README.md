@@ -2,7 +2,7 @@
 
 ## 构建
 
-使用 Node.js 22，在本目录执行 `npm install` 安装依赖。使用 JDK 17 或更高版本。文档构建会自动从本地 Java 源码提取 API，写入本目录的 `build/java-api/api.json`。纯文档预览可设置 `HASOR_JAVA_API=off`。
+使用 Node.js 22.13 或更高版本，在本目录执行 `npm ci` 安装依赖。使用 JDK 17 或更高版本。文档构建会自动从本地 Java 源码提取 API，写入本目录的 `build/java-api/api.json`。纯文档预览可设置 `HASOR_JAVA_API=off`。
 
 | 目标 | 构建中英文站点 | 发布配置 |
 | --- | --- | --- |

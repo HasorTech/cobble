@@ -12,6 +12,7 @@
 
 # nodejs
 package-lock.json
+!/cobble-doc/package-lock.json
 node_modules
 dist
 npm-debug.logger*
