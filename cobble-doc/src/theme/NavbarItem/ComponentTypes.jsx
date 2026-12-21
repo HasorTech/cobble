@@ -169,6 +169,47 @@ function Blog(props) {
     return <DefaultNavbarItem {...props} label={english ? 'Blog' : '博客'} className="ecosystem-blog-link" {...destination} />;
 }
 
+function Release({releaseDate, ...props}) {
+    const {english} = useSite();
+    const [recent, setRecent] = useState(false);
+    useEffect(() => {
+        setRecent(false);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(releaseDate)) return;
+        const [year, month, day] = releaseDate.split('-').map(Number);
+        const start = new Date(year, month - 1, day);
+        if (start.getMonth() !== month - 1 || start.getDate() !== day) return;
+        // Clamp month-end releases to the last day of the third calendar month.
+        const end = new Date(year, month + 2, 1);
+        end.setDate(Math.min(day, new Date(year, month + 3, 0).getDate()));
+        let timer;
+        function refresh() {
+            clearTimeout(timer);
+            const now = new Date();
+            setRecent(start <= now && now < end);
+            if (now < end) {
+                const midnight = new Date(now).setHours(24, 0, 0, 0);
+                timer = setTimeout(refresh, midnight - now.getTime());
+            }
+        }
+        refresh();
+        document.addEventListener('visibilitychange', refresh);
+        return () => {
+            clearTimeout(timer);
+            document.removeEventListener('visibilitychange', refresh);
+        };
+    }, [releaseDate]);
+
+    const label = english ? 'Release' : '发布';
+    const hint = english ? 'New release · ' + releaseDate : '新版本 · ' + releaseDate;
+    return (
+        <DefaultNavbarItem {...props} title={recent ? hint : undefined}
+            aria-label={recent ? label + ' · ' + hint : undefined}
+            label={<span className="ecosystem-release">{label}
+                {recent && <span className="ecosystem-release-star" aria-hidden="true">★</span>}
+            </span>} />
+    );
+}
+
 function ScopedSearch({mobile, className}) {
     const {site, active, localProjects, english} = useSite();
     const icon = useBaseUrl(active?.icon ?? localProjects[0]?.icon ?? '');
@@ -282,5 +323,6 @@ export default {
     'custom-ecosystemProjects': Projects,
     'custom-ecosystemDocs': Docs,
     'custom-ecosystemBlog': Blog,
+    'custom-ecosystemRelease': Release,
     'custom-ecosystemTools': Tools,
 };

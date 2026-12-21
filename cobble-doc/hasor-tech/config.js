@@ -22,7 +22,6 @@ module.exports = function ecosystem(config, site) {
         gitee: portal ? 'https://gitee.com/hasortech' : current[0].source,
         github: portal ? githubOrganization : `${githubOrganization}/${site}`,
     };
-    const releasesPath = '/docs/releases/latest';
     const items = [
         {type: 'custom-ecosystemProjects', position: 'left'},
         {type: 'custom-ecosystemBlog', position: 'left'},
@@ -30,7 +29,11 @@ module.exports = function ecosystem(config, site) {
     if (!portal) {
         items.push({type: 'custom-ecosystemDocs', position: 'left'});
         if (current.some(project => project.releases !== false)) {
-            items.push({to: releasesPath, label: '发布版本', activeBaseRegex: '/docs/releases/', position: 'left'});
+            items.push({
+                type: 'custom-ecosystemRelease', position: 'right',
+                to: '/docs/releases/latest', activeBaseRegex: '/docs/releases/',
+                releaseDate: require('../package.json').lastReleaseTime,
+            });
         }
         if (site === 'dbvisitor') {
             items.push(

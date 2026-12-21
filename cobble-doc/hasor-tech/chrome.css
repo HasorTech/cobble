@@ -54,6 +54,19 @@
 .navbar .navbar__link--active {
     color: #2d51b2;
 }
+.ecosystem-release {
+    position: relative;
+    white-space: nowrap;
+    padding-inline-end: 0.8em;
+}
+.ecosystem-release-star {
+    position: absolute;
+    inset-inline-end: 0;
+    top: -0.35em;
+    color: #df9000;
+    font-size: 0.85em;
+    line-height: 1;
+}
 .ecosystem-blog-link > svg {
     display: none;
 }
