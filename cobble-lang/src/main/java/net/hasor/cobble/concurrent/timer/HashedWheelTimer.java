@@ -21,25 +21,22 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicIntegerFieldUpdater;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.locks.LockSupport;
 import net.hasor.cobble.ClassUtils;
 import net.hasor.cobble.ObjectUtils;
-import net.hasor.cobble.SystemUtils;
 import net.hasor.cobble.logging.Logger;
 import net.hasor.cobble.logging.LoggerFactory;
 
 /**
  * A {@link Timer} optimized for approximated I/O timeout scheduling.
  * <h3>Tick Duration</h3>
- * As described with 'approximated', this timer does not execute the scheduled
- * {@link TimerTask} on time.  {@link HashedWheelTimer}, on every tick, will
- * check if there are any {@link TimerTask}s behind the schedule and execute
- * them.
- * <p>
- * You can increase or decrease the accuracy of the execution timing by
- * specifying smaller or larger tick duration in the constructor.  In most
- * network applications, I/O timeout does not need to be accurate.  Therefore,
- * the default tick duration is 100 milliseconds and you will not need to try
- * different configurations in most cases.
+ * The tick duration determines the width of each wheel slot and the batching
+ * interval for concurrent submissions and cancellations. The default is 100 ms.
+ * Submissions from the same thread share one FIFO. A single worker takes
+ * turns draining these queues, with one batch limit across all producers.
+ * The worker sleeps until the next deadline or a queue update, skipping empty
+ * ticks and entire revolutions. Tasks run on the worker itself, so a slow task
+ * may delay other timeouts.
  * <h3>Ticks per Wheel (Wheel Size)</h3>
  * {@link HashedWheelTimer} maintains a data structure called 'wheel'.
  * To put simply, a wheel is a hash table of {@link TimerTask}s whose hash
@@ -59,31 +56,29 @@ import net.hasor.cobble.logging.LoggerFactory;
  * this class copy from netty io.netty.util.HashedWheelTimer
  */
 public class HashedWheelTimer implements Timer {
-    static final         Logger                                      logger                    = LoggerFactory.getLogger(HashedWheelTimer.class.getName());
-    private static final AtomicInteger                               INSTANCE_COUNTER          = new AtomicInteger();
-    private static final AtomicBoolean                               WARNED_TOO_MANY_INSTANCES = new AtomicBoolean();
-    private static final int                                         INSTANCE_COUNT_LIMIT      = 64;
-    private static final long                                        MILLISECOND_NANOS         = TimeUnit.MILLISECONDS.toNanos(1);
-    private static final AtomicIntegerFieldUpdater<HashedWheelTimer> WORKER_STATE_UPDATER      = AtomicIntegerFieldUpdater.newUpdater(HashedWheelTimer.class, "workerState");
-    private static final Cleaner                                     CLEANER                   = Cleaner.create();
-    private final        Worker                                      worker                    = new Worker();
-    private final        Thread                                      workerThread;
-    private final        InstanceCounterCleanup                      instanceCounterCleanup    = new InstanceCounterCleanup();
-    private final        Cleaner.Cleanable                           cleanable;
-    public static final  int                                         WORKER_STATE_INIT         = 0;
-    public static final  int                                         WORKER_STATE_STARTED      = 1;
-    public static final  int                                         WORKER_STATE_SHUTDOWN     = 2;
-    @SuppressWarnings({ "unused", "FieldMayBeFinal" })
-    private volatile     int                                         workerState; // 0 - init, 1 - started, 2 - shut down
-    private final        long                                        tickDuration;
-    private final        HashedWheelBucket[]                         wheel;
-    private final        int                                         mask;
-    private final        CountDownLatch                              startTimeInitialized      = new CountDownLatch(1);
-    private final        Queue<HashedWheelTimeout>                   timeouts                  = new ConcurrentLinkedQueue<>();
-    private final        Queue<HashedWheelTimeout>                   cancelledTimeouts         = new ConcurrentLinkedQueue<>();
-    private final        AtomicLong                                  pendingTimeouts           = new AtomicLong(0);
-    private final        long                                        maxPendingTimeouts;
-    private volatile     long                                        startTime;
+    static final         Logger                          logger                    = LoggerFactory.getLogger(HashedWheelTimer.class.getName());
+    private static final AtomicInteger                   INSTANCE_COUNTER          = new AtomicInteger();
+    private static final AtomicBoolean                   WARNED_TOO_MANY_INSTANCES = new AtomicBoolean();
+    private static final int                             INSTANCE_COUNT_LIMIT      = 64;
+    private static final int                             SUBMISSION_SHARDS         = 16;
+    private static final long                            MILLISECOND_NANOS         = TimeUnit.MILLISECONDS.toNanos(1);
+    private static final Cleaner                         CLEANER                   = Cleaner.create();
+    private final        Worker                          worker                    = new Worker();
+    private final        Thread                          workerThread;
+    private final        InstanceCounterCleanup          instanceCounterCleanup    = new InstanceCounterCleanup();
+    private final        Cleaner.Cleanable               cleanable;
+    public static final  int                             WORKER_STATE_INIT         = 0;
+    public static final  int                             WORKER_STATE_STARTED      = 1;
+    public static final  int                             WORKER_STATE_SHUTDOWN     = 2;
+    private volatile     int                             workerState;
+    private final        long                            tickDuration;
+    private final        HashedWheelBucket[]             wheel;
+    private final        int                             mask;
+    private final        List<Queue<HashedWheelTimeout>> submissions               = new ArrayList<>(SUBMISSION_SHARDS);
+    private final        Queue<HashedWheelTimeout>       cancelledTimeouts         = new ConcurrentLinkedQueue<>();
+    private final        AtomicLong                      pendingTimeouts           = new AtomicLong(0);
+    private final        long                            maxPendingTimeouts;
+    private              long                            startTime;
 
     /**
      * Creates a new timer with the default thread factory
@@ -187,6 +182,9 @@ public class HashedWheelTimer implements Timer {
         // Normalize ticksPerWheel to power of two and initialize the wheel.
         wheel = createWheel(ticksPerWheel);
         mask = wheel.length - 1;
+        for (int i = 0; i < SUBMISSION_SHARDS; i++) {
+            submissions.add(new ConcurrentLinkedQueue<>());
+        }
 
         // Convert tickDuration to nanos.
         long duration = unit.toNanos(tickDuration);
@@ -204,8 +202,6 @@ public class HashedWheelTimer implements Timer {
         }
 
         workerThread = threadFactory.newThread(worker);
-
-        //leak = leakDetection || !workerThread.isDaemon() ? leakDetector.track(this) : null;
 
         this.maxPendingTimeouts = maxPendingTimeouts;
 
@@ -226,7 +222,7 @@ public class HashedWheelTimer implements Timer {
         ticksPerWheel = normalizeTicksPerWheel(ticksPerWheel);
         HashedWheelBucket[] wheel = new HashedWheelBucket[ticksPerWheel];
         for (int i = 0; i < wheel.length; i++) {
-            wheel[i] = new HashedWheelBucket();
+            wheel[i] = new HashedWheelBucket(i);
         }
         return wheel;
     }
@@ -246,26 +242,17 @@ public class HashedWheelTimer implements Timer {
      * {@linkplain #stop() stopped} already
      */
     public void start() {
-        switch (WORKER_STATE_UPDATER.get(this)) {
-            case WORKER_STATE_INIT:
-                if (WORKER_STATE_UPDATER.compareAndSet(this, WORKER_STATE_INIT, WORKER_STATE_STARTED)) {
-                    workerThread.start();
-                }
-                break;
-            case WORKER_STATE_STARTED:
-                break;
-            case WORKER_STATE_SHUTDOWN:
-                throw new IllegalStateException("cannot be started once stopped");
-            default:
-                throw new Error("Invalid WorkerState");
+        if (workerState == WORKER_STATE_STARTED) {
+            return;
         }
-
-        // Wait until the startTime is initialized by the worker.
-        while (startTime == 0) {
-            try {
-                startTimeInitialized.await();
-            } catch (InterruptedException ignore) {
-                // Ignore - it will be ready very soon.
+        synchronized (worker) {
+            if (workerState == WORKER_STATE_SHUTDOWN) {
+                throw new IllegalStateException("cannot be started once stopped");
+            }
+            if (workerState == WORKER_STATE_INIT) {
+                startTime = System.nanoTime();
+                workerThread.start();
+                workerState = WORKER_STATE_STARTED;
             }
         }
     }
@@ -276,13 +263,11 @@ public class HashedWheelTimer implements Timer {
             throw new IllegalStateException(HashedWheelTimer.class.getSimpleName() + ".stop() cannot be called from " + TimerTask.class.getSimpleName());
         }
 
-        if (!WORKER_STATE_UPDATER.compareAndSet(this, WORKER_STATE_STARTED, WORKER_STATE_SHUTDOWN)) {
-            // workerState can be 0 or 2 at this moment - let it always be 2.
-            if (WORKER_STATE_UPDATER.getAndSet(this, WORKER_STATE_SHUTDOWN) != WORKER_STATE_SHUTDOWN) {
-                cleanable.clean();
+        synchronized (worker) {
+            if (workerState == WORKER_STATE_SHUTDOWN) {
+                return Collections.emptySet();
             }
-
-            return Collections.emptySet();
+            workerState = WORKER_STATE_SHUTDOWN;
         }
 
         try {
@@ -310,6 +295,7 @@ public class HashedWheelTimer implements Timer {
         ObjectUtils.checkNotNull(task, "task");
         ObjectUtils.checkNotNull(unit, "unit");
 
+        start();
         long pendingTimeoutsCount = pendingTimeouts.incrementAndGet();
 
         if (maxPendingTimeouts > 0 && pendingTimeoutsCount > maxPendingTimeouts) {
@@ -317,18 +303,21 @@ public class HashedWheelTimer implements Timer {
             throw new RejectedExecutionException("Number of pending timeouts (" + pendingTimeoutsCount + ") is greater than or equal to maximum allowed pending " + "timeouts (" + maxPendingTimeouts + ")");
         }
 
-        start();
-
-        // Add the timeout to the timeout queue which will be processed on the next tick.
-        // During processing all the queued HashedWheelTimeouts will be added to the correct HashedWheelBucket.
-        long deadline = System.nanoTime() + unit.toNanos(delay) - startTime;
-
-        // Guard against overflow.
+        long deadline = System.nanoTime() - startTime + unit.toNanos(delay);
         if (delay > 0 && deadline < 0) {
             deadline = Long.MAX_VALUE;
         }
         HashedWheelTimeout timeout = new HashedWheelTimeout(this, task, deadline);
-        timeouts.add(timeout);
+        // Keep each producer on one FIFO without a shared dispatch counter.
+        int shard = (int) Thread.currentThread().getId() & (SUBMISSION_SHARDS - 1);
+        Queue<HashedWheelTimeout> queue = submissions.get(shard);
+        queue.add(timeout);
+        // The worker may already have drained this shard during shutdown.
+        if (workerState == WORKER_STATE_SHUTDOWN && queue.remove(timeout)) {
+            timeout.cancel();
+            throw new IllegalStateException("cannot be started once stopped");
+        }
+        worker.wakeup();
         return timeout;
     }
 
@@ -356,150 +345,184 @@ public class HashedWheelTimer implements Timer {
     }
 
     private final class Worker implements Runnable {
-        private final Set<Timeout> unprocessedTimeouts = new HashSet<>();
-        private       long         tick;
+        private static final int           BATCH_SIZE          = 100_000;
+        private static final int           SHARD_SLICE         = 1024;
+        private final        Set<Timeout>  unprocessedTimeouts = new HashSet<>();
+        private final        AtomicBoolean waiting             = new AtomicBoolean();
+        private final        BitSet        occupied            = new BitSet();
+        private              int           nextShard;
+        private              long          nextDeadline        = Long.MAX_VALUE;
 
         @Override
         public void run() {
-            // Initialize the startTime.
-            startTime = System.nanoTime();
-            if (startTime == 0) {
-                // We use 0 as an indicator for the uninitialized value here, so make sure it's not 0 when initialized.
-                startTime = 1;
+            long nextBatch = 0;
+            while (workerState != WORKER_STATE_SHUTDOWN) {
+                long now = System.nanoTime() - startTime;
+                if (now >= nextBatch && hasUpdates()) {
+                    // Coalesce bursts without delaying deadlines already on the wheel.
+                    nextBatch = now + tickDuration;
+                    processCancelledTasks();
+                    transferTimeoutsToBuckets();
+                    now = System.nanoTime() - startTime;
+                }
+                if (nextDeadline <= now) {
+                    expireDueBuckets(now);
+                }
+                awaitWork(nextBatch);
             }
 
-            // Notify the other threads waiting for the initialization at start().
-            startTimeInitialized.countDown();
-
-            do {
-                final long deadline = waitForNextTick();
-                if (deadline > 0) {
-                    int idx = (int) (tick & mask);
-                    processCancelledTasks();
-                    HashedWheelBucket bucket = wheel[idx];
-                    transferTimeoutsToBuckets();
-                    bucket.expireTimeouts(deadline);
-                    tick++;
-                }
-            } while (WORKER_STATE_UPDATER.get(HashedWheelTimer.this) == WORKER_STATE_STARTED);
-
-            // Fill the unprocessedTimeouts so we can return them from stop() method.
             for (HashedWheelBucket bucket : wheel) {
                 bucket.clearTimeouts(unprocessedTimeouts);
             }
-            for (; ; ) {
-                HashedWheelTimeout timeout = timeouts.poll();
-                if (timeout == null) {
-                    break;
-                }
-                if (!timeout.isCancelled()) {
-                    unprocessedTimeouts.add(timeout);
+            for (var queue : submissions) {
+                HashedWheelTimeout timeout;
+                while ((timeout = queue.poll()) != null) {
+                    timeout.stop(unprocessedTimeouts);
                 }
             }
-            processCancelledTasks();
+            cancelledTimeouts.clear();
+        }
+
+        private boolean hasUpdates() {
+            if (!cancelledTimeouts.isEmpty()) {
+                return true;
+            }
+            for (int i = 0; i < SUBMISSION_SHARDS; i++) {
+                if (!submissions.get(i).isEmpty()) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        void wakeup() {
+            // The first producer wakes the worker for the entire batch.
+            if (waiting.get() && waiting.compareAndSet(true, false)) {
+                LockSupport.unpark(workerThread);
+            }
+        }
+
+        private void awaitWork(long nextBatch) {
+            long deadline = nextDeadline;
+            if (hasUpdates()) {
+                deadline = Math.min(deadline, nextBatch);
+            } else {
+                // Publish the wait before rechecking all queues to avoid a lost wakeup.
+                waiting.set(true);
+                if (hasUpdates()) {
+                    waiting.set(false);
+                    return;
+                }
+            }
+            if (workerState != WORKER_STATE_SHUTDOWN) {
+                if (deadline == Long.MAX_VALUE) {
+                    LockSupport.park(this);
+                } else {
+                    LockSupport.parkNanos(this, deadline - (System.nanoTime() - startTime));
+                }
+                Thread.interrupted();
+            }
+            waiting.set(false);
         }
 
         private void transferTimeoutsToBuckets() {
-            // transfer only max. 100000 timeouts per tick to prevent a thread to stale the workerThread when it just
-            // adds new timeouts in a loop.
-            for (int i = 0; i < 100000; i++) {
-                HashedWheelTimeout timeout = timeouts.poll();
-                if (timeout == null) {
-                    // all processed
-                    break;
-                }
-                if (timeout.state() == HashedWheelTimeout.ST_CANCELLED) {
-                    // Was cancelled in the meantime.
-                    continue;
-                }
-
-                long calculated = timeout.deadline / tickDuration;
-                timeout.remainingRounds = (calculated - tick) / wheel.length;
-
-                final long ticks = Math.max(calculated, tick); // Ensure we don't schedule for past.
-                int stopIndex = (int) (ticks & mask);
-
-                HashedWheelBucket bucket = wheel[stopIndex];
-                bucket.addTimeout(timeout);
+            // Share one batch budget. A busy shard can reuse the unused slices of idle peers.
+            int remaining = BATCH_SIZE;
+            int empty = 0;
+            while (remaining > 0 && empty < SUBMISSION_SHARDS) {
+                Queue<HashedWheelTimeout> queue = submissions.get(nextShard);
+                nextShard = (nextShard + 1) & (SUBMISSION_SHARDS - 1);
+                int taken = transferFrom(queue, Math.min(remaining, SHARD_SLICE));
+                remaining -= taken;
+                empty = taken == 0 ? empty + 1 : 0;
             }
+        }
+
+        private int transferFrom(Queue<HashedWheelTimeout> queue, int limit) {
+            for (int i = 0; i < limit; i++) {
+                HashedWheelTimeout timeout = queue.poll();
+                if (timeout == null) {
+                    return i;
+                }
+                if (timeout.claim()) {
+                    int index = (int) (timeout.deadline / tickDuration) & mask;
+                    wheel[index].addTimeout(timeout);
+                    occupied.set(index);
+                    nextDeadline = Math.min(nextDeadline, timeout.deadline);
+                }
+            }
+            return limit;
         }
 
         private void processCancelledTasks() {
-            for (; ; ) {
+            for (int i = 0; i < BATCH_SIZE; i++) {
                 HashedWheelTimeout timeout = cancelledTimeouts.poll();
                 if (timeout == null) {
-                    // all processed
-                    break;
+                    return;
                 }
-                try {
-                    timeout.remove();
-                } catch (Throwable t) {
-                    logger.error(TimerTask.class.getSimpleName() + " processCancelledTasks", t);
-                }
-            }
-        }
-
-        /**
-         * calculate goal nanoTime from startTime and current tick number,
-         * then wait until that goal has been reached.
-         * @return Long.MIN_VALUE if received a shutdown request,
-         * current time otherwise (with Long.MIN_VALUE changed by +1)
-         */
-        private long waitForNextTick() {
-            long deadline = tickDuration * (tick + 1);
-
-            for (; ; ) {
-                final long currentTime = System.nanoTime() - startTime;
-                long sleepTimeMs = (deadline - currentTime + 999999) / 1000000;
-
-                if (sleepTimeMs <= 0) {
-                    if (currentTime == Long.MIN_VALUE) {
-                        return -Long.MAX_VALUE;
-                    } else {
-                        return currentTime;
+                HashedWheelBucket bucket = timeout.bucket;
+                if (bucket != null) {
+                    bucket.remove(timeout);
+                    if (bucket.head == null) {
+                        occupied.clear(bucket.index);
+                        bucket.deadline = Long.MAX_VALUE;
+                        bucket.stale = false;
+                    } else if (timeout.deadline == bucket.deadline) {
+                        // The old minimum is still a lower bound for this slot.
+                        bucket.stale = true;
                     }
-                }
-
-                // Check if we run on windows, as if thats the case we will need
-                // to round the sleepTime as workaround for a bug that only affect
-                // the JVM if it runs on windows.
-                //
-                // See https://github.com/netty/netty/issues/356
-                if (SystemUtils.isWindows()) {
-                    sleepTimeMs = sleepTimeMs / 10 * 10;
-                    if (sleepTimeMs == 0) {
-                        sleepTimeMs = 1;
-                    }
-                }
-
-                try {
-                    Thread.sleep(sleepTimeMs);
-                } catch (InterruptedException ignored) {
-                    if (WORKER_STATE_UPDATER.get(HashedWheelTimer.this) == WORKER_STATE_SHUTDOWN) {
-                        return Long.MIN_VALUE;
+                    if (timeout.deadline == nextDeadline) {
+                        nextDeadline = Long.MIN_VALUE;
                     }
                 }
             }
         }
 
-        public Set<Timeout> unprocessedTimeouts() {
+        private void expireDueBuckets(long now) {
+            nextDeadline = Long.MAX_VALUE;
+            long earliestStale = Long.MAX_VALUE;
+            for (int i = occupied.nextSetBit(0); i >= 0; i = occupied.nextSetBit(i + 1)) {
+                HashedWheelBucket bucket = wheel[i];
+                if (bucket.deadline <= now) {
+                    bucket.expireTimeouts(now);
+                }
+                if (bucket.head == null) {
+                    occupied.clear(i);
+                } else if (bucket.stale) {
+                    earliestStale = Math.min(earliestStale, bucket.deadline);
+                    // The head gives an upper bound even if every slot is stale.
+                    nextDeadline = Math.min(nextDeadline, bucket.head.deadline);
+                } else {
+                    nextDeadline = Math.min(nextDeadline, bucket.deadline);
+                }
+            }
+            // Only inspect stale slots that could advance the next wakeup.
+            if (earliestStale < nextDeadline) {
+                for (int i = occupied.nextSetBit(0); i >= 0; i = occupied.nextSetBit(i + 1)) {
+                    HashedWheelBucket bucket = wheel[i];
+                    if (bucket.stale && bucket.deadline < nextDeadline) {
+                        nextDeadline = Math.min(nextDeadline, bucket.refreshDeadline());
+                    }
+                }
+            }
+        }
+
+        Set<Timeout> unprocessedTimeouts() {
             return Collections.unmodifiableSet(unprocessedTimeouts);
         }
     }
 
     private static final class HashedWheelTimeout implements Timeout {
-        private static final int                                           ST_INIT       = 0;
+        private static final int                                           ST_QUEUED     = 0;
         private static final int                                           ST_CANCELLED  = 1;
         private static final int                                           ST_EXPIRED    = 2;
+        private static final int                                           ST_CLAIMED    = 3;
         private static final AtomicIntegerFieldUpdater<HashedWheelTimeout> STATE_UPDATER = AtomicIntegerFieldUpdater.newUpdater(HashedWheelTimeout.class, "state");
         private final        HashedWheelTimer                              timer;
         private final        TimerTask                                     task;
         private final        long                                          deadline;
         @SuppressWarnings({ "unused", "FieldMayBeFinal", "RedundantFieldInitialization" })
-        private volatile     int                                           state         = ST_INIT;
-        // remainingRounds will be calculated and set by Worker.transferTimeoutsToBuckets() before the
-        // HashedWheelTimeout will be added to the correct HashedWheelBucket.
-        long               remainingRounds;
+        private volatile     int                                           state         = ST_QUEUED;
         // This will be used to chain timeouts in HashedWheelTimerBucket via a double-linked-list.
         // As only the workerThread will act on it there is no need for synchronization / volatile.
         HashedWheelTimeout next;
@@ -523,48 +546,56 @@ public class HashedWheelTimer implements Timer {
             return task;
         }
 
+        // The worker claims the task before linking it. Cancellation before this
+        // transition needs neither a second queue entry nor a wakeup.
+        boolean claim() {
+            return state == ST_QUEUED && STATE_UPDATER.compareAndSet(this, ST_QUEUED, ST_CLAIMED);
+        }
+
         @Override
         public boolean cancel() {
-            // only update the state it will be removed from HashedWheelBucket on next tick.
-            if (!compareAndSetState(ST_INIT, ST_CANCELLED)) {
+            if (state == ST_QUEUED && finish(ST_QUEUED, ST_CANCELLED)) {
+                return true;
+            }
+            if (!finish(ST_CLAIMED, ST_CANCELLED)) {
                 return false;
             }
-            // If a task should be canceled we put this to another queue which will be processed on each tick.
-            // So this means that we will have a GC latency of max. 1 tick duration which is good enough. This way
-            // we can make again use of our MpscLinkedQueue and so minimize the locking / overhead as much as possible.
             timer.cancelledTimeouts.add(this);
+            if (timer.workerState == WORKER_STATE_SHUTDOWN) {
+                timer.cancelledTimeouts.remove(this);
+            } else {
+                timer.worker.wakeup();
+            }
             return true;
         }
 
-        void remove() {
-            HashedWheelBucket bucket = this.bucket;
-            if (bucket != null) {
-                bucket.remove(this);
-            } else {
-                timer.pendingTimeouts.decrementAndGet();
+        // Only the winning state transition releases capacity. Unlinking is worker-only.
+        private boolean finish(int from, int to) {
+            if (!STATE_UPDATER.compareAndSet(this, from, to)) {
+                return false;
             }
+            timer.pendingTimeouts.decrementAndGet();
+            return true;
         }
 
-        public boolean compareAndSetState(int expected, int state) {
-            return STATE_UPDATER.compareAndSet(this, expected, state);
-        }
-
-        public int state() {
-            return state;
+        void stop(Set<Timeout> unprocessed) {
+            if (finish(ST_QUEUED, ST_CANCELLED) || finish(ST_CLAIMED, ST_CANCELLED)) {
+                unprocessed.add(this);
+            }
         }
 
         @Override
         public boolean isCancelled() {
-            return state() == ST_CANCELLED;
+            return state == ST_CANCELLED;
         }
 
         @Override
         public boolean isExpired() {
-            return state() == ST_EXPIRED;
+            return state == ST_EXPIRED;
         }
 
         public void expire() {
-            if (!compareAndSetState(ST_INIT, ST_EXPIRED)) {
+            if (!finish(ST_CLAIMED, ST_EXPIRED)) {
                 return;
             }
 
@@ -603,9 +634,16 @@ public class HashedWheelTimer implements Timer {
      * extra object creation is needed.
      */
     private static final class HashedWheelBucket {
+        private final int                index;
         // Used for the linked-list datastructure
-        private HashedWheelTimeout head;
-        private HashedWheelTimeout tail;
+        private       HashedWheelTimeout head;
+        private       HashedWheelTimeout tail;
+        private       long               deadline = Long.MAX_VALUE;
+        private       boolean            stale;
+
+        HashedWheelBucket(int index) {
+            this.index = index;
+        }
 
         /**
          * Add {@link HashedWheelTimeout} to this bucket.
@@ -613,6 +651,10 @@ public class HashedWheelTimer implements Timer {
         public void addTimeout(HashedWheelTimeout timeout) {
             assert timeout.bucket == null;
             timeout.bucket = this;
+            if (timeout.deadline <= deadline) {
+                deadline = timeout.deadline;
+                stale = false;
+            }
             if (head == null) {
                 head = tail = timeout;
             } else {
@@ -622,96 +664,58 @@ public class HashedWheelTimer implements Timer {
             }
         }
 
-        /**
-         * Expire all {@link HashedWheelTimeout}s for the given {@code deadline}.
-         */
-        public void expireTimeouts(long deadline) {
-            HashedWheelTimeout timeout = head;
+        long refreshDeadline() {
+            long minimum = head.deadline;
+            for (HashedWheelTimeout task = head.next; task != null; task = task.next) {
+                minimum = Math.min(minimum, task.deadline);
+            }
+            deadline = minimum;
+            stale = false;
+            return minimum;
+        }
 
-            // process all timeouts
-            while (timeout != null) {
+        // Different revolutions can share a slot. Compare absolute deadlines without
+        // visiting the slot on every revolution or replaying ticks after a long sleep.
+        void expireTimeouts(long now) {
+            deadline = Long.MAX_VALUE;
+            stale = false;
+            HashedWheelTimeout timeout = head;
+            while (timeout != null && timeout.timer.workerState != WORKER_STATE_SHUTDOWN) {
                 HashedWheelTimeout next = timeout.next;
-                if (timeout.remainingRounds <= 0) {
-                    next = remove(timeout);
-                    if (timeout.deadline <= deadline) {
-                        timeout.expire();
-                    } else {
-                        // The timeout was placed into a wrong slot. This should never happen.
-                        throw new IllegalStateException(String.format("timeout.deadline (%d) > deadline (%d)", timeout.deadline, deadline));
-                    }
-                } else if (timeout.isCancelled()) {
-                    next = remove(timeout);
+                if (timeout.isCancelled()) {
+                    remove(timeout);
+                } else if (timeout.deadline <= now) {
+                    remove(timeout);
+                    timeout.expire();
                 } else {
-                    timeout.remainingRounds--;
+                    deadline = Math.min(deadline, timeout.deadline);
                 }
                 timeout = next;
             }
         }
 
-        public HashedWheelTimeout remove(HashedWheelTimeout timeout) {
-            HashedWheelTimeout next = timeout.next;
-            // remove timeout that was either processed or cancelled by updating the linked-list
-            if (timeout.prev != null) {
-                timeout.prev.next = next;
+        void remove(HashedWheelTimeout timeout) {
+            if (timeout.prev == null) {
+                head = timeout.next;
+            } else {
+                timeout.prev.next = timeout.next;
             }
-            if (timeout.next != null) {
+            if (timeout.next == null) {
+                tail = timeout.prev;
+            } else {
                 timeout.next.prev = timeout.prev;
             }
-
-            if (timeout == head) {
-                // if timeout is also the tail we need to adjust the entry too
-                if (timeout == tail) {
-                    tail = null;
-                    head = null;
-                } else {
-                    head = next;
-                }
-            } else if (timeout == tail) {
-                // if the timeout is the tail modify the tail to be the prev node.
-                tail = timeout.prev;
-            }
-            // null out prev, next and bucket to allow for GC.
             timeout.prev = null;
             timeout.next = null;
             timeout.bucket = null;
-            timeout.timer.pendingTimeouts.decrementAndGet();
-            return next;
         }
 
-        /**
-         * Clear this bucket and return all not expired / cancelled {@link Timeout}s.
-         */
-        public void clearTimeouts(Set<Timeout> set) {
-            for (; ; ) {
-                HashedWheelTimeout timeout = pollTimeout();
-                if (timeout == null) {
-                    return;
-                }
-                if (timeout.isExpired() || timeout.isCancelled()) {
-                    continue;
-                }
-                set.add(timeout);
+        void clearTimeouts(Set<Timeout> set) {
+            while (head != null) {
+                HashedWheelTimeout timeout = head;
+                remove(timeout);
+                timeout.stop(set);
             }
-        }
-
-        private HashedWheelTimeout pollTimeout() {
-            HashedWheelTimeout head = this.head;
-            if (head == null) {
-                return null;
-            }
-            HashedWheelTimeout next = head.next;
-            if (next == null) {
-                tail = this.head = null;
-            } else {
-                this.head = next;
-                next.prev = null;
-            }
-
-            // null out prev and next to allow for GC.
-            head.next = null;
-            head.prev = null;
-            head.bucket = null;
-            return head;
         }
     }
 }

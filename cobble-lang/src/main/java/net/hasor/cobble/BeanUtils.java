@@ -284,43 +284,34 @@ public class BeanUtils {
         return mnames;
     }
 
-    /** 获取属性名集合，被包含的属性可能有些只是只读属性，有些是只写属性。也有读写属性 */
+    /** 获取指定属性的字段和访问方法上的注解。 */
     public static Annotation[] getPropertyAnnotation(final Class<?> target, final String property) {
-        Map<String, Property> propertyMap = getPropertyFunc(target, test -> test.getName().equals(property));
-        if (!propertyMap.containsKey(property)) {
-            return ANNOTATION_EMPTY;
-        }
-
-        return getPropertyAnnotation(propertyMap.get(property));
+        return getPropertyAnnotation(getPropertyFunc(target, property));
     }
 
-    /** 获取属性名集合，被包含的属性可能有些只是只读属性，有些是只写属性。也有读写属性 */
+    /** 汇总字段和访问方法上的注解，同一字段只读取一次。 */
     public static Annotation[] getPropertyAnnotation(final Property property) {
-        if (!(property instanceof SimpleProperty propertyFunc)) {
+        if (property == null) {
             return ANNOTATION_EMPTY;
         }
-
-        AccessibleObject propertyField = propertyFunc.getField();
-        AccessibleObject readerHandler = propertyFunc.getReaderHandler();
-        AccessibleObject writerHandler = propertyFunc.getWriterHandler();
-
-        Annotation[] arrays1 = propertyField == null ? ANNOTATION_EMPTY : propertyField.getAnnotations();
-        Annotation[] arrays2 = readerHandler == null ? ANNOTATION_EMPTY : readerHandler.getAnnotations();
-        Annotation[] arrays3 = writerHandler == null ? ANNOTATION_EMPTY : writerHandler.getAnnotations();
-
-        Annotation[] result = new Annotation[arrays1.length + arrays2.length + arrays3.length];
-
-        System.arraycopy(arrays1, 0, result, 0, arrays1.length);
-        System.arraycopy(arrays2, 0, result, arrays1.length, arrays2.length);
-        System.arraycopy(arrays3, 0, result, arrays1.length + arrays2.length, arrays3.length);
-        return result;
+        List<Annotation> annotations = new ArrayList<>();
+        if (property.getField() != null) {
+            Collections.addAll(annotations, property.getField().getAnnotations());
+        }
+        if (property.getReaderHandler() instanceof Method reader) {
+            Collections.addAll(annotations, reader.getAnnotations());
+        }
+        if (property.getWriterHandler() instanceof Method writer) {
+            Collections.addAll(annotations, writer.getAnnotations());
+        }
+        return annotations.toArray(ANNOTATION_EMPTY);
     }
 
     /** 获取属性名集合，被包含的属性可能有些只是只读属性，有些是只写属性。也有读写属性 */
     public static Map<String, Annotation[]> getPropertyAnnotation(final Class<?> target) {
         Map<String, Annotation[]> result = new LinkedHashMap<>();
 
-        Map<String, Property> propertyMap = getPropertyFunc(target, test -> true);
+        Map<String, Property> propertyMap = getPropertyFunc(target);
         propertyMap.forEach((name, property) -> {
             result.put(name, getPropertyAnnotation(property));
         });
@@ -402,37 +393,113 @@ public class BeanUtils {
 
     /** 获取属性名集合，被包含的属性可能有些只是只读属性，有些是只写属性。也有读写属性 */
     public static Map<String, Property> getPropertyFunc(final Class<?> target) {
-        return getPropertyFunc(target, test -> true);
-    }
-
-    private static Map<String, Property> getPropertyFunc(final Class<?> target, Predicate<Method> test) {
         Map<String, Property> propertyMap = new LinkedHashMap<>();
         Map<String, Field> allFields = getALLFieldToMap(target);
 
         for (Method m : target.getMethods()) {
-            if (m.getDeclaringClass() == Object.class || !test.test(m)) {
+            if (m.getDeclaringClass() == Object.class) {
                 continue;
             }
 
             String name = m.getName();
             if (name.startsWith("get")) {
                 name = StringUtils.firstCharToLowerCase(name.substring(3));
-                ((SimpleProperty) propertyMap.computeIfAbsent(name, s -> new SimpleProperty())).setReader(m);
+                propertyMap.computeIfAbsent(name, s -> new Property()).setReader(m);
             } else if (name.startsWith("is")) {
                 name = StringUtils.firstCharToLowerCase(name.substring(2));
-                ((SimpleProperty) propertyMap.computeIfAbsent(name, s -> new SimpleProperty())).setReader(m);
+                propertyMap.computeIfAbsent(name, s -> new Property()).setReader(m);
             } else if (name.startsWith("set")) {
                 name = StringUtils.firstCharToLowerCase(name.substring(3));
-                ((SimpleProperty) propertyMap.computeIfAbsent(name, s -> new SimpleProperty())).setWriter(m);
+                propertyMap.computeIfAbsent(name, s -> new Property()).setWriter(m);
             }
 
             Field field = allFields.get(name);
             if (field != null) {
-                ((SimpleProperty) propertyMap.computeIfAbsent(name, s -> new SimpleProperty())).setField(field);
+                propertyMap.computeIfAbsent(name, s -> new Property()).setField(field);
             }
         }
 
         return propertyMap;
+    }
+
+    /**
+     * 获取当前类声明的可读属性，不包含父类。普通类优先使用 getter，再补充 public 或 protected 实例字段。
+     * fieldsOnly 为 true 时只读取这些字段。record 始终按组件的声明顺序读取。
+     */
+    public static Map<String, Property> getDeclaredReadableProperties(Class<?> target, boolean fieldsOnly) {
+        Map<String, Property> properties = new LinkedHashMap<>();
+        Method[] methods = fieldsOnly || target.isRecord() ? null : target.getDeclaredMethods();
+        if (target.isRecord()) {
+            for (RecordComponent component : target.getRecordComponents()) {
+                properties.put(component.getName(), readableProperty(component.getAccessor()));
+            }
+        } else if (methods != null) {
+            for (Method method : methods) {
+                String name = getterName(method);
+                if (name != null && !properties.containsKey(name)) {
+                    properties.put(name, readableProperty(method));
+                }
+            }
+        }
+
+        // getter 对应的同名字段保留注解信息，单独暴露的字段则必须满足可见性要求。
+        for (Field field : target.getDeclaredFields()) {
+            int modifiers = field.getModifiers();
+            if (Modifier.isStatic(modifiers)) {
+                continue;
+            }
+            Property property = properties.get(field.getName());
+            if (property == null) {
+                if (Modifier.isTransient(modifiers) || !(Modifier.isPublic(modifiers) || Modifier.isProtected(modifiers))) {
+                    continue;
+                }
+                property = new Property();
+                properties.put(field.getName(), property);
+            }
+            field.trySetAccessible();
+            property.setField(field);
+        }
+        if (methods != null) {
+            bindWriters(properties, methods);
+        }
+        return properties;
+    }
+
+    private static Property readableProperty(Method reader) {
+        reader.trySetAccessible();
+        Property property = new Property();
+        property.setReader(reader);
+        return property;
+    }
+
+    private static void bindWriters(Map<String, Property> properties, Method[] methods) {
+        for (Method method : methods) {
+            String name = method.getName();
+            int modifiers = method.getModifiers();
+            if (!name.startsWith("set") || name.length() == 3 || method.getParameterCount() != 1 || !Modifier.isPublic(modifiers) || Modifier.isStatic(modifiers) || method.isSynthetic()) {
+                continue;
+            }
+            Property property = properties.get(StringUtils.uncapitalize(name.substring(3)));
+            if (property != null && getPropertyType(property) == method.getParameterTypes()[0]) {
+                method.trySetAccessible();
+                property.setWriter(method);
+            }
+        }
+    }
+
+    private static String getterName(Method method) {
+        int modifiers = method.getModifiers();
+        if (!Modifier.isPublic(modifiers) || Modifier.isStatic(modifiers) || method.isSynthetic() || method.getParameterCount() != 0 || method.getReturnType() == void.class) {
+            return null;
+        }
+        String name = method.getName();
+        if (name.startsWith("get") && name.length() > 3) {
+            return StringUtils.uncapitalize(name.substring(3));
+        }
+        if (name.startsWith("is") && name.length() > 2 && (method.getReturnType() == boolean.class || method.getReturnType() == Boolean.class)) {
+            return StringUtils.uncapitalize(name.substring(2));
+        }
+        return null;
     }
 
     /** 获取属性名集合，被包含的属性可能有些只是只读属性，有些是只写属性。也有读写属性 */
@@ -452,7 +519,7 @@ public class BeanUtils {
             if (!test.test(f)) {
                 continue;
             }
-            ((SimpleProperty) propertyMap.computeIfAbsent(f.getName(), s -> new SimpleProperty())).setField(f);
+            propertyMap.computeIfAbsent(f.getName(), s -> new Property()).setField(f);
         }
         return propertyMap;
     }
@@ -592,7 +659,7 @@ public class BeanUtils {
     public static Map<String, Class<?>> getPropertyType(final Class<?> target) {
         Map<String, Class<?>> result = new LinkedHashMap<>();
 
-        Map<String, Property> propertyMap = getPropertyFunc(target, test -> true);
+        Map<String, Property> propertyMap = getPropertyFunc(target);
         propertyMap.forEach((name, property) -> {
             result.put(name, getPropertyType(property));
         });
@@ -605,8 +672,8 @@ public class BeanUtils {
             return null;
         }
 
-        AccessibleObject readerHandler = ((SimpleProperty) property).getReaderHandler();
-        AccessibleObject writerHandler = ((SimpleProperty) property).getWriterHandler();
+        AccessibleObject readerHandler = property.getReaderHandler();
+        AccessibleObject writerHandler = property.getWriterHandler();
         if (readerHandler instanceof Method) {
             return ((Method) readerHandler).getReturnType();
         } else if (readerHandler instanceof Field) {
@@ -716,82 +783,7 @@ public class BeanUtils {
     }
 }
 
-class SimpleProperty implements Property {
-    private Field  field;
-    private Method readerMethod;
-    private Method writerMethod;
-
-    public void setReader(Method readerMethod) {
-        this.readerMethod = readerMethod;
-    }
-
-    public void setField(Field field) {
-        this.field = field;
-    }
-
-    public void setWriter(Method writerMethod) {
-        this.writerMethod = writerMethod;
-    }
-
-    @Override
-    public Field getField() {
-        return this.field;
-    }
-
-    public AccessibleObject getReaderHandler() {
-        if (this.readerMethod != null) {
-            return this.readerMethod;
-        } else if (this.field != null) {
-            return this.field;
-        } else {
-            return null;
-        }
-    }
-
-    public AccessibleObject getWriterHandler() {
-        if (this.writerMethod != null) {
-            return this.writerMethod;
-        } else if (this.field != null) {
-            return this.field;
-        } else {
-            return null;
-        }
-    }
-
-    @Override
-    public boolean isReadOnly() {
-        return this.writerMethod == null && this.field == null;
-    }
-
-    @Override
-    public Object get(Object instance) {
-        try {
-            if (this.readerMethod != null) {
-                return this.readerMethod.invoke(instance);
-            } else if (this.field != null) {
-                return this.field.get(instance);
-            } else {
-                return null;
-            }
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    @Override
-    public void set(Object instance, Object value) {
-        try {
-            if (this.writerMethod != null) {
-                this.writerMethod.invoke(instance, value);
-            } else if (this.field != null) {
-                this.field.set(instance, value);
-            }
-        } catch (Exception e) {
-        }
-    }
-}
-
-class MapProperty implements Property {
+class MapProperty extends Property {
     private final String property;
 
     public MapProperty(String property) {

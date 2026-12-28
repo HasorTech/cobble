@@ -6,6 +6,8 @@
  * https://www.apache.org/licenses/LICENSE-2.0
  */
 package net.hasor.cobble;
+import java.util.regex.Pattern;
+
 /**
  * @author 赵永春 (zyc@hasor.net)
  * @version : 2014年7月8日
@@ -16,6 +18,11 @@ public class MatchUtils {
         Wild,
         /** 正则表达式匹配。 */
         Regex
+    }
+
+    /** 编译正则表达式，兼容 Unicode 字母类别的长名称 Letter。 */
+    public static Pattern compileUnicodePattern(String expression) {
+        return Pattern.compile(expression.replace("\\p{Letter}", "\\p{L}").replace("\\P{Letter}", "\\P{L}"));
     }
 
     /** 将通配符转换成正则表达式。 */
