@@ -16,6 +16,7 @@ dependencies {
     compileOnly project(':cobble-dynamic')
     compileOnly project(':cobble-settings')
     compileOnly project(':cobble-loader')
+    compileOnly project(':cobble-schema')
     compileOnly "org.ow2.asm:asm:${property('lib.asm')}"
     compileOnly "org.yaml:snakeyaml:${property('lib.snakeyaml')}"
     shaded "org.ow2.asm:asm:${property('lib.asm')}"
@@ -24,17 +25,11 @@ dependencies {
 
 tasks.named('shadowJar') {
     configurations = [project.configurations.shaded]
-    dependsOn ':cobble-lang:shadowJar'
-    dependsOn ':cobble-dynamic:shadowJar'
-    dependsOn ':cobble-settings:shadowJar'
-    dependsOn ':cobble-loader:shadowJar'
+    // Shade dependencies once. The child shadow jars already contain relocated copies.
+    def modules = ['cobble-lang', 'cobble-dynamic', 'cobble-settings', 'cobble-schema', 'cobble-loader']
+    dependsOn modules.collect { ":${it}:jar" }
     from {
-        [
-                project(':cobble-lang').tasks.named('shadowJar').get().archiveFile,
-                project(':cobble-dynamic').tasks.named('shadowJar').get().archiveFile,
-                project(':cobble-settings').tasks.named('shadowJar').get().archiveFile,
-                project(':cobble-loader').tasks.named('shadowJar').get().archiveFile
-        ].collect { zipTree(it) }
+        modules.collect { zipTree(project(":${it}").tasks.named('jar').get().archiveFile) }
     }
     relocate 'org.objectweb.asm', 'net.hasor.cobble.asm'
     relocate 'org.yaml.snakeyaml', 'net.hasor.cobble.setting.provider.yaml.lib'

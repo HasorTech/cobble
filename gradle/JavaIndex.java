@@ -1,4 +1,6 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE.txt.
+import com.sun.source.doctree.DocCommentTree;
+import com.sun.source.doctree.DocTree;
 import com.sun.source.tree.*;
 import com.sun.source.util.*;
 import java.io.*;
@@ -99,6 +101,8 @@ public final class JavaIndex {
     private void type(TreePath parent, ClassTree type, String prefix, boolean inInterface) {
         if (!visible(type.getModifiers(), inInterface)) return;
         TreePath path = new TreePath(parent, type);
+        DocCommentTree comment = docs.getDocCommentTree(path);
+        if (comment != null && comment.getBlockTags().stream().anyMatch(tag -> tag.getKind() == DocTree.Kind.HIDDEN)) return;
         String name = prefix + "." + type.getSimpleName();
         Map<String, Object> row = entry(path, type.getModifiers(), name, "", type.getKind().name().toLowerCase(Locale.ROOT));
         row.put("signature", name);

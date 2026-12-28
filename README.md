@@ -10,6 +10,7 @@ Cobble 是一套 Java 17+ 工具库。可以按需引入单个模块，也可以
 | [cobble-dynamic](cobble-dynamic/README.md)   | 拦截方法调用，为对象添加接口或属性                         |
 | [cobble-loader](cobble-loader/README.md)     | 扫描目录和 JAR，加载资源，隔离插件类                       |
 | [cobble-settings](cobble-settings/README.md) | 读取和合并 Properties、XML、YAML 配置                      |
+| [cobble-schema](cobble-schema/README.md)     | 数据结构描述：建模、JSON Schema / OpenAPI / XSD 编解码、遍历校验 |
 
 ## 引入依赖
 
@@ -24,7 +25,7 @@ Cobble 是一套 Java 17+ 工具库。可以按需引入单个模块，也可以
 </dependency>
 ```
 
-`cobble-all` 已包含上表四个模块，避免在同一项目中重复引入。
+`cobble-all` 已包含上表全部模块，避免在同一项目中重复引入。
 
 ## 本地构建
 
