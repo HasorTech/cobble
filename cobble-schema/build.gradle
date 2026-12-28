@@ -1,0 +1,25 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+}
+
+ext.pomName = 'Cobble Schema'
+description = 'Data structure description, traversal and validation.'
+
+dependencies {
+    implementation project(':cobble-lang')
+    compileOnly "javax.validation:validation-api:${property('lib.validation.api')}"
+
+    testImplementation "javax.validation:validation-api:${property('lib.validation.api')}"
+    testRuntimeOnly "org.yaml:snakeyaml:${property('lib.snakeyaml')}"
+    testRuntimeOnly "org.glassfish:javax.el:${property('lib.javax.el')}"
+    testRuntimeOnly("org.hibernate.validator:hibernate-validator:${property('lib.hibernate.validator')}") {
+        exclude group: 'jakarta.validation', module: 'jakarta.validation-api'
+    }
+}
+
+tasks.named('jar') {
+    manifest {
+        attributes 'Automatic-Module-Name': 'net.hasor.cobble.schema'
+    }
+}
