@@ -53,14 +53,17 @@ Field accessors address fields directly. Property accessors follow bean methods.
 | Signature | Parameters | Returns |
 | --- | --- | --- |
 | `BeanUtils.createMapPropertyFunc(String)` | `property` | `Property` |
+| `BeanUtils.getDeclaredReadableProperties(Class<?>, boolean)` | `target, fieldsOnly` | `Map<String, Property>` |
 | `BeanUtils.getFieldFunc(Class<?>)` | `target` | `Map<String, Property>` |
 | `BeanUtils.getFieldFunc(Class<?>, String)` | `target, property` | `Property` |
 | `BeanUtils.getPropertyFunc(Class<?>)` | `target` | `Map<String, Property>` |
 | `BeanUtils.getPropertyFunc(Class<?>, String)` | `target, property` | `Property` |
 
+`getDeclaredReadableProperties(Item.class, false)` returns readable properties declared by the class. It selects getters first, then public and protected instance fields. Pass `true` for fields only. Both modes exclude standalone static and transient fields and read records in component order. For inherited properties, walk the superclasses and keep the first occurrence of each name.
+
 ### Invoking property handles {#api-invoking-property-handles}
 
-Pass a target for reads and check isReadOnly before writes. Verify that a backing field exists before relying on reflection.
+A `Property` instance can be reused across objects. `getReaderHandler()` and `getWriterHandler()` return the corresponding method or fall back to the field. A final field cannot serve as a writer. Both handlers return `null` for Map keys, which still support `get` and `set`.
 
 `net.hasor.cobble.function.Property`
 
@@ -68,6 +71,8 @@ Pass a target for reads and check isReadOnly before writes. Verify that a backin
 | --- | --- | --- |
 | `Property.get(Object)` | `instance` | `Object` |
 | `Property.getField()` | — | `Field` |
+| `Property.getReaderHandler()` | — | `AccessibleObject` |
+| `Property.getWriterHandler()` | — | `AccessibleObject` |
 | `Property.isReadOnly()` | — | `boolean` |
 | `Property.set(Object, Object)` | `instance, value` | `void` |
 

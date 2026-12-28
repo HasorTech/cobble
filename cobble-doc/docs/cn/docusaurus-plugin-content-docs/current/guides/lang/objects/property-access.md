@@ -53,14 +53,17 @@ mvn -q compile exec:java -Dexec.mainClass=PropertyAccessGuide
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
 | `BeanUtils.createMapPropertyFunc(String)` | `property` | `Property` |
+| `BeanUtils.getDeclaredReadableProperties(Class<?>, boolean)` | `target, fieldsOnly` | `Map<String, Property>` |
 | `BeanUtils.getFieldFunc(Class<?>)` | `target` | `Map<String, Property>` |
 | `BeanUtils.getFieldFunc(Class<?>, String)` | `target, property` | `Property` |
 | `BeanUtils.getPropertyFunc(Class<?>)` | `target` | `Map<String, Property>` |
 | `BeanUtils.getPropertyFunc(Class<?>, String)` | `target, property` | `Property` |
 
-### 调用属性接口 {#api-invoking-property-handles}
+`getDeclaredReadableProperties(Item.class, false)` 返回当前类声明的可读属性，优先选择 getter，再补充 public 和 protected 实例字段。传入 `true` 时只读字段。两种模式都排除独立的 static 和 transient 字段，record 始终按组件读取。需要继承的属性时，逐级查询父类，优先保留子类的同名属性。
 
-读取前传入目标对象，写入前检查 isReadOnly。依赖反射字段时确认访问器确实提供底层字段。
+### 使用属性读写入口 {#api-invoking-property-handles}
+
+`Property` 是可复用的访问器类。`getReaderHandler()` 和 `getWriterHandler()` 分别返回读写方法，缺少方法时回退到对应字段。final 字段不能充当写入入口。Map 键没有反射入口，两者都返回 `null`，仍可通过 `get` 和 `set` 读写。
 
 `net.hasor.cobble.function.Property`
 
@@ -68,6 +71,8 @@ mvn -q compile exec:java -Dexec.mainClass=PropertyAccessGuide
 | --- | --- | --- |
 | `Property.get(Object)` | `instance` | `Object` |
 | `Property.getField()` | — | `Field` |
+| `Property.getReaderHandler()` | — | `AccessibleObject` |
+| `Property.getWriterHandler()` | — | `AccessibleObject` |
 | `Property.isReadOnly()` | — | `boolean` |
 | `Property.set(Object, Object)` | `instance, value` | `void` |
 
