@@ -1,8 +1,7 @@
 ---
 slug: /guides/bytecode
 sidebar_position: 3
-title: "JVM 类型描述符 · ByteCodeTools"
-sidebar_label: "JVM 类型描述符"
+title: "类型描述符"
 description: "ByteCodeTools 可以把 Java 类型转换为 JVM 描述符。方法描述符把参数类型放在括号内，返回类型放在括号后，可以据此区分同名重载。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "反射", "JVM 类型描述符", "ByteCodeTools", "toAsmType", "toAsmDesc", "方法签名和描述符", "toAsmFullDesc"]
 ---
@@ -99,5 +98,5 @@ java/lang/String
 
 ## 延伸阅读 {#related}
 
-- [类型兼容和装箱](type-match.md)
+- [类型兼容性](type-match.md)
 - [反射](index.md)

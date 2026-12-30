@@ -1,8 +1,7 @@
 ---
 slug: /guides/quickstart
 sidebar_position: 1
-title: "配置文件快速入门 · 读取 app.yaml"
-sidebar_label: "快速入门"
+title: "读取配置文件"
 description: "用 DefaultSettings 从类路径读取 app.yaml。分别省略应用名和端口，运行两次并检查 getString 和 getInteger 何时返回默认值。"
 keywords: ["Cobble", "Java 17", "配置文件", "快速入门", "cobble-settings", "DefaultSettings", "Maven", "classpath", "app.yaml", "getString", "getInteger"]
 ---
@@ -58,10 +57,10 @@ app:
 
 这次输出 `demo:9090`，因为 `getString("app.name", "demo")` 在缺少 `app.name` 时返回 `demo`。
 
-更多取值示例见[基础类型和缺省值](setting-values.md#typed-options)和[配置节点](structure/setting-nodes.md#node-paths)。
+更多取值示例见[基础类型和缺省值](setting-values.md#typed-options)和[遍历配置节点](structure/setting-nodes.md#node-paths)。
 
 ## 延伸阅读 {#related}
 
-- [文件加载](settings-sources.md)
+- [加载配置源](settings-sources.md)
 - [YAML](formats/yaml.md)
 - [配置取值](setting-values.md)

@@ -1,8 +1,7 @@
 ---
 slug: /guides/configuration
 sidebar_position: 2
-title: "配置合并 · 同名配置的加载顺序"
-sidebar_label: "配置合并"
+title: "合并配置"
 description: "比较 DefaultSettings 合并 Properties 和 YAML 的顺序，再用三种 SettingsReader 向同一配置对象写入不同格式的数据。"
 keywords: ["Cobble", "Java 17", "配置文件", "配置合并", "cobble-settings", "DefaultSettings", "loadStringBody", "StreamType", "Properties", "YAML", "getIntegerArray", "向同一个配置对象写入", "SettingsReader", "readSetting"]
 ---
@@ -116,5 +115,5 @@ mvn -q compile exec:java -Dexec.mainClass=FormatReaders
 ## 延伸阅读 {#related}
 
 - [多值配置](../structure/setting-multiple.md)
-- [配置修改](../updates/setting-updates.md)
-- [配置刷新](../updates/setting-refresh.md)
+- [修改内存配置](../updates/setting-updates.md)
+- [刷新与重载](../updates/setting-refresh.md)

@@ -1,8 +1,7 @@
 ---
 slug: /guides/strings
 sidebar_position: 1
-title: "判断空白字符串 · StringUtils"
-sidebar_label: "判断空白字符串"
+title: "判断空白"
 description: "Cobble StringUtils · 表单只填空格时，isEmpty 仍会看到字符。必填项用 isBlank 同时拦住 null、空串和纯空白。"
 keywords: ["Cobble", "Java 17", "基础工具", "字符串", "判断空白字符串", "cobble-lang", "StringUtils", "isEmpty", "isBlank", "缺省文本", "getOrDefault", "quote"]
 ---

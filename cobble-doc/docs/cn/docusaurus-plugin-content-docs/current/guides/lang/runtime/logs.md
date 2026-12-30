@@ -1,8 +1,7 @@
 ---
 slug: /guides/logs
 sidebar_position: 3
-title: "选择日志实现 · LoggerFactory"
-sidebar_label: "选择日志实现"
+title: "选择日志实现"
 description: "用 LoggerFactory 选择日志实现，比较 JDK、SLF4J、Log4j 2、标准输出和无日志适配器的级别判断及消息分发，附独立运行示例。"
 keywords: ["Cobble", "Java 17", "运行环境", "运行诊断", "选择日志实现", "cobble-lang", "LoggerFactory", "useJdkLogger", "getLogger", "日志适配器和级别", "Logger", "nullOutputStream", "setOut"]
 ---

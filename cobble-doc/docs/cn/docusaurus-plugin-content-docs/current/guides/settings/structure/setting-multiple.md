@@ -1,8 +1,7 @@
 ---
 slug: /guides/setting-multiple
 sidebar_position: 1
-title: "多值配置 · 读取同一个键的全部值"
-sidebar_label: "多值配置"
+title: "多值配置"
 description: "比较单值、重复键和逗号文本，使用 Settings 读取数字、枚举和日期数组，并验证路径数组如何从不同命名空间收集文件名。"
 keywords: ["Cobble", "Java 17", "配置文件", "多值配置", "cobble-settings", "DefaultSettings", "addSetting", "getStringArray", "getString", "setSetting", "多值的类型转换", "日期和路径列表", "Settings", "getCharArray", "AbstractSettings"]
 ---
@@ -315,4 +314,4 @@ mvn -q compile exec:java -Dexec.mainClass=DeploymentLists
 
 - [YAML](../formats/yaml.md)
 - [XML](../formats/xml-settings.md)
-- [配置修改](../updates/setting-updates.md)
+- [修改内存配置](../updates/setting-updates.md)

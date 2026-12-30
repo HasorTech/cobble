@@ -1,8 +1,7 @@
 ---
 slug: /guides/substring
 sidebar_position: 17
-title: "按标记截取子串 · StringUtils"
-sidebar_label: "按标记截取子串"
+title: "按标记截取"
 description: "Cobble StringUtils · 从日志提取任务号时用 substringBetween 指定左右边界。标记缺失会得到 null，读取前先检查结果。"
 keywords: ["Cobble", "Java 17", "基础工具", "字符串", "按标记截取子串", "cobble-lang", "StringUtils", "substringBetween", "substringAfter", "ordinalIndexOf", "countMatches", "首尾分隔和多段提取", "substringBefore", "substringBeforeLast"]
 ---
@@ -117,5 +116,5 @@ Before 和 After 以第一次命中为界，Last 版本使用最后一次。Betw
 ## 延伸阅读 {#related}
 
 - [按分隔符拆分](split.md)
-- [判断空白字符串](strings.md)
+- [判断空白](strings.md)
 - [判断字符类型](chars.md)

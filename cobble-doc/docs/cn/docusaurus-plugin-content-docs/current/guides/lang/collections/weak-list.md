@@ -1,8 +1,7 @@
 ---
 slug: /guides/weak-list
 sidebar_position: 15
-title: "弱引用列表 · WeakArrayList"
-sidebar_label: "弱引用列表"
+title: "弱引用列表"
 description: "需要通过下标访问对象又不希望集合延长对象寿命时，可以使用 WeakArrayList。示例显式保留强引用，避免把测试结果交给垃圾回收时机。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "集合", "弱引用列表", "WeakArrayList", "add", "get", "remove", "size", "容量和清理", "ensureCapacity"]
 ---

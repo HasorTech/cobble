@@ -1,8 +1,7 @@
 ---
 slug: /guides/text-compare
 sidebar_position: 5
-title: "比较文本差异 · StringUtils"
-sidebar_label: "比较文本差异"
+title: "比较文本差异"
 description: "用 StringUtils 对比公共前缀、首个差异位置和编辑距离。通过大小写、空白和多候选匹配示例，区分相等判断和差异度量。"
 keywords: ["Cobble", "Java 17", "基础工具", "字符串", "比较文本差异", "cobble-lang", "StringUtils", "getCommonPrefix", "选项匹配", "equalsIgnoreCase"]
 ---
@@ -103,4 +102,4 @@ indexOfDifference 返回首个差异的下标，difference 取得第二个输入
 ## 延伸阅读 {#related}
 
 - [判断字符类型](chars.md)
-- [判断空白字符串](strings.md)
+- [判断空白](strings.md)

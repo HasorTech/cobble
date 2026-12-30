@@ -1,8 +1,7 @@
 ---
 slug: /guides/array-empty
 sidebar_position: 2
-title: "判断空数组 · ArrayUtils"
-sidebar_label: "判断空数组"
+title: "判断空数组"
 description: "Cobble ArrayUtils · isEmpty 只判断引用和长度。只有一个 null 元素的数组长度仍然是 1，校验内容需要另做检查。"
 keywords: ["Cobble", "Java 17", "基础工具", "数组", "判断空数组", "cobble-lang", "ArrayUtils", "isEmpty"]
 ---

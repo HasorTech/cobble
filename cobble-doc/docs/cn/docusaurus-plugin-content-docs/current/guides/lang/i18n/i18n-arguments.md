@@ -1,8 +1,7 @@
 ---
 slug: /guides/i18n-arguments
 sidebar_position: 5
-title: "消息格式化 · MessageFormat"
-sidebar_label: "消息格式化"
+title: "消息格式化"
 description: "用 getMessage 和 MessageFormat 将订单号、用户名填入位置占位符。比较中英文模板的参数顺序，了解空参数数组的行为。"
 keywords: ["Cobble", "Java 17", "国际化 (I18n)", "消息格式化", "cobble-lang", "I18nUtils", "MessageFormat", "getMessage", "Object[]"]
 ---
@@ -75,5 +74,5 @@ Order {0} for {1}
 
 ## 延伸阅读 {#related}
 
-- [变量替换](i18n-variables.md)
-- [语言切换](i18n-locale.md)
+- [替换消息变量](i18n-variables.md)
+- [切换消息语言](i18n-locale.md)

@@ -1,8 +1,7 @@
 ---
 slug: /guides/byte-array
 sidebar_position: 2
-title: "转换为字节数组 · ByteUtils"
-sidebar_label: "转换为字节数组"
+title: "数值转字节"
 description: "Cobble ByteUtils · 使用 toByteArray 指定整数字段的字节宽度。用十六进制 0102 对比两字节和四字节输出，可以直接看出字节顺序。"
 keywords: ["Cobble", "Java 17", "编解码", "二进制表示", "转换为字节数组", "cobble-lang", "ByteUtils", "toByteArray"]
 ---
@@ -51,6 +50,6 @@ mvn -q compile exec:java -Dexec.mainClass=ByteArrayDemo
 
 ## 延伸阅读 {#related}
 
-- [位操作](bits.md)
-- [Base64 编解码](codecs.md)
-- [流式 Base64](base64-stream.md)
+- [位掩码判断](bits.md)
+- [二进制转文本](codecs.md)
+- [流式编解码](base64-stream.md)

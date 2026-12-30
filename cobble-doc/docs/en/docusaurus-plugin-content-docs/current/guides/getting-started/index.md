@@ -13,7 +13,7 @@ Start by reading an application name and port from a configuration file. One dep
 
 ## Choose a module {#modules}
 
-Choose [basic utilities](../lang/index.md) for data processing, [configuration files](../settings/index.md) for application settings, [loaders](../loader/index.md) for resources or [dynamic proxies](../dynamic/index.md) for method interception. You can combine modules.
+Choose [basic utilities](../lang/index.md) for data processing, [configuration files](../settings/index.md) for application settings, [loaders](../loader/index.md) for resources, [dynamic proxies](../dynamic/index.md) for method interception or [Schema](../schema/index.md) for modeling and validation. You can combine modules.
 
 ## Create a Maven sample project {#project}
 

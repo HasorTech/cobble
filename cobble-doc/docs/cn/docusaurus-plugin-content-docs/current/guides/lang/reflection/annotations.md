@@ -1,8 +1,7 @@
 ---
 slug: /guides/annotations
 sidebar_position: 5
-title: "读取注解 · Annotations"
-sidebar_label: "读取注解"
+title: "读取注解"
 description: "用 Annotations 读取类、字段和方法上的注解，比较标量与数组属性，提取嵌套注解和枚举值，按方法签名合并成员索引。"
 keywords: ["Cobble", "Java 17", "基础工具", "反射", "读取注解", "cobble-lang", "Annotations", "ofClass", "getAnnotation", "getString", "getFieldAnnotation", "标量和数组属性", "Annotation", "putData", "嵌套注解和类型属性", "成员索引和合并"]
 ---

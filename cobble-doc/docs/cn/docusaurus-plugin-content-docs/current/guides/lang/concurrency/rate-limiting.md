@@ -1,8 +1,7 @@
 ---
 slug: /guides/rate-limiting
 sidebar_position: 7
-title: "限制请求速率 · QoSBucket"
-sidebar_label: "限制请求速率"
+title: "限制请求速率"
 description: "Cobble QoSBucket · 速率为每秒两个令牌、峰值为二、刷新窗口为一秒时，连续三次检查会耗尽初始令牌。每次成功检查都会消耗一个令牌。"
 keywords: ["Cobble", "Java 17", "基础工具", "并发", "限制请求速率", "cobble-lang", "QoSBucket", "check", "限流参数检查", "getRate", "getPeak"]
 ---

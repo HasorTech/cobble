@@ -1,8 +1,7 @@
 ---
 slug: /guides/scan-match
 sidebar_position: 2
-title: "资源扫描 · MatchType"
-sidebar_label: "资源扫描"
+title: "资源扫描"
 description: "用 PathResourceLoader 按前缀和后缀扫描目录，比较 MatchType 的匹配结果。通过递归扫描示例排查子目录中的配置文件被跳过的问题。"
 keywords: ["Cobble", "Java 17", "cobble-loader", "加载器", "资源扫描", "MatchType.Prefix", "MatchType.Suffix", "MatchType.None", "PathResourceLoader", "ScanEvent", "scanResources", "读取扫描事件", "ResourceLoader", "AbstractResourceLoader", "Scanner", "found"]
 ---
@@ -174,4 +173,4 @@ ok
 | --- | --- | --- |
 | `Scanner.found(ScanEvent)` | `event` | `T` |
 
-**延伸阅读**　[组合加载器](resource-loaders/resource-composition.md) · [类加载](class-loading.md)
+**延伸阅读**　[组合加载器](resource-loaders/resource-composition.md) · [类扫描与加载](class-loading.md)

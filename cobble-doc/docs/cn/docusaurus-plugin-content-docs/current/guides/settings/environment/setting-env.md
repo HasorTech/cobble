@@ -1,8 +1,7 @@
 ---
 slug: /guides/setting-env
 sidebar_position: 1
-title: "环境变量 · 解析配置占位符"
-sidebar_label: "环境变量"
+title: "环境变量"
 description: "用 addEnv 和 evalSetting 解析 URL 模板，验证环境变量移除后的回退值，比较 SettingsWrap.getEnv 和同名配置项的读取结果。"
 keywords: ["Cobble", "Java 17", "配置文件", "环境变量", "cobble-settings", "DefaultSettings", "addEnv", "removeEnv", "evalSetting", "环境变量和同名配置", "Settings", "AbstractSettings", "getEnvNames", "SettingsWrap"]
 ---
@@ -129,4 +128,4 @@ true
 ## 延伸阅读 {#related}
 
 - [文本加载](../settings-sources.md#text-loading)
-- [配置刷新](../updates/setting-refresh.md)
+- [刷新与重载](../updates/setting-refresh.md)

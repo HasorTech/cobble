@@ -1,8 +1,7 @@
 ---
 slug: /guides/copy-all
 sidebar_position: 13
-title: "批量复制属性 · BeanUtils"
-sidebar_label: "批量复制属性"
+title: "批量复制属性"
 description: "Cobble BeanUtils · 使用 copyProperties 将来源的多个同名属性写入目标。目标已有值可能被覆盖，局部更新时应明确选择要复制的属性。"
 keywords: ["Cobble", "Java 17", "基础工具", "对象", "JavaBean", "批量复制属性", "cobble-lang", "BeanUtils", "setAge", "copyProperties", "getAge", "setName"]
 ---
@@ -71,4 +70,4 @@ Ada/20
 
 - [复制单个属性](copy-one.md)
 - [读写属性](beans.md)
-- [映射为 Map](bean-map.md)
+- [属性映射视图](bean-map.md)

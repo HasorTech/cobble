@@ -1,8 +1,7 @@
 ---
 slug: /guides/port
 sidebar_position: 5
-title: "检查端口可用性 · NetworkUtils"
-sidebar_label: "检查端口可用性"
+title: "检查端口占用"
 description: "Cobble NetworkUtils · 让操作系统分配端口并保持监听，然后检查该端口。isPortAvailable 只能反映探测时的状态，不能预留端口。"
 keywords: ["Cobble", "Java 17", "网络", "服务监听", "检查端口可用性", "cobble-lang", "NetworkUtils", "getLocalPort", "isPortAvailable"]
 ---
@@ -52,5 +51,5 @@ isPortAvailable 只能反映探测时的状态，不能预留端口。
 ## 延伸阅读 {#related}
 
 - [选择绑定地址](bind.md)
-- [转换国际化域名](io-network.md)
-- [转换 IP 地址](ip-addresses.md)
+- [国际化域名](io-network.md)
+- [地址格式转换](ip-addresses.md)

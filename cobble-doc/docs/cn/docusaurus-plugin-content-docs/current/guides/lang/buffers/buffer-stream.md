@@ -1,8 +1,7 @@
 ---
 slug: /guides/buffer-stream
 sidebar_position: 6
-title: "缓冲区流适配 · BytesIO"
-sidebar_label: "缓冲区流适配"
+title: "缓冲区流适配"
 description: "通过 ByteBufOutputStream 和 ByteBufInputStream 对接按基本类型读写的接口。先完成写入并提交有效范围，再从同一个缓冲区读取整数。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "缓冲区", "缓冲区流适配", "BytesIO", "ByteBufInputStream", "ByteBufOutputStream", "writeInt", "flush", "readInt", "二进制记录", "fixed", "writeBoolean", "流位置和回读", "writeBytes"]
 ---

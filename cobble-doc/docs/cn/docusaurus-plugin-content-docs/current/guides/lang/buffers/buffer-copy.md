@@ -1,8 +1,7 @@
 ---
 slug: /guides/buffer-copy
 sidebar_position: 5
-title: "传递字节块 · BytesIO"
-sidebar_label: "传递字节块"
+title: "传递字节块"
 description: "复制缓冲区中的一段数据时，先检查有效范围，再按偏移量读取。绝对位置访问保留读游标，顺序读取则会消费对应字节。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "缓冲区", "传递字节块", "BytesIO", "getBytes", "readBytes", "缓冲区之间传输", "fixed", "NIO 通道传输"]
 ---
@@ -193,5 +192,5 @@ get 和 set 使用显式位置，read 和 write 使用当前游标。传入目�
 
 ## 延伸阅读 {#related}
 
-- [字节序和无符号读取](byte-order.md)
+- [字节序与符号](byte-order.md)
 - [缓冲区](index.md)

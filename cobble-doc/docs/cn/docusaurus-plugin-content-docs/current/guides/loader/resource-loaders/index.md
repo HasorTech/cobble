@@ -2,7 +2,6 @@
 slug: /category/resource-loaders
 sidebar_position: 1
 title: "资源加载器"
-sidebar_label: "资源加载器"
 description: "按资源位置选择类路径、目录或 JAR 加载器，再用前缀、组合或隔离加载器控制路径、优先级和可见性。"
 keywords: ["Cobble", "Java", "资源加载器", "ResourceLoader", "MultiResourceLoader", "ExportResourceLoader", "ImportResourceLoader", "ClassPathResourceLoader", "ResourcesUtils", "PathResourceLoader", "JarResourceLoader", "PrefixResourceLoader"]
 omitLead: true

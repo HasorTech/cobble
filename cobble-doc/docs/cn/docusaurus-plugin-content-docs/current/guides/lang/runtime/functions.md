@@ -1,8 +1,7 @@
 ---
 slug: /guides/functions
 sidebar_position: 6
-title: "传递函数异常 · EFunction"
-sidebar_label: "传递函数异常"
+title: "传递函数异常"
 description: "Cobble EFunction · 直接调用 eApply 时可以声明受检异常。适配到 Function.apply 后异常会被包装，捕获运行时异常后可检查原因。"
 keywords: ["Cobble", "Java 17", "运行环境", "运行诊断", "传递函数异常", "cobble-lang", "EFunction", "isEmpty", "eApply", "apply", "可抛异常的函数", "Callable", "EConsumer", "eAccept", "eGet"]
 ---

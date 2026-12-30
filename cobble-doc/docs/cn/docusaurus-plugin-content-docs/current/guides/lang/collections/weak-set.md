@@ -1,8 +1,7 @@
 ---
 slug: /guides/weak-set
 sidebar_position: 14
-title: "弱引用集合 · WeakHashSet"
-sidebar_label: "弱引用集合"
+title: "弱引用集合"
 description: "跟踪对象时，用 WeakHashSet 避免仅因登记就延长对象寿命。示例让强引用保持到最后一次查询，便于检验重复添加。"
 keywords: ["Cobble", "Java 17", "基础工具", "集合", "弱引用集合", "cobble-lang", "WeakHashSet", "add", "reachabilityFence", "弱集合成员"]
 ---
@@ -91,6 +90,6 @@ true
 
 ## 延伸阅读 {#related}
 
-- [按引用保存映射](ref-map.md)
+- [引用映射](ref-map.md)
 - [列表分批](collections.md)
 - [按键分组](group.md)

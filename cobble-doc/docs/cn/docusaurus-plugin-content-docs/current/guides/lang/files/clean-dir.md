@@ -1,8 +1,7 @@
 ---
 slug: /guides/clean-dir
 sidebar_position: 3
-title: "清理临时目录 · FileUtils"
-sidebar_label: "清理临时目录"
+title: "清理临时目录"
 description: "cleanDirectory 删除目录内容并保留目录本身，deleteDirectory 连目录一起删除。示例仅操作程序新建的临时目录和文件。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "文件", "清理临时目录", "FileUtils", "cleanDirectory", "deleteDirectory"]
 ---

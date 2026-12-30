@@ -1,8 +1,7 @@
 ---
 slug: /guides/values
 sidebar_position: 1
-title: "处理空对象 · ObjectUtils"
-sidebar_label: "处理空对象"
+title: "处理空对象"
 description: "Cobble ObjectUtils · 可选用户名为 null 时用 defaultIfNull 回退到 guest。空字符串仍是有效引用，因此第二行显示长度为零。"
 keywords: ["Cobble", "Java 17", "基础工具", "对象", "处理空对象", "cobble-lang", "ObjectUtils", "defaultIfNull", "checkPositive"]
 ---
@@ -93,6 +92,6 @@ defaultIfNull 为缺失对象提供回退。check 系列用于明确拒绝非法
 
 ## 延伸阅读 {#related}
 
-- [元组类型（Tuple）](tuple.md)
-- [选择实例作用域](providers.md)
-- [对象池化](object-pool.md)
+- [元组](tuple.md)
+- [实例作用域](providers.md)
+- [对象池](object-pool.md)

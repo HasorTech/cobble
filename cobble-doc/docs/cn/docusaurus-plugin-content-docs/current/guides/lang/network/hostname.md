@@ -1,8 +1,7 @@
 ---
 slug: /guides/hostname
 sidebar_position: 7
-title: "校验主机名 · JsseUtils"
-sidebar_label: "校验主机名"
+title: "校验主机名"
 description: "Cobble JsseUtils · 用 matchesCertificateIdentity 检查证书中声明的 DNS 名称。这里仅演示名称匹配，建立连接时仍须正常验证证书链和有效期。"
 keywords: ["Cobble", "Java 17", "网络", "TLS", "校验主机名", "cobble-lang", "JsseUtils", "loadKeyStore", "getInstance", "newInputStream", "getCertificate", "matchesCertificateIdentity"]
 ---
@@ -67,5 +66,5 @@ false
 ## 延伸阅读 {#related}
 
 - [加载证书](tls.md)
-- [转换国际化域名](io-network.md)
-- [转换 IP 地址](ip-addresses.md)
+- [国际化域名](io-network.md)
+- [地址格式转换](ip-addresses.md)

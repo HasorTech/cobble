@@ -1,8 +1,7 @@
 ---
 slug: /guides/array-add
 sidebar_position: 5
-title: "追加元素 · ArrayUtils"
-sidebar_label: "追加元素"
+title: "追加元素"
 description: "Cobble ArrayUtils · 用 add 追加单个元素，用 addAll 追加一批。接收返回的新数组，原数组长度不会随调用改变。"
 keywords: ["Cobble", "Java 17", "基础工具", "数组", "追加元素", "cobble-lang", "ArrayUtils", "add", "addAll"]
 ---

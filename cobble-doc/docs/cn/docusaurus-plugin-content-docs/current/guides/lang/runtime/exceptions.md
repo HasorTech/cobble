@@ -1,8 +1,7 @@
 ---
 slug: /guides/exceptions
 sidebar_position: 4
-title: "提取异常原因 · ExceptionUtils"
-sidebar_label: "提取异常原因"
+title: "提取异常原因"
 description: "Cobble ExceptionUtils · 保存失败时，getRootCause 找到最底层的磁盘错误。保留外层异常堆栈，可以同时定位失败的业务动作。"
 keywords: ["Cobble", "Java 17", "运行环境", "运行诊断", "提取异常原因", "cobble-lang", "ExceptionUtils", "getRootCause", "getStackTrace", "根因和公共栈帧", "getMessage", "getRootCauseMessage"]
 ---

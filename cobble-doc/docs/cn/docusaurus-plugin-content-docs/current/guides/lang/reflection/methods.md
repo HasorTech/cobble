@@ -1,8 +1,7 @@
 ---
 slug: /guides/methods
 sidebar_position: 8
-title: "调用重载方法 · MethodUtils"
-sidebar_label: "调用重载方法"
+title: "调用重载方法"
 description: "Cobble MethodUtils · 同名方法有多个重载时，invokeMethod 显式传入 int.class，避免把装箱后的 Integer 当成参数声明。这里比较一个下标和两个下标的截取结果。"
 keywords: ["Cobble", "Java 17", "基础工具", "反射", "调用重载方法", "cobble-lang", "MethodUtils", "invokeMethod", "精确调用和兼容查找", "ConstructorUtils", "getConstructor", "getAccessibleConstructor"]
 ---

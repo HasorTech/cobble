@@ -1,8 +1,7 @@
 ---
 slug: /guides/custom-converter
 sidebar_position: 7
-title: "注册自定义转换器 · Converter"
-sidebar_label: "注册自定义转换器"
+title: "注册转换器"
 description: "Cobble Converter · 按目标类型注册转换逻辑后，convert 会使用它处理输入。例子在独立进程中运行，最后移除注册，避免影响后续转换。"
 keywords: ["Cobble", "Java 17", "基础工具", "类型转换", "注册自定义转换器", "cobble-lang", "ConverterUtils", "register", "trim", "convert", "deregister", "Converter", "独立注册表", "ConversionException", "isUseDefault"]
 ---
@@ -127,6 +126,6 @@ true
 
 ## 延伸阅读 {#related}
 
-- [安全转换对象](convert-fallback.md)
+- [安全类型转换](convert-fallback.md)
 - [转换请求参数](type-conversion.md)
 - [转换布尔值](bool.md)

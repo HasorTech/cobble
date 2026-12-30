@@ -1,8 +1,7 @@
 ---
 slug: /guides/tokens
 sidebar_position: 20
-title: "替换模板占位符 · GenericTokenParser"
-sidebar_label: "替换模板占位符"
+title: "替换占位符"
 description: "自定义模板可以用 GenericTokenParser 指定起止符。回调拿到标记内部的键，这里用问号显示缺失变量。"
 keywords: ["Cobble", "Java 17", "基础工具", "字符串", "替换模板占位符", "cobble-lang", "GenericTokenParser", "parse", "占位符回调", "TokenHandler"]
 ---
@@ -85,4 +84,4 @@ parse 扫描模板，把起止标记之间的内容交给 handleToken。回调�
 
 - [环境变量](../../settings/environment/setting-env.md)
 - [拼接字符串](join.md)
-- [判断空白字符串](strings.md)
+- [判断空白](strings.md)

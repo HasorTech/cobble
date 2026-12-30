@@ -1,8 +1,7 @@
 ---
 slug: /guides/error-chain
 sidebar_position: 5
-title: "定位异常链位置 · ExceptionUtils"
-sidebar_label: "定位异常链位置"
+title: "异常链定位"
 description: "按异常类型查找时，indexOfType 可以匹配子类，indexOfThrowable 检查具体类型。记录异常链长度有助于识别额外的包装层。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "运行环境", "定位异常链位置", "ExceptionUtils", "getThrowableCount", "indexOfType", "indexOfThrowable"]
 ---

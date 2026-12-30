@@ -1,8 +1,7 @@
 ---
 slug: /guides/bits
 sidebar_position: 1
-title: "位操作 · BitUtils"
-sidebar_label: "位操作"
+title: "位掩码判断"
 description: "Cobble BitUtils · 判断权限位时，checkAnd 要求列出的掩码全部匹配。checkOr 只要求至少一个匹配，适合检查多选能力。"
 keywords: ["Cobble", "Java 17", "编解码", "二进制表示", "位操作", "cobble-lang", "BitUtils", "checkAnd", "checkOr"]
 ---
@@ -53,6 +52,6 @@ checkOr 只要求至少一个匹配，适合检查多选能力。
 
 ## 延伸阅读 {#related}
 
-- [转换为字节数组](byte-array.md)
-- [Base64 编解码](codecs.md)
-- [流式 Base64](base64-stream.md)
+- [数值转字节](byte-array.md)
+- [二进制转文本](codecs.md)
+- [流式编解码](base64-stream.md)

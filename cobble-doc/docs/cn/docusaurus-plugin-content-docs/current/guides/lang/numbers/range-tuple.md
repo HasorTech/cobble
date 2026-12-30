@@ -1,8 +1,7 @@
 ---
 slug: /guides/range-tuple
 sidebar_position: 9
-title: "判断区间交集 · Range"
-sidebar_label: "判断区间交集"
+title: "判断区间交集"
 description: "Range.between 包含两个端点。两个时段只共享 12 点也算重叠，求交集前先调用 isOverlappedBy。"
 keywords: ["Cobble", "Java 17", "基础工具", "数值", "判断区间交集", "cobble-lang", "Range", "between", "isOverlappedBy", "intersectionWith", "getMinimum", "端点和区间关系"]
 ---

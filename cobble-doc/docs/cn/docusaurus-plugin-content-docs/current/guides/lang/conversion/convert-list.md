@@ -1,8 +1,7 @@
 ---
 slug: /guides/convert-list
 sidebar_position: 2
-title: "转换分隔列表 · ArrayConverter"
-sidebar_label: "转换分隔列表"
+title: "文本数组互转"
 description: "把配置中的端口列表转换为 int 数组时，用 ArrayConverter 指定数组类型和元素转换器，再设置分隔符。示例只改变局部实例的配置。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "类型转换", "转换分隔列表", "ArrayConverter", "IntegerConverter", "setDelimiter", "toString", "数组转回文本", "setAllowedChars", "convert"]
 ---

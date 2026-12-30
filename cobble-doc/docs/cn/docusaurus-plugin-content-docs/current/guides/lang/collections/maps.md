@@ -1,8 +1,7 @@
 ---
 slug: /guides/maps
 sidebar_position: 10
-title: "忽略键的大小写 · LinkedCaseInsensitiveMap"
-sidebar_label: "忽略键的大小写"
+title: "忽略键大小写"
 description: "HTTP 请求头的键忽略大小写。LinkedCaseInsensitiveMap 允许不同大小写读取同一项，小写查询会命中新值，但两种原始拼写都会计入 size。需要去重时先统一键名。"
 keywords: ["Cobble", "Java 17", "基础工具", "集合", "忽略键的大小写", "cobble-lang", "LinkedCaseInsensitiveMap", "size", "忽略大小写更新", "putAll"]
 ---
@@ -103,5 +102,5 @@ mvn -q compile exec:java -Dexec.mainClass=HeaderUpdates
 ## 延伸阅读 {#related}
 
 - [按键分组](group.md)
-- [使用整数键](int-map.md)
-- [使用命名空间](space-map.md)
+- [整数键映射](int-map.md)
+- [命名空间隔离](space-map.md)

@@ -1,8 +1,7 @@
 ---
 slug: /guides/thread-factory
 sidebar_position: 1
-title: "创建线程工厂 · ThreadUtils"
-sidebar_label: "创建线程工厂"
+title: "创建线程工厂"
 description: "Cobble ThreadUtils · 线程工厂可统一设置类加载器和守护标记。newThread 只创建线程，调用 start 才会执行任务，join 等待它结束。"
 keywords: ["Cobble", "Java 17", "基础工具", "并发", "创建线程工厂", "cobble-lang", "ThreadUtils", "threadFactory", "newThread", "isDaemon", "start", "线程工厂和退出", "getClassLoader", "sleep"]
 ---
@@ -114,6 +113,6 @@ false
 
 ## 延伸阅读 {#related}
 
-- [创建固定线程池](thread-pool.md)
+- [固定线程池](thread-pool.md)
 - [等待异步结果](concurrency.md)
 - [注册完成回调](future-callbacks.md)

@@ -1,8 +1,7 @@
 ---
 slug: /guides/iteration
 sidebar_position: 9
-title: "回退读取和队首消费 · BufferedIterator"
-sidebar_label: "回退读取和队首消费"
+title: "缓冲遍历"
 description: "BufferedIterator 可以在有限缓冲区内回退重读。CursorArrayList 适合反复从列表头部移除已消费的元素。"
 keywords: ["Cobble", "Java 17", "基础工具", "集合", "回退读取和队首消费", "cobble-lang", "BufferedIterator", "CursorArrayList", "of", "mark", "分批遍历和释放", "CollectionUtils", "Release"]
 ---

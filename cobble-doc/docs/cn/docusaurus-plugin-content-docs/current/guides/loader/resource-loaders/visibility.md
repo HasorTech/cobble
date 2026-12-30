@@ -1,8 +1,7 @@
 ---
 slug: /guides/visibility
 sidebar_position: 6
-title: "隔离加载器 · ExportResourceLoader / ImportResourceLoader"
-sidebar_label: "隔离加载器"
+title: "隔离加载器"
 description: "用 ExportResourceLoader 和 ImportResourceLoader 限定插件资源可见性，验证查找、扫描和流读取，并按 SPI 接口名前缀导入服务声明。"
 keywords: ["Cobble", "Java 17", "cobble-loader", "加载器", "隔离加载器", "ExportResourceLoader", "ImportResourceLoader", "setExportAll", "addExport", "importResources", "从两个方向检查可见性", "按 SPI 服务名导入", "isExportAll", "ResourceLoader", "scanServices"]
 ---

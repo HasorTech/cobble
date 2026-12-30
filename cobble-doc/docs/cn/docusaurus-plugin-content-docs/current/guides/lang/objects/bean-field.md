@@ -1,8 +1,7 @@
 ---
 slug: /guides/bean-field
 sidebar_position: 9
-title: "直接访问字段 · BeanUtils"
-sidebar_label: "直接访问字段"
+title: "直接访问字段"
 description: "只有公开字段的对象可以用 BeanUtils 的字段接口读写。批量绑定前可检查字段是否存在、能否写入，以及声明的 Java 类型。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "对象", "直接访问字段", "BeanUtils", "hasField", "getFieldType", "canWriteField", "writeField", "readField"]
 ---
@@ -67,5 +66,5 @@ true
 
 ## 延伸阅读 {#related}
 
-- [检查属性元数据](bean-model.md)
+- [属性元数据](bean-model.md)
 - [对象](index.md)

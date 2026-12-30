@@ -1,8 +1,7 @@
 ---
 slug: /guides/text-window
 sidebar_position: 18
-title: "按位置截取 · StringUtils"
-sidebar_label: "按位置截取"
+title: "按位置截取"
 description: "按固定宽度读取编号时，mid 接收起点和长度，而 substring 接收起点和结束位置。right 适用于只关心末尾几位的字段。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "字符串", "按位置截取", "StringUtils", "left", "mid", "substring", "right"]
 ---
@@ -56,5 +55,5 @@ left 和 right 按长度取两端。mid 使用起点和长度，substring 的结
 
 ## 延伸阅读 {#related}
 
-- [按标记截取子串](substring.md)
+- [按标记截取](substring.md)
 - [字符串](index.md)

@@ -1,8 +1,7 @@
 ---
 slug: /guides/class-inspection
 sidebar_position: 1
-title: "查询继承关系 · ClassUtils"
-sidebar_label: "查询继承关系"
+title: "查询继承关系"
 description: "Cobble ClassUtils · 检查 ArrayList 的直接父类和实现接口。getAllInterfaces 也会收集继承得到的接口，适合判断实现关系。"
 keywords: ["Cobble", "Java 17", "基础工具", "反射", "查询继承关系", "cobble-lang", "ClassUtils", "getAllSuperclasses", "getAllInterfaces", "getPackageName", "getShortClassName", "类名和类型信息", "getClassLoader"]
 ---

@@ -1,8 +1,7 @@
 ---
 slug: /guides/boxing
 sidebar_position: 6
-title: "数组装箱 · ArrayUtils"
-sidebar_label: "数组装箱"
+title: "数组装箱"
 description: "Cobble ArrayUtils · 将 int 数组传给接收 Integer 的集合前，用 toObject 逐个装箱。反向调用 toPrimitive 前要处理元素中的 null。"
 keywords: ["Cobble", "Java 17", "基础工具", "类型转换", "数组装箱", "cobble-lang", "ArrayUtils", "toObject", "toPrimitive", "反射参数装箱", "BeanUtils", "ClassUtils", "toClass", "wrappersToPrimitives"]
 ---
@@ -117,4 +116,4 @@ mvn -q compile exec:java -Dexec.mainClass=ParameterTypes
 
 - [转换请求参数](type-conversion.md)
 - [转换布尔值](bool.md)
-- [注册自定义转换器](custom-converter.md)
+- [注册转换器](custom-converter.md)

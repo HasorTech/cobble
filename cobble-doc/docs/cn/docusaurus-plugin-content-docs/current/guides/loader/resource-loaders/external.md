@@ -1,8 +1,7 @@
 ---
 slug: /guides/external
 sidebar_position: 2
-title: "目录加载器 · PathResourceLoader"
-sidebar_label: "目录加载器"
+title: "目录加载器"
 description: "把外部配置目录作为 PathResourceLoader 的根路径，按相对名称读取 UTF-8 文本，检查文件位置，并在删除临时目录前关闭流。"
 keywords: ["Cobble", "Java 17", "cobble-loader", "加载器", "目录加载器", "PathResourceLoader", "getResourceAsStream", "UTF-8", "addPath"]
 ---
@@ -78,4 +77,4 @@ orders
 
 </details>
 
-**延伸阅读**　[JAR 加载器](resource-loading.md) · [资源扫描](../scan-match.md)
+**延伸阅读**　[归档包加载器](resource-loading.md) · [资源扫描](../scan-match.md)

@@ -1,8 +1,7 @@
 ---
 slug: /guides/prefix
 sidebar_position: 4
-title: "前缀加载器 · PrefixResourceLoader"
-sidebar_label: "前缀加载器"
+title: "前缀加载器"
 description: "用 PrefixResourceLoader 把 conf 目录映射为资源根路径，通过两次 exist 查询检查加载器自动添加的前缀，定位重复路径。"
 keywords: ["Cobble", "Java 17", "cobble-loader", "加载器", "前缀加载器", "PrefixResourceLoader", "PathResourceLoader", "exist", "scanResources"]
 ---

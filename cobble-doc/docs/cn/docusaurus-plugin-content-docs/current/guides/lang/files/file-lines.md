@@ -1,8 +1,7 @@
 ---
 slug: /guides/file-lines
 sidebar_position: 5
-title: "按行追加文件 · FileUtils"
-sidebar_label: "按行追加文件"
+title: "按行追加文件"
 description: "向已有文件追加一批文本行时，明确选择字符集、换行符和追加标记。示例使用独立临时文件，完成读取后删除该文件。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "文件", "按行追加文件", "FileUtils", "writeLines", "readLines", "顺读和倒读", "LineIterator"]
 ---

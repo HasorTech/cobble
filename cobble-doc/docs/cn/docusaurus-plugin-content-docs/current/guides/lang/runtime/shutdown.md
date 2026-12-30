@@ -1,8 +1,7 @@
 ---
 slug: /guides/shutdown
 sidebar_position: 2
-title: "注册退出钩子 · SystemUtils"
-sidebar_label: "注册退出钩子"
+title: "注册退出钩子"
 description: "Cobble SystemUtils · 注册 JVM 退出任务后保存返回的句柄。提前完成清理时关闭句柄即可撤销注册，示例结束时不会再次执行清理逻辑。"
 keywords: ["Cobble", "Java 17", "运行环境", "JVM", "注册退出钩子", "cobble-lang", "SystemUtils", "registerShutdownHook", "按任务撤销", "unregisterShutdownHook"]
 ---

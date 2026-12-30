@@ -1,8 +1,7 @@
 ---
 slug: /guides/round
 sidebar_position: 7
-title: "数值舍入 · NumberUtils"
-sidebar_label: "数值舍入"
+title: "数值舍入"
 description: "Cobble NumberUtils · 保留零位小数时，roundDown 向零截断。roundHalfEven 在恰好居中时选择偶数，正负数都适用。"
 keywords: ["Cobble", "Java 17", "基础工具", "数值", "数值舍入", "cobble-lang", "NumberUtils", "roundDown", "roundHalfEven", "数值和展示文本", "round", "toPlainString"]
 ---

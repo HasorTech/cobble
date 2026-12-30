@@ -1,8 +1,7 @@
 ---
 slug: /guides/object-hash
 sidebar_position: 2
-title: "比较对象和数组哈希 · ObjectUtils"
-sidebar_label: "比较对象和数组哈希"
+title: "比较与哈希"
 description: "比较可空对象时，equals 可以处理空引用。对内容相同但实例不同的数组，用 nullSafeHashCode 检查按内容计算的哈希。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "对象", "比较对象和数组哈希", "ObjectUtils", "equals", "compare", "nullSafeHashCode", "值和对象标识", "notEqual", "hashCode"]
 ---

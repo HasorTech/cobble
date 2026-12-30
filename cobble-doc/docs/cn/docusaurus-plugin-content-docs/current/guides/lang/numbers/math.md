@@ -1,8 +1,7 @@
 ---
 slug: /guides/math
 sidebar_position: 5
-title: "混合类型运算 · NumberUtils"
-sidebar_label: "混合类型运算"
+title: "混合类型运算"
 description: "Cobble NumberUtils · 混合整数和小数时，用 Number 接收 add 的结果，先确认实际类型再做后续乘法，避免提前截断小数。"
 keywords: ["Cobble", "Java 17", "基础工具", "数值", "混合类型运算", "cobble-lang", "NumberUtils", "add", "multiply", "gt", "maximum", "跨类型比较和限幅", "subtract", "negate"]
 ---

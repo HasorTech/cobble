@@ -1,8 +1,7 @@
 ---
 slug: /guides/convert-format
 sidebar_position: 3
-title: "转换格式和默认值 · DateConverter"
-sidebar_label: "转换格式和默认值"
+title: "格式与默认值"
 description: "用日期转换器指定输入模板和时区。数字转换器可以配置错误回退值，区分输入失败和转换成功的做法是选取业务范围以外的值。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "类型转换", "转换格式和默认值", "DateConverter", "IntegerConverter", "setPattern", "setTimeZone", "getTimeZone", "convert", "区域格式和时区", "DateTimeConverter", "setLocale", "setUseLocaleFormat"]
 ---
@@ -122,5 +121,5 @@ mvn -q compile exec:java -Dexec.mainClass=LocalPatterns
 
 ## 延伸阅读 {#related}
 
-- [转换分隔列表](convert-list.md)
+- [文本数组互转](convert-list.md)
 - [类型转换](index.md)

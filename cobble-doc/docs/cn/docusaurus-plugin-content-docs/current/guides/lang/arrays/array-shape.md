@@ -1,8 +1,7 @@
 ---
 slug: /guides/array-shape
 sidebar_position: 3
-title: "数组类型和长度 · ArrayUtils"
-sidebar_label: "数组类型和长度"
+title: "类型与长度"
 description: "比较两列数据之前，先确认列长和元素类型。isSameLength 只检查长度，isSameType 比较数组的运行时类型。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "数组", "数组类型和长度", "ArrayUtils", "getLength", "isSameLength", "isSameType"]
 ---

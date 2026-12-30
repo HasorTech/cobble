@@ -1,8 +1,7 @@
 ---
 slug: /guides/line-iterator
 sidebar_position: 4
-title: "逐行读取 · LineIterator"
-sidebar_label: "逐行读取"
+title: "逐行读取"
 description: "Cobble LineIterator · 逐行消费文本时用 hasNext 检查结束位置。nextLine 去掉换行符并保留空行，方括号让空行在输出中可见。"
 keywords: ["Cobble", "Java 17", "基础工具", "IO流", "逐行读取", "cobble-lang", "IOUtils", "lineIterator", "hasNext", "nextLine", "LineIterator"]
 ---
@@ -79,5 +78,5 @@ nextLine 去掉换行符并保留空行，方括号让空行在输出中可见�
 ## 延伸阅读 {#related}
 
 - [复制流](streams.md)
-- [将 Reader 转为输入流](stream-adapters.md)
-- [将输出流接到 Writer](writer-stream.md)
+- [字符转字节](stream-adapters.md)
+- [字节转字符](writer-stream.md)

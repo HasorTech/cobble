@@ -1,8 +1,7 @@
 ---
 slug: /guides/xml-settings
 sidebar_position: 3
-title: "读取 XML 配置的属性和重复元素"
-sidebar_label: "XML"
+title: "元素与属性"
 description: "从 XML 属性读取应用名，把重复的 port 元素转为整数数组，验证配置路径从根元素的下一层开始，以及单值查询选中哪个端口。"
 keywords: ["Cobble", "Java 17", "配置文件", "XML", "cobble-settings", "DefaultSettings", "StreamType", "getIntegerArray", "getInteger", "XmlSettingsReader", "readSetting"]
 ---
@@ -70,4 +69,4 @@ orders
 ## 延伸阅读 {#related}
 
 - [多值配置](../structure/setting-multiple.md)
-- [命名空间](../structure/setting-namespace.md)
+- [配置命名空间](../structure/setting-namespace.md)

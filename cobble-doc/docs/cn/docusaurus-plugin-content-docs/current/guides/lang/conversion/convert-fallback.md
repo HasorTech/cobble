@@ -1,8 +1,7 @@
 ---
 slug: /guides/convert-fallback
 sidebar_position: 8
-title: "安全转换对象 · ObjectUtils"
-sidebar_label: "安全转换对象"
+title: "安全类型转换"
 description: "Cobble ObjectUtils · tryCast 只检查运行时类型。tryCastConvert 在类型匹配时执行回调，适合从未知对象安全提取字符串长度。"
 keywords: ["Cobble", "Java 17", "基础工具", "类型转换", "安全转换对象", "cobble-lang", "ObjectUtils", "tryCast", "tryCastConvert"]
 ---
@@ -52,6 +51,6 @@ tryCast 先检查运行时类型，tryCastConvert 在匹配时执行转换函数
 
 ## 延伸阅读 {#related}
 
-- [注册自定义转换器](custom-converter.md)
+- [注册转换器](custom-converter.md)
 - [转换请求参数](type-conversion.md)
 - [转换布尔值](bool.md)

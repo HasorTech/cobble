@@ -1,8 +1,7 @@
 ---
 slug: /guides/members
 sidebar_position: 6
-title: "调用构造器 · ConstructorUtils"
-sidebar_label: "调用构造器"
+title: "调用构造器"
 description: "Cobble ConstructorUtils · 反射创建对象时，invokeConstructor 根据实参寻找匹配的公开构造器。这里用字符串作为初始内容，结果按 Object 接收。"
 keywords: ["Cobble", "Java 17", "基础工具", "反射", "调用构造器", "cobble-lang", "ConstructorUtils", "invokeConstructor"]
 ---

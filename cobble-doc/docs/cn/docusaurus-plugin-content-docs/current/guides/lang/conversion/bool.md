@@ -1,8 +1,7 @@
 ---
 slug: /guides/bool
 sidebar_position: 4
-title: "转换布尔值 · BooleanUtils"
-sidebar_label: "转换布尔值"
+title: "转换布尔值"
 description: "Cobble BooleanUtils · 读取可选开关时，toBooleanObject 能区分未识别的文本和明确的 false。先决定缺省值，再转换为基本类型。"
 keywords: ["Cobble", "Java 17", "基础工具", "类型转换", "转换布尔值", "cobble-lang", "BooleanUtils", "toBoolean", "toBooleanObject", "toBooleanDefaultIfNull", "toInteger", "可空开关", "isBooleanType", "isTrue"]
 ---
@@ -112,4 +111,4 @@ true
 
 - [转换请求参数](type-conversion.md)
 - [数组装箱](boxing.md)
-- [注册自定义转换器](custom-converter.md)
+- [注册转换器](custom-converter.md)

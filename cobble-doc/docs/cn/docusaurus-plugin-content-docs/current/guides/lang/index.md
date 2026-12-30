@@ -4,7 +4,6 @@ sidebar_position: 2
 sidebar_custom_props:
   artifact: cobble-lang
 title: "基础工具"
-sidebar_label: "基础工具"
 description: "cobble-lang 提供 Java 常用数据处理、文件读写、并发和国际化工具。只需要这些能力时，项目可以单独引入这个模块。"
 keywords: ["Cobble", "Java 17", "基础工具", "Maven", "Gradle", "cobble-lang", "StringUtils", "CollectionUtils", "I18nUtils"]
 ---
@@ -13,7 +12,7 @@ import GuideTopics from '@site/src/components/GuideTopics';
 
 处理请求参数时，先看[字符串拆分](strings/split.md)和[类型转换](conversion/type-conversion.md)。处理一批订单时，可以把清理输入和[列表分批](collections/strings-collections.md)放在一起。读大文件时从[逐行读取](streams/line-iterator.md)开始，避免一次装入全部内容。
 
-已知类名时，从[查找索引](../getting-started/tool-finder.md)进入对应专题。方法参考按用途合并重载，列出参数名和返回类型。接口仅在正式版或开发版提供时，签名旁会标明适用范围。
+已知类名时，从[类名索引](../getting-started/tool-finder.md)进入对应专题。方法参考按用途合并重载，列出参数名和返回类型。接口仅在正式版或开发版提供时，签名旁会标明适用范围。
 
 ## 引入依赖 {#dependency}
 

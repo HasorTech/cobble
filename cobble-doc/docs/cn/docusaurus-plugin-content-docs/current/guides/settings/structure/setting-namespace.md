@@ -1,8 +1,7 @@
 ---
 slug: /guides/setting-namespace
 sidebar_position: 3
-title: "按命名空间隔离配置 · getSettings"
-sidebar_label: "命名空间"
+title: "配置命名空间"
 description: "为订单和账单服务分别设置同名端口，用 getSettings 获取命名空间视图，验证两份配置相互隔离以及视图能否读到后续修改。"
 keywords: ["Cobble", "Java 17", "配置文件", "命名空间", "cobble-settings", "DefaultSettings", "Settings", "getSettings", "setSetting", "namespace", "命名空间中的增删", "getSettingArray", "SettingsWrap", "BasicSettings"]
 ---
@@ -119,5 +118,5 @@ absent
 
 ## 延伸阅读 {#related}
 
-- [配置节点](setting-nodes.md)
-- [配置修改](../updates/setting-updates.md)
+- [遍历配置节点](setting-nodes.md)
+- [修改内存配置](../updates/setting-updates.md)

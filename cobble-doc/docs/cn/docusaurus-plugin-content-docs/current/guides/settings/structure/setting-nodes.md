@@ -1,8 +1,7 @@
 ---
 slug: /guides/setting-nodes
 sidebar_position: 2
-title: "遍历配置节点 · SettingNode"
-sidebar_label: "配置节点"
+title: "遍历配置节点"
 description: "用 SettingNode 和 TreeNode 遍历配置树，对比直接子键、多级路径和重复节点，检查单值映射、列表映射和 XML 导出的差异。"
 keywords: ["Cobble", "Java 17", "配置文件", "配置节点", "cobble-settings", "DefaultSettings", "SettingNode", "getNode", "getSubKeys", "getSubNode", "getFullName", "直接子节点和路径查找", "重复节点和导出", "Settings", "SettingsWrap", "AbstractSettings"]
 ---
@@ -279,4 +278,4 @@ toMap 适合单值索引。保留同名多值时使用 toMapList，需要结构�
 ## 延伸阅读 {#related}
 
 - [配置取值](../setting-values.md)
-- [命名空间](setting-namespace.md)
+- [配置命名空间](setting-namespace.md)

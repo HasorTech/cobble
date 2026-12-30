@@ -1,8 +1,7 @@
 ---
 slug: /guides/timer
 sidebar_position: 6
-title: "调度延时任务 · HashedWheelTimer"
-sidebar_label: "调度延时任务"
+title: "调度延时任务"
 description: "Cobble HashedWheelTimer · newTimeout 返回可取消的任务句柄。先取消长延时任务，再用计数器等待短任务完成，最后停止时间轮释放工作线程。"
 keywords: ["Cobble", "Java 17", "基础工具", "并发", "调度延时任务", "cobble-lang", "HashedWheelTimer", "newTimeout", "cancel", "countDown", "await", "定时任务状态", "Timer", "start"]
 ---
@@ -133,4 +132,4 @@ newTimeout 的时间单位和延迟需要成对给出。保存返回的 Timeout 
 
 - [限制请求速率](rate-limiting.md)
 - [创建线程工厂](thread-factory.md)
-- [创建固定线程池](thread-pool.md)
+- [固定线程池](thread-pool.md)

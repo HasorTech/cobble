@@ -1,8 +1,7 @@
 ---
 slug: /guides/date-time
 sidebar_position: 5
-title: "按日历单位偏移 · DateTimeUtils"
-sidebar_label: "按日历单位偏移"
+title: "日历偏移"
 description: "Cobble DateTimeUtils · 从一月底计算到期日，加一个月和加三十天会得到不同日期。独立示例固定 JVM 默认时区为 UTC，便于复现闰年结果。"
 keywords: ["Cobble", "Java 17", "基础工具", "时间", "按日历单位偏移", "cobble-lang", "DateTimeUtils", "parse", "plusMonthDate", "plusDayDate"]
 ---
@@ -56,6 +55,6 @@ mvn -q compile exec:java -Dexec.mainClass=DateTimeDemo
 
 ## 延伸阅读 {#related}
 
-- [按时间单位偏移](time-offset.md)
-- [按格式解析日期](date-format.md)
+- [时分秒偏移](time-offset.md)
+- [解析日期](date-format.md)
 - [提取时区](date-zone.md)

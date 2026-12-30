@@ -1,8 +1,7 @@
 ---
 slug: /guides/array-null
 sidebar_position: 4
-title: "空数组归一化 · ArrayUtils"
-sidebar_label: "空数组归一化"
+title: "数组空值处理"
 description: "可选数组参数进入业务逻辑时，可以用 nullToEmpty 统一成零长度数组。clearNull 则清除已有对象数组中的空元素，保留空字符串。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "数组", "空数组归一化", "ArrayUtils", "nullToEmpty", "clearNull"]
 ---
@@ -81,5 +80,5 @@ mvn -q compile exec:java -Dexec.mainClass=ArrayNullGuide
 
 ## 延伸阅读 {#related}
 
-- [数组类型和长度](array-shape.md)
+- [类型与长度](array-shape.md)
 - [数组](index.md)

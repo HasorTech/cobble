@@ -1,8 +1,7 @@
 ---
 slug: /guides/arrays
 sidebar_position: 1
-title: "定位元素 · ArrayUtils"
-sidebar_label: "定位元素"
+title: "定位元素"
 description: "Cobble ArrayUtils · 定位重复编号时，indexOf 从头查找，lastIndexOf 从尾部查找。未找到时返回 -1，不能直接用于访问数组。"
 keywords: ["Cobble", "Java 17", "基础工具", "数组", "定位元素", "cobble-lang", "ArrayUtils", "indexOf", "lastIndexOf", "基本类型数组装箱", "isNotEmpty", "contains"]
 ---

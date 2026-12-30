@@ -1,8 +1,7 @@
 ---
 slug: /guides/beans
 sidebar_position: 7
-title: "读写属性 · BeanUtils"
-sidebar_label: "读写属性"
+title: "读写属性"
 description: "Cobble BeanUtils · 按名称读写 JavaBean 属性时，使用访问器方法。动态绑定前先检查属性是否可写，避免给只读属性赋值。"
 keywords: ["Cobble", "Java 17", "基础工具", "对象", "JavaBean", "读写属性", "cobble-lang", "BeanUtils", "writeProperty", "readProperty", "canWriteProperty"]
 ---
@@ -65,5 +64,5 @@ Ada
 ## 延伸阅读 {#related}
 
 - [读写字段](../reflection/fields.md)
-- [映射为 Map](bean-map.md)
+- [属性映射视图](bean-map.md)
 - [复制单个属性](copy-one.md)

@@ -1,8 +1,7 @@
 ---
 slug: /guides/ip-addresses
 sidebar_position: 2
-title: "转换 IP 地址 · NetworkUtils"
-sidebar_label: "转换 IP 地址"
+title: "地址格式转换"
 description: "Cobble NetworkUtils · 将 IPv4 地址转为 int 后，最高位为 1 时数值会显示为负数。用 ipDataToString 可还原点分十进制形式。"
 keywords: ["Cobble", "Java 17", "网络", "地址处理", "转换 IP 地址", "cobble-lang", "NetworkUtils", "ipStrToBytes", "ipDataByBytes", "ipDataToString"]
 ---
@@ -55,6 +54,6 @@ mvn -q compile exec:java -Dexec.mainClass=IpAddressesDemo
 
 ## 延伸阅读 {#related}
 
-- [转换国际化域名](io-network.md)
+- [国际化域名](io-network.md)
 - [计算子网掩码](mask.md)
 - [选择绑定地址](bind.md)

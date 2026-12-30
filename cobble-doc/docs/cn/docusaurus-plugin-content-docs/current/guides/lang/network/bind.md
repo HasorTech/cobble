@@ -1,8 +1,7 @@
 ---
 slug: /guides/bind
 sidebar_position: 4
-title: "选择绑定地址 · NetworkUtils"
-sidebar_label: "选择绑定地址"
+title: "选择绑定地址"
 description: "Cobble NetworkUtils · 本地测试服务可显式传入回环地址。finalBindAddress 用来确定地址，真正开始监听仍需要创建套接字。"
 keywords: ["Cobble", "Java 17", "网络", "服务监听", "选择绑定地址", "cobble-lang", "NetworkUtils", "finalBindAddress", "getHostAddress", "isLoopbackAddress"]
 ---
@@ -51,6 +50,6 @@ finalBindAddress 用来确定地址，真正开始监听仍需要创建套接字
 
 ## 延伸阅读 {#related}
 
-- [检查端口可用性](port.md)
-- [转换国际化域名](io-network.md)
-- [转换 IP 地址](ip-addresses.md)
+- [检查端口占用](port.md)
+- [国际化域名](io-network.md)
+- [地址格式转换](ip-addresses.md)

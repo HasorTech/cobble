@@ -1,8 +1,7 @@
 ---
 slug: /guides/type-conversion
 sidebar_position: 1
-title: "转换请求参数 · ConverterUtils"
-sidebar_label: "转换请求参数"
+title: "转换请求参数"
 description: "用 ConverterUtils 将分页参数转为整数，将多个订单号从字符串数组转为 long 数组，区分单值与数组的转换方式。"
 keywords: ["Cobble", "Java 17", "基础工具", "类型转换", "转换请求参数", "cobble-lang", "ConverterUtils", "convert", "Integer", "long[]"]
 ---
@@ -92,6 +91,6 @@ ids = [101, 102]
 
 ## 延伸阅读 {#related}
 
-- [注册自定义转换器](custom-converter.md)
+- [注册转换器](custom-converter.md)
 - [转换布尔值](bool.md)
 - [数组装箱](boxing.md)

@@ -1,8 +1,7 @@
 ---
 slug: /guides/exact-numbers
 sidebar_position: 4
-title: "高精度数值 · NumberUtils"
-sidebar_label: "高精度数值"
+title: "高精度数值"
 description: "金额和大整数可直接从原始文本构造，避免先转成 double。createUnsignedLong 还能把带符号 long 的位模式解释成无符号整数。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "数值", "高精度数值", "NumberUtils", "createBigDecimal", "createBigInteger", "createUnsignedLong"]
 ---
@@ -51,5 +50,5 @@ BigInteger 表示任意精度整数，BigDecimal 保留十进制精度。传给 
 
 ## 延伸阅读 {#related}
 
-- [创建数值对象](numparse.md)
+- [解析数值](numparse.md)
 - [数值](index.md)

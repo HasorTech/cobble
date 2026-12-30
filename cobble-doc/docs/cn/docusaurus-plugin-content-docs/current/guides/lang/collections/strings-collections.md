@@ -1,8 +1,7 @@
 ---
 slug: /guides/strings-collections
 sidebar_position: 3
-title: "分批处理订单号 · StringUtils"
-sidebar_label: "分批处理订单号"
+title: "拆分与分批"
 description: "用 StringUtils 拆分逗号分隔的订单号并去掉空白项，再用 CollectionUtils 按固定大小分批，保留最后一批数据。"
 keywords: ["Cobble", "Java 17", "基础工具", "集合", "分批处理订单号", "cobble-lang", "StringUtils", "isBlank", "CollectionUtils", "splitList", "isNotBlank"]
 ---
@@ -54,4 +53,4 @@ mvn -q compile exec:java -Dexec.mainClass=BatchDemo
 
 - [按分隔符拆分](../strings/split.md)
 - [列表分批](collections.md)
-- [配置文件快速入门](../../settings/quickstart.md)
+- [读取配置文件](../../settings/quickstart.md)

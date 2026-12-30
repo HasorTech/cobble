@@ -1,8 +1,7 @@
 ---
 slug: /guides/i18n-variables
 sidebar_position: 6
-title: "消息变量替换 · I18nUtils"
-sidebar_label: "变量替换"
+title: "替换消息变量"
 description: "通过 addVariables 和 putVariables 定义共享命名变量，配合位置参数生成用户消息，区分实例共享值和单次调用传入的数据。"
 keywords: ["Cobble", "Java 17", "国际化 (I18n)", "变量替换", "cobble-lang", "I18nUtils", "addVariables", "putVariables", "getMessage"]
 ---

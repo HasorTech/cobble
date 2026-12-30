@@ -1,8 +1,7 @@
 ---
 slug: /guides/time-offset
 sidebar_position: 6
-title: "按时间单位偏移 · DateTimeUtils"
-sidebar_label: "按时间单位偏移"
+title: "时分秒偏移"
 description: "Cobble DateTimeUtils · 从午夜前的同一时刻计算两个偏移。plusMinuteDate 可以跨日，传负数给 plusSecDate 可以向前回退。"
 keywords: ["Cobble", "Java 17", "基础工具", "时间", "按时间单位偏移", "cobble-lang", "DateTimeUtils", "parse", "plusMinuteDate", "plusSecDate", "按年和小时偏移", "plusHourDate", "after"]
 ---
@@ -85,6 +84,6 @@ mvn -q compile exec:java -Dexec.mainClass=CalendarSteps
 
 ## 延伸阅读 {#related}
 
-- [按日历单位偏移](date-time.md)
-- [按格式解析日期](date-format.md)
+- [日历偏移](date-time.md)
+- [解析日期](date-format.md)
 - [提取时区](date-zone.md)

@@ -1,8 +1,7 @@
 ---
 slug: /guides/split
 sidebar_position: 14
-title: "按分隔符拆分 · StringUtils"
-sidebar_label: "按分隔符拆分"
+title: "按分隔符拆分"
 description: "Cobble StringUtils · 按列号取值时要保留空列。split 会跳过相邻分隔符间的空项，splitPreserveAllTokens 还会保留末尾空列。"
 keywords: ["Cobble", "Java 17", "基础工具", "字符串", "按分隔符拆分", "cobble-lang", "StringUtils", "split", "splitPreserveAllTokens"]
 ---
@@ -60,6 +59,6 @@ split 默认跳过连续分隔符间的空项。PreserveAllTokens 保留空项�
 
 ## 延伸阅读 {#related}
 
-- [按标记截取子串](substring.md)
-- [判断空白字符串](strings.md)
+- [按标记截取](substring.md)
+- [判断空白](strings.md)
 - [判断字符类型](chars.md)

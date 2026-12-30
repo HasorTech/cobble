@@ -1,8 +1,7 @@
 ---
 slug: /guides/writer-stream
 sidebar_position: 6
-title: "将输出流接到 Writer · WriterOutputStream"
-sidebar_label: "将输出流接到 Writer"
+title: "字节转字符"
 description: "字节输出接口需要写到字符目标时，用 WriterOutputStream 指定解码方式。写入方编码应与适配器一致。"
 keywords: ["Cobble", "Java 17", "基础工具", "IO流", "将输出流接到 Writer", "cobble-lang", "WriterOutputStream", "write", "字符输出适配", "StringBuilderWriter", "append"]
 ---
@@ -107,6 +106,6 @@ WriterOutputStream 按指定字符集解码输入字节。StringBuilderWriter �
 
 ## 延伸阅读 {#related}
 
-- [将 Reader 转为输入流](stream-adapters.md)
-- [超过阈值后写入文件](deferred-stream.md)
+- [字符转字节](stream-adapters.md)
+- [超限写入文件](deferred-stream.md)
 - [复制流](streams.md)

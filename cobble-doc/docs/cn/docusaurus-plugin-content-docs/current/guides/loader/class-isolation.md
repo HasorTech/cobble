@@ -1,8 +1,7 @@
 ---
 slug: /guides/class-isolation
 sidebar_position: 4
-title: "类隔离 · CobbleClassLoader"
-sidebar_label: "类隔离"
+title: "类隔离"
 description: "使用两个 CobbleClassLoader 加载同名类，比较定义加载器和 Class 对象，定位插件之间的 ClassCastException 并规划共享接口。"
 keywords: ["Cobble", "Java 17", "cobble-loader", "加载器", "类隔离", "CobbleClassLoader", "addIncludePackages", "ClassCastException", "ClassPathResourceLoader", "隔离状态和资源归属", "getResourceLoader"]
 ---
@@ -120,4 +119,4 @@ mvn -q compile exec:java -Dexec.mainClass=LoaderOwner
 | `CobbleClassLoader.findResources(String)` | `resource` | `Enumeration<URL>` |
 | `CobbleClassLoader.getResourceAsStream(String)` | `resource` | `InputStream` |
 
-**延伸阅读**　[类加载](class-loading.md) · [隔离加载器](resource-loaders/visibility.md)
+**延伸阅读**　[类扫描与加载](class-loading.md) · [隔离加载器](resource-loaders/visibility.md)

@@ -4,14 +4,13 @@ sidebar_position: 3
 sidebar_custom_props:
   artifact: cobble-settings
 title: "配置文件"
-sidebar_label: "配置文件"
 description: "cobble-settings 用同一套 API 读取 YAML、Properties 和 XML 配置，支持默认值、命名空间、环境覆盖和运行时刷新。"
 keywords: ["Cobble", "Java 17", "配置文件", "Maven", "Gradle", "cobble-settings", "DefaultSettings", "YAML", "Properties", "XML"]
 ---
 
 import GuideTopics from '@site/src/components/GuideTopics';
 
-从[读取 app.yaml](quickstart.md)开始，先验证端口缺失时的默认值。配置放在外部目录、字符串或输入流中时，查看[文件加载](settings-sources.md)。如果线上值与预期不同，先查[配置合并顺序](environment/configuration.md)，再看[刷新时机](updates/setting-refresh.md)。
+从[读取 app.yaml](quickstart.md)开始，先验证端口缺失时的默认值。配置放在外部目录、字符串或输入流中时，查看[加载配置源](settings-sources.md)。如果线上值与预期不同，先查[配置合并顺序](environment/configuration.md)，再看[刷新时机](updates/setting-refresh.md)。
 
 ## 引入依赖 {#dependency}
 

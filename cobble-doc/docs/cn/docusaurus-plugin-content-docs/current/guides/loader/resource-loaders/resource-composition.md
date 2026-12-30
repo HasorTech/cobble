@@ -1,8 +1,7 @@
 ---
 slug: /guides/resource-composition
 sidebar_position: 5
-title: "组合加载器 · MultiResourceLoader"
-sidebar_label: "组合加载器"
+title: "组合加载器"
 description: "通过 MultiResourceLoader 选择同名资源的来源，比较单项读取与全部结果。叠加 PrefixResourceLoader 后检查相对路径和扫描范围。"
 keywords: ["Cobble", "Java 17", "cobble-loader", "加载器", "组合加载器", "MultiResourceLoader", "PathResourceLoader", "getResources", "getResourceAsStream", "为组合资源设置相对路径", "MergedLoader", "findLoader", "addLoader"]
 ---

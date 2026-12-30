@@ -1,8 +1,7 @@
 ---
 slug: /guides/object-pool
 sidebar_position: 5
-title: "对象池化 · RecycleObjectPool"
-sidebar_label: "对象池化"
+title: "对象池"
 description: "Cobble RecycleObjectPool · 可重复使用的缓冲区在归还前应清空。用 finally 保证异常时也能归还，调用 recycle 后不要继续持有并修改对象。"
 keywords: ["Cobble", "Java 17", "基础工具", "对象", "对象池化", "cobble-lang", "RecycleObjectPool", "setLength", "append", "recycle"]
 ---
@@ -58,6 +57,6 @@ get 取得对象后，用 finally 配对 recycle。归还前清除上次请求�
 
 ## 延伸阅读 {#related}
 
-- [选择实例作用域](providers.md)
-- [LRU 缓存淘汰](cache.md)
+- [实例作用域](providers.md)
+- [缓存淘汰](cache.md)
 - [处理空对象](values.md)

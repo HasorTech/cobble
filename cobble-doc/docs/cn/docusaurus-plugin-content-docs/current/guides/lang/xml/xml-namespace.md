@@ -1,8 +1,7 @@
 ---
 slug: /guides/xml-namespace
 sidebar_position: 4
-title: "按命名空间解析 · XmlParserKit"
-sidebar_label: "按命名空间解析"
+title: "命名空间解析"
 description: "开发版示例。Cobble XmlParserKit · 两个元素都叫 id 时，用命名空间 URI 分配解析器。前缀只在输入中标识绑定，回调按 URI 区分同名内容。"
 keywords: ["Cobble", "Java 17", "基础工具", "XML", "解析扩展", "按命名空间解析", "cobble-lang", "XmlParserKit", "XmlParserKitManager", "XmlTextHook", "XmlReader", "regeditHook", "getText", "regeditKit", "reader", "命名空间和元素配对", "XmlElementHook", "setContext", "局部变量作用域", "XmlStackDecorator"]
 ---
@@ -198,4 +197,4 @@ mvn -q compile exec:java -Dexec.mainClass=StackFrames
 
 - [注册元素回调](xml-hooks.md)
 - [逐个读取元素](xml-stream.md)
-- [写出 XML](xml-write.md)
+- [写出文档](xml-write.md)

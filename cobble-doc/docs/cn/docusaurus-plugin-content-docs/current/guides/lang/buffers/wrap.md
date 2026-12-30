@@ -1,8 +1,7 @@
 ---
 slug: /guides/wrap
 sidebar_position: 2
-title: "包装已有数据 · BytesIO"
-sidebar_label: "包装已有数据"
+title: "包装字节数组"
 description: "Cobble BytesIO · 用 wrap 包装现有数组后，修改原数组会影响读取结果。需要隔离后续改动时先复制数组。"
 keywords: ["Cobble", "Java 17", "基础工具", "缓冲区", "包装已有数据", "cobble-lang", "BytesIO", "wrap", "readableBytes", "readByte"]
 ---
@@ -59,6 +58,6 @@ wrap 直接接收已有存储。需要隔离后续修改时复制数据。取得
 
 ## 延伸阅读 {#related}
 
-- [选择缓冲区类型](bytes-io.md)
+- [缓冲区类型](bytes-io.md)
 - [标记读写位置](cursor.md)
 - [读取完整行](buffer-line.md)

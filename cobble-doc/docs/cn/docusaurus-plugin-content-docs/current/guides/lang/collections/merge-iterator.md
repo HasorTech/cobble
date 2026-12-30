@@ -1,8 +1,7 @@
 ---
 slug: /guides/merge-iterator
 sidebar_position: 6
-title: "合并迭代器 · CollectionUtils"
-sidebar_label: "合并迭代器"
+title: "合并迭代器"
 description: "Cobble CollectionUtils · 用 mergeIterator 顺序消费两个来源。第一个遍历结束后进入第二个，调用方无需先复制为一张列表。"
 keywords: ["Cobble", "Java 17", "基础工具", "集合", "合并迭代器", "cobble-lang", "CollectionUtils", "iterator", "mergeIterator", "forEachRemaining"]
 ---

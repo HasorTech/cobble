@@ -1,8 +1,7 @@
 ---
 slug: /guides/date-format
 sidebar_position: 1
-title: "按格式解析日期 · DateTimeFormat"
-sidebar_label: "按格式解析日期"
+title: "解析日期"
 description: "Cobble DateTimeFormat · 先按带连字符的 WKF_DATE10 解析日期，再用 WKF_DATE8 生成紧凑文件名。闰日可以检查月份和日期是否保留。"
 keywords: ["Cobble", "Java 17", "基础工具", "时间", "按格式解析日期", "cobble-lang", "DateTimeFormat", "parse", "format", "按枚举名取格式", "valueOfCode", "toPattern"]
 ---
@@ -84,5 +83,5 @@ valueOfCode 根据格式代码取得枚举项。parse 返回 TemporalAccessor，
 ## 延伸阅读 {#related}
 
 - [提取时区](date-zone.md)
-- [按日历单位偏移](date-time.md)
-- [按时间单位偏移](time-offset.md)
+- [日历偏移](date-time.md)
+- [时分秒偏移](time-offset.md)

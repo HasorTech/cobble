@@ -1,8 +1,7 @@
 ---
 slug: /guides/numeric-types
 sidebar_position: 2
-title: "识别数值类型 · NumberUtils"
-sidebar_label: "识别数值类型"
+title: "识别数值类型"
 description: "反射读取字段时可以用 isIntType 检查类型声明。原始类型和包装类型都能识别，Long 和 Integer 需要分别判断。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "数值", "识别数值类型", "NumberUtils", "isIntType", "数值包装类型", "ByteUtils", "isByteType", "isByteNumber"]
 ---

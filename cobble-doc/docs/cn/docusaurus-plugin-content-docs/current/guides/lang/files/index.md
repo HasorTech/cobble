@@ -2,7 +2,6 @@
 slug: /category/files
 sidebar_position: 9
 title: "文件"
-sidebar_label: "文件"
 description: "从查找日志文件到定位最近的记录，了解如何解析文件名、遍历目录，以及何时使用文本读取、RandomFile 按字节分段读取或倒序逐行读取。"
 keywords: ["Cobble", "Java", "文件", "RandomFile", "IOUtils", "File", "ResourcesUtils", "FilenameUtils", "FileUtils", "ReversedLinesFileReader"]
 omitLead: true

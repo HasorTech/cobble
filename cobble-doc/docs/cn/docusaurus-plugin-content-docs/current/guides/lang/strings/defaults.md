@@ -1,8 +1,7 @@
 ---
 slug: /guides/defaults
 sidebar_position: 2
-title: "空值回退 · StringUtils"
-sidebar_label: "空值回退"
+title: "空值回退"
 description: "缺省值可以只替换 null，也可以覆盖空串或纯空白。表单提示通常用 defaultIfBlank，允许空格的字段则用 defaultIfEmpty。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "字符串", "空值回退", "StringUtils", "defaultString", "defaultIfEmpty", "defaultIfBlank", "输入约束", "ObjectUtils", "checkNotNull", "doConvert"]
 ---
@@ -86,5 +85,5 @@ defaultString 处理 null，defaultIfEmpty 再包括空串，defaultIfBlank 和 
 
 ## 延伸阅读 {#related}
 
-- [判断空白字符串](strings.md)
+- [判断空白](strings.md)
 - [字符串](index.md)

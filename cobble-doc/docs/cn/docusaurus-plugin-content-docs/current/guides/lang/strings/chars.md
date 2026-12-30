@@ -1,8 +1,7 @@
 ---
 slug: /guides/chars
 sidebar_position: 4
-title: "判断字符类型 · CharUtils"
-sidebar_label: "判断字符类型"
+title: "判断字符类型"
 description: "Cobble CharUtils · 协议字段只接收 ASCII 数字时，用 isAsciiNumeric 排除全角数字。空格可以打印，换行属于控制字符。"
 keywords: ["Cobble", "Java 17", "基础工具", "字符串", "判断字符类型", "cobble-lang", "CharUtils", "isAsciiNumeric", "isAsciiControl", "isAsciiPrintable", "字符分类和数位", "toChar", "isCharType"]
 ---
@@ -124,6 +123,6 @@ mvn -q compile exec:java -Dexec.mainClass=CharacterKinds
 
 ## 延伸阅读 {#related}
 
-- [判断空白字符串](strings.md)
+- [判断空白](strings.md)
 - [清理空白](trim.md)
 - [转换命名风格](case.md)

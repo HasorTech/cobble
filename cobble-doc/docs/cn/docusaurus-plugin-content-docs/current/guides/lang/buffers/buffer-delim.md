@@ -1,8 +1,7 @@
 ---
 slug: /guides/buffer-delim
 sidebar_position: 8
-title: "按分隔符读取 · BytesIO"
-sidebar_label: "按分隔符读取"
+title: "按分隔符读取"
 description: "消息以分号分隔时，expect 可以先定位分隔符，readExpect 再读取并跳过它。下一条消息还没收全时保留未读字节。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "缓冲区", "按分隔符读取", "BytesIO", "expect", "readExpect", "最后一个分隔符", "fixed", "setString"]
 ---

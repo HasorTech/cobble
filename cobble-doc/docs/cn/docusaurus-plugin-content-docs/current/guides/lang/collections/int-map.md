@@ -1,8 +1,7 @@
 ---
 slug: /guides/int-map
 sidebar_position: 11
-title: "使用整数键 · IntHashMap"
-sidebar_label: "使用整数键"
+title: "整数键映射"
 description: "IntHashMap 直接接受 int 键。读取结果是 Object，需要具体类型时先检查类型，也要处理移除后返回的 null。"
 keywords: ["Cobble", "Java 17", "基础工具", "集合", "使用整数键", "cobble-lang", "IntHashMap", "remove", "整数键和值"]
 ---
@@ -91,6 +90,6 @@ true
 
 ## 延伸阅读 {#related}
 
-- [忽略键的大小写](maps.md)
-- [使用命名空间](space-map.md)
+- [忽略键大小写](maps.md)
+- [命名空间隔离](space-map.md)
 - [列表分批](collections.md)

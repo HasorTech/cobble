@@ -1,8 +1,7 @@
 ---
 slug: /guides/letter-case
 sidebar_position: 11
-title: "首字母和大小写 · StringUtils"
-sidebar_label: "首字母和大小写"
+title: "转换大小写"
 description: "显示标签只需修改首字母时可以使用 capitalize。swapCase 会反转每个字母的大小写，缩写中的大写字母也会被改变。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "字符串", "首字母和大小写", "StringUtils", "capitalize", "uncapitalize", "swapCase", "首字母和整串", "firstCharToUpperCase", "firstCharToLowerCase"]
 ---

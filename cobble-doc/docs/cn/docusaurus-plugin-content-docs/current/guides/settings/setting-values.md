@@ -1,8 +1,7 @@
 ---
 slug: /guides/setting-values
 sidebar_position: 3
-title: "配置取值 · 类型转换和默认值"
-sidebar_label: "配置取值"
+title: "配置取值"
 description: "用 Settings 和 SettingsWrap 读取字符、开关、数值、日期、枚举和路径，比较缺省值、指定日期格式和显式类型转换的结果。"
 keywords: ["Cobble", "Java 17", "配置文件", "配置取值", "cobble-settings", "DefaultSettings", "Settings", "getInteger", "setSetting", "基础类型和缺省值", "日期、枚举和路径", "getChar", "AbstractSettings", "SettingsWrap"]
 ---
@@ -313,7 +312,7 @@ mvn -q compile exec:java -Dexec.mainClass=ConfigFormats
 
 ## 延伸阅读 {#related}
 
-- 需要读取嵌套对象或列表时，先看[YAML](formats/yaml.md) → [多值配置](structure/setting-multiple.md) → [配置节点](structure/setting-nodes.md)。
-- 同一应用部署到多个环境时，先看[环境变量](environment/setting-env.md) → [配置合并](environment/configuration.md)。
-- 需要在运行时更改配置时，先看[配置修改](updates/setting-updates.md) → [配置刷新](updates/setting-refresh.md)。
+- 需要读取嵌套对象或列表时，先看[YAML](formats/yaml.md) → [多值配置](structure/setting-multiple.md) → [遍历配置节点](structure/setting-nodes.md)。
+- 同一应用部署到多个环境时，先看[环境变量](environment/setting-env.md) → [合并配置](environment/configuration.md)。
+- 需要在运行时更改配置时，先看[修改内存配置](updates/setting-updates.md) → [刷新与重载](updates/setting-refresh.md)。
 - 配置来自内存或上游服务时，按输入类型选择[文本加载](settings-sources.md#text-loading)或[输入流加载](settings-sources.md#stream-loading)。

@@ -1,8 +1,7 @@
 ---
 slug: /guides/settings-sources
 sidebar_position: 2
-title: "用 DefaultSettings 加载配置文件、文本和输入流"
-sidebar_label: "文件加载"
+title: "加载配置源"
 description: "用 DefaultSettings 加载类路径资源、外部文件和 URI，按后缀选择解析器。通过 loadStringBody、loadStream 和 loadReader 读取 YAML 文本及 UTF-8 字节流。"
 keywords: ["Cobble", "Java 17", "配置文件", "文件加载", "cobble-settings", "DefaultSettings", "classpath", "File", "URI", "properties", "文本加载", "输入流加载", "StreamType", "loadStringBody", "loadStream", "loadReader", "InputStream", "Reader", "YAML", "UTF-8", "资源路径和字符输入", "IOSettings", "loadResource", "MergedSettings"]
 ---
@@ -202,8 +201,8 @@ mvn -q compile exec:java -Dexec.mainClass=ReaderInputs
 ## 延伸阅读 {#related}
 
 - [配置取值](setting-values.md)
-- [配置合并](environment/configuration.md)
-- [配置刷新](updates/setting-refresh.md)
+- [合并配置](environment/configuration.md)
+- [刷新与重载](updates/setting-refresh.md)
 - [Properties](formats/properties.md)
 - [YAML](formats/yaml.md)
 - [XML](formats/xml-settings.md)

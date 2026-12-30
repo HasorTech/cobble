@@ -1,8 +1,7 @@
 ---
 slug: /guides/deferred-stream
 sidebar_position: 7
-title: "超过阈值后写入文件 · DeferredFileOutputStream"
-sidebar_label: "超过阈值后写入文件"
+title: "超限写入文件"
 description: "Cobble DeferredFileOutputStream · 阈值设置为三个字节时，正好写满仍保存在内存。写入第四个字节触发落盘，使用结束后清理临时文件。"
 keywords: ["Cobble", "Java 17", "基础工具", "IO流", "超过阈值后写入文件", "cobble-lang", "DeferredFileOutputStream", "write", "isInMemory", "越过阈值", "ThresholdingOutputStream"]
 ---
@@ -121,6 +120,6 @@ mvn -q compile exec:java -Dexec.mainClass=SpillThreshold
 
 ## 延伸阅读 {#related}
 
-- [将 Reader 转为输入流](stream-adapters.md)
-- [将输出流接到 Writer](writer-stream.md)
+- [字符转字节](stream-adapters.md)
+- [字节转字符](writer-stream.md)
 - [复制流](streams.md)

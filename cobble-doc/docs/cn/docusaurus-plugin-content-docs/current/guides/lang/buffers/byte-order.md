@@ -1,8 +1,7 @@
 ---
 slug: /guides/byte-order
 sidebar_position: 4
-title: "字节序和无符号读取 · BytesIO"
-sidebar_label: "字节序和无符号读取"
+title: "字节序与符号"
 description: "用 BytesIO 对比按偏移和按顺序读写整数、浮点数，查看字节序、读写位置、24 位整数的符号处理和无符号字段的取值。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "缓冲区", "字节序和无符号读取", "BytesIO", "order", "getInt16", "getUInt8", "按偏移填充字段", "fixed", "setByte", "顺序读写有符号字段", "writeByte"]
 ---

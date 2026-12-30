@@ -1,8 +1,7 @@
 ---
 slug: /guides/i18n-resource
 sidebar_position: 3
-title: "注解加载消息资源 · I18nResource"
-sidebar_label: "注解加载"
+title: "注解加载资源"
 description: "用 @I18nResource 声明资源基础名，通过 loadResources 按类注册消息文件，检查加载结果并定位类路径问题。"
 keywords: ["Cobble", "Java 17", "国际化 (I18n)", "注解加载", "cobble-lang", "I18nUtils", "I18nResource", "loadResources", "getI18nSources", "重复资源声明", "I18nResourceSet", "getAnnotation", "value"]
 ---

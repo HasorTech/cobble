@@ -1,8 +1,7 @@
 ---
 slug: /guides/buffer-line
 sidebar_position: 7
-title: "读取完整行 · BytesIO"
-sidebar_label: "读取完整行"
+title: "读取完整行"
 description: "Cobble BytesIO · 网络数据可能分段到达。每次写入后用 markWriter 提交可读范围。用 hasLine 判断行尾是否到齐，再用 readLine 取出完整消息，避免把半行交给业务逻辑。"
 keywords: ["Cobble", "Java 17", "基础工具", "缓冲区", "读取完整行", "cobble-lang", "BytesIO", "fixed", "writeBytes", "markWriter", "hasLine"]
 ---
@@ -62,5 +61,5 @@ OK
 ## 延伸阅读 {#related}
 
 - [标记读写位置](cursor.md)
-- [选择缓冲区类型](bytes-io.md)
-- [包装已有数据](wrap.md)
+- [缓冲区类型](bytes-io.md)
+- [包装字节数组](wrap.md)

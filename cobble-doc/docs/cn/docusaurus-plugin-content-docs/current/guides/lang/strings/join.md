@@ -1,8 +1,7 @@
 ---
 slug: /guides/join
 sidebar_position: 19
-title: "拼接字符串 · StringUtils"
-sidebar_label: "拼接字符串"
+title: "拼接字符串"
 description: "Cobble StringUtils · 拼接标签时，join 为 null 留下空位。生成紧凑列表前用 clearNull 移除空引用，空字符串仍会占位。"
 keywords: ["Cobble", "Java 17", "基础工具", "字符串", "拼接字符串", "cobble-lang", "ArrayUtils", "StringUtils", "join", "clearNull"]
 ---
@@ -59,6 +58,6 @@ new,paid
 
 ## 延伸阅读 {#related}
 
-- [替换模板占位符](tokens.md)
-- [判断空白字符串](strings.md)
+- [替换占位符](tokens.md)
+- [判断空白](strings.md)
 - [判断字符类型](chars.md)

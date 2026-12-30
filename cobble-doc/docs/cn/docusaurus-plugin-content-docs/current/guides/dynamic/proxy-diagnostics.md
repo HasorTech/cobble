@@ -2,7 +2,6 @@
 slug: /guides/proxy-diagnostics
 sidebar_position: 6
 title: "代理诊断"
-sidebar_label: "代理诊断"
 description: "用 Proxy 区分原对象、对象代理和动态生成类，检查原型类型、构造失败和诊断输出目录，并验证生成的属性可读写。"
 keywords: ["Cobble", "Java 17", "动态代理", "代理诊断", "cobble-dynamic", "Proxy.isProxyObject", "Proxy.getPrototypeType", "Proxy.buildProxyClass", "DynamicConfig", "IllegalArgumentException", "final class", "检查生成类型", "Proxy", "getPrototypeType", "hasChange"]
 ---

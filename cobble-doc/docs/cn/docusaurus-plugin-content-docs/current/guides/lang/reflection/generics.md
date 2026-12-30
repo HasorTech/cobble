@@ -1,8 +1,7 @@
 ---
 slug: /guides/generics
 sidebar_position: 4
-title: "解析泛型参数 · ResolvableType"
-sidebar_label: "解析泛型参数"
+title: "解析泛型参数"
 description: "Cobble ResolvableType · 子类在继承声明中绑定了元素类型。先定位泛型父类，再用 getGeneric 读取第一个参数，无法解析时 resolve 可能返回 null。"
 keywords: ["Cobble", "Java 17", "基础工具", "反射", "解析泛型参数", "cobble-lang", "ResolvableType", "forClass", "getSuperType", "getGeneric", "集合视图和嵌套类型", "TypeReference", "getRawType", "从成员推导类型", "forField"]
 ---

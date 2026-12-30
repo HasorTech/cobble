@@ -1,8 +1,7 @@
 ---
 slug: /guides/split-rules
 sidebar_position: 15
-title: "多字符分隔符 · StringUtils"
-sidebar_label: "多字符分隔符"
+title: "多字符分隔符"
 description: "协议约定两个冒号为分隔符时，用 splitByWholeSeparator 保留字段内部的单个冒号。普通 split 会把传入的字符当作分隔符集合。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "字符串", "多字符分隔符", "StringUtils", "splitByWholeSeparator", "连续分隔符", "splitKeep"]
 ---

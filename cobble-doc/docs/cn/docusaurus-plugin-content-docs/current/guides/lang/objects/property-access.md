@@ -1,8 +1,7 @@
 ---
 slug: /guides/property-access
 sidebar_position: 10
-title: "复用属性访问器 · BeanUtils"
-sidebar_label: "复用属性访问器"
+title: "属性访问器"
 description: "多个对象重复访问同一字段时，可先用 getFieldFunc 取得 Property，再把不同实例传给 get 和 set。访问器本身不保存当前对象。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "对象", "复用属性访问器", "BeanUtils", "Property", "getFieldFunc", "set", "get"]
 ---

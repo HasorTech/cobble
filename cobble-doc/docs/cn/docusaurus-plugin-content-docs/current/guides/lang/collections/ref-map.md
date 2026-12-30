@@ -1,8 +1,7 @@
 ---
 slug: /guides/ref-map
 sidebar_position: 13
-title: "按引用保存映射 · ConcurrentReferenceHashMap"
-sidebar_label: "按引用保存映射"
+title: "引用映射"
 description: "Cobble ConcurrentReferenceHashMap · 使用弱引用条目时，读取方必须容忍缓存未命中。示例用确定缺失的键演示回退，避免依赖垃圾回收的具体时间。"
 keywords: ["Cobble", "Java 17", "基础工具", "集合", "按引用保存映射", "cobble-lang", "ConcurrentReferenceHashMap", "clear", "isEmpty", "条件更新和清理", "putIfAbsent", "containsKey"]
 ---

@@ -1,8 +1,7 @@
 ---
 slug: /guides/dynamic-properties
 sidebar_position: 2
-title: "添加动态属性 · DynamicConfig"
-sidebar_label: "添加动态属性"
+title: "添加动态属性"
 description: "使用 DynamicConfig.addProperty 生成可读写的 String 属性，反射核对 getTitle 的返回类型，再通过 BeanUtils 按 JavaBean 属性名写入和读回数据。"
 keywords: ["Cobble", "Java 17", "动态代理", "类型扩展", "添加动态属性", "cobble-dynamic", "BeanUtils", "DynamicConfig", "Proxy", "ReadWriteType", "addProperty", "buildProxyClass", "writeProperty", "readProperty", "动态 JavaBean", "getTitle", "setTitle", "属性初始值和写回", "SimpleDynamicProperty", "getValue", "DynamicProperty", "InvokerDynamicProperty"]
 ---

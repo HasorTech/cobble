@@ -1,8 +1,7 @@
 ---
 slug: /guides/i18n-files
 sidebar_position: 2
-title: "国际化资源文件 · Properties"
-sidebar_label: "资源文件"
+title: "资源文件"
 description: "了解 I18nUtils 如何拼接语言后缀，比较 labels_fr.properties、地区文件和基础文件的匹配顺序，排查译文未生效的问题。"
 keywords: ["Cobble", "Java 17", "国际化 (I18n)", "资源文件", "cobble-lang", "I18nUtils", "toI18nKey", "properties", "Locale", "fr_FR"]
 ---
@@ -72,6 +71,6 @@ fr_FR -> Save
 
 ## 延伸阅读 {#related}
 
-- [注解加载](i18n-resource.md)
-- [语言切换](i18n-locale.md)
-- [完整性检查](i18n-check.md)
+- [注解加载资源](i18n-resource.md)
+- [切换消息语言](i18n-locale.md)
+- [检查翻译缺失](i18n-check.md)

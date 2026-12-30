@@ -1,8 +1,7 @@
 ---
 slug: /guides/enumerations
 sidebar_position: 7
-title: "适配 Enumeration · CollectionUtils"
-sidebar_label: "适配 Enumeration"
+title: "枚举接口适配"
 description: "对接旧式接口时，asEnumeration 可以把迭代器适配成 Enumeration。mergeEnumeration 依次消费多个来源，asList 将剩余结果收集成列表。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "集合", "适配 Enumeration", "CollectionUtils", "asEnumeration", "mergeEnumeration"]
 ---

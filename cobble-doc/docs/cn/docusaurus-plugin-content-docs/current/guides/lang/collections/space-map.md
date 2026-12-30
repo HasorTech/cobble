@@ -1,8 +1,7 @@
 ---
 slug: /guides/space-map
 sidebar_position: 12
-title: "使用命名空间 · SpaceHashMap"
-sidebar_label: "使用命名空间"
+title: "命名空间隔离"
 description: "Cobble SpaceHashMap · 用命名空间隔离不同环境的同名配置。传入空间名取得单个端口，只传键名则得到跨空间的结果列表。"
 keywords: ["Cobble", "Java 17", "基础工具", "集合", "使用命名空间", "cobble-lang", "SpaceHashMap", "size", "跨空间操作", "putAll"]
 ---
@@ -112,6 +111,6 @@ mvn -q compile exec:java -Dexec.mainClass=SpaceKeys
 
 ## 延伸阅读 {#related}
 
-- [忽略键的大小写](maps.md)
-- [使用整数键](int-map.md)
+- [忽略键大小写](maps.md)
+- [整数键映射](int-map.md)
 - [列表分批](collections.md)

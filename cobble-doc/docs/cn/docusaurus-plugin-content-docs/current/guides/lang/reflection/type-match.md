@@ -1,8 +1,7 @@
 ---
 slug: /guides/type-match
 sidebar_position: 2
-title: "类型兼容和装箱 · ClassUtils"
-sidebar_label: "类型兼容和装箱"
+title: "类型兼容性"
 description: "检查方法参数是否兼容时，把实参类型放在前面，目标类型放在后面。显式指定是否允许自动装箱，便于区分 int 与 Integer。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "反射", "类型兼容和装箱", "ClassUtils", "isAssignable", "primitiveToWrapper", "wrapperToPrimitive"]
 ---

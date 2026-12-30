@@ -1,8 +1,7 @@
 ---
 slug: /guides/stream-boundary
 sidebar_position: 2
-title: "定长读取和跳过 · IOUtils"
-sidebar_label: "定长读取和跳过"
+title: "读取与跳过"
 description: "处理定长记录时先跳过头部再读取完整字段。readFully 在可用字节不足时抛出 EOFException，调用方可以区分截断和完整记录。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "IO流", "定长读取和跳过", "IOUtils", "skipFully", "readFully", "丢弃输出", "BlackHoleAppendable", "BlackHoleDataOutput", "writeObject", "flush"]
 ---
@@ -157,4 +156,4 @@ done
 ## 延伸阅读 {#related}
 
 - [复制流](streams.md)
-- [IO流](index.md)
+- [输入输出流](index.md)

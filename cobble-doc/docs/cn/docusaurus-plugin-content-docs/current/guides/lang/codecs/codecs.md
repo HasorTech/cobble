@@ -1,8 +1,7 @@
 ---
 slug: /guides/codecs
 sidebar_position: 3
-title: "Base64 编解码 · Base64"
-sidebar_label: "Base64 编解码"
+title: "二进制转文本"
 description: "把二进制数据放入文本字段时，使用 base64EncodeFoArray 直接编码字节。此实现处理非三字节整倍数的尾组时可能抛出下标异常。任意长度输入请用流式 Base64。"
 keywords: ["Cobble", "Java 17", "编解码", "文本编码", "Base64 编解码", "cobble-lang", "Base64", "base64EncodeFoArray", "base64DecodeToArray", "文本编码和旧摘要", "MD5", "base64Encode", "base64Decode", "线程内编解码"]
 ---
@@ -112,6 +111,6 @@ café
 
 ## 延伸阅读 {#related}
 
-- [流式 Base64](base64-stream.md)
-- [十六进制编解码](hex.md)
-- [位操作](bits.md)
+- [流式编解码](base64-stream.md)
+- [十六进制转换](hex.md)
+- [位掩码判断](bits.md)

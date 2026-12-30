@@ -1,8 +1,7 @@
 ---
 slug: /guides/numparse
 sidebar_position: 3
-title: "创建数值对象 · NumberUtils"
-sidebar_label: "创建数值对象"
+title: "解析数值"
 description: "Cobble NumberUtils · createNumber 会根据文本范围和格式选择数值类型。超过 Integer 上界的结果不能直接强转为 Integer。"
 keywords: ["Cobble", "Java 17", "基础工具", "数值", "创建数值对象", "cobble-lang", "NumberUtils", "createNumber", "指定目标类型", "createInteger", "createLong"]
 ---

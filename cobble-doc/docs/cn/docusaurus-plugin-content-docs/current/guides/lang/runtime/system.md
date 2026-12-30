@@ -1,8 +1,7 @@
 ---
 slug: /guides/system
 sidebar_position: 1
-title: "读取系统属性 · SystemUtils"
-sidebar_label: "读取系统属性"
+title: "读取系统属性"
 description: "Cobble SystemUtils · 使用 getSystemProperty 读取 JVM 系统属性。缺少指定属性时返回第二个参数，适合给本地启动参数设置默认值。"
 keywords: ["Cobble", "Java 17", "运行环境", "JVM", "读取系统属性", "cobble-lang", "SystemUtils", "getSystemProperty", "环境标志", "isAndroid"]
 ---

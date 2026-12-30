@@ -1,8 +1,7 @@
 ---
 slug: /guides/future-state
 sidebar_position: 4
-title: "预先完成的异步结果 · Futures"
-sidebar_label: "预先完成的异步结果"
+title: "预设异步结果"
 description: "命中缓存时可以直接构造已完成的 Future，无需再启动工作线程。构造失败结果时保留原始异常，供调用方读取原因。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "并发", "预先完成的异步结果", "Futures", "buildCompleted", "buildFailed"]
 ---

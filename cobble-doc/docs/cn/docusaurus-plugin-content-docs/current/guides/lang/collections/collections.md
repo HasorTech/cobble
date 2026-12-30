@@ -1,8 +1,7 @@
 ---
 slug: /guides/collections
 sidebar_position: 1
-title: "列表分批 · CollectionUtils"
-sidebar_label: "列表分批"
+title: "列表分批"
 description: "Cobble CollectionUtils · 批量提交前用 splitList 指定每批最多两条。五条记录会分为三批，最后一批保留剩余的一条。"
 keywords: ["Cobble", "Java 17", "基础工具", "集合", "列表分批", "cobble-lang", "CollectionUtils", "splitList"]
 ---
@@ -56,6 +55,6 @@ mvn -q compile exec:java -Dexec.mainClass=CollectionsDemo
 
 ## 延伸阅读 {#related}
 
-- [分批处理订单号](strings-collections.md)
+- [拆分与分批](strings-collections.md)
 - [按键分组](group.md)
 - [构建树形结构](tree.md)

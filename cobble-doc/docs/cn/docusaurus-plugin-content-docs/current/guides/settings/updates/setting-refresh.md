@@ -1,8 +1,7 @@
 ---
 slug: /guides/setting-refresh
 sidebar_position: 2
-title: "配置刷新 · refresh 和文件重载的区别"
-sidebar_label: "配置刷新"
+title: "刷新与重载"
 description: "修改外部 Properties 文件后调用 refresh，比较占位符、内存值和重新加载的文件值，判断什么时候需要重新创建 DefaultSettings。"
 keywords: ["Cobble", "Java 17", "配置文件", "配置刷新", "cobble-settings", "DefaultSettings", "refresh", "File", "addEnv", "setSetting", "刷新包装视图", "Settings", "SettingsWrap", "BasicSettings", "AbstractSettings"]
 ---
@@ -123,6 +122,6 @@ true
 
 ## 延伸阅读 {#related}
 
-- [文件加载](../settings-sources.md)
+- [加载配置源](../settings-sources.md)
 - [环境变量](../environment/setting-env.md)
-- [配置合并](../environment/configuration.md)
+- [合并配置](../environment/configuration.md)

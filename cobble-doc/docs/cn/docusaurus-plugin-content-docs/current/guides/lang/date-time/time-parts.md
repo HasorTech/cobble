@@ -1,8 +1,7 @@
 ---
 slug: /guides/time-parts
 sidebar_position: 3
-title: "拆分时间字段 · DateTimeUtils"
-sidebar_label: "拆分时间字段"
+title: "拆分时间字段"
 description: "解析带小数秒的时间戳之前，可用 DateTimeUtils 分别检查日期、时分秒和小数部分。提取结果是文本，不能直接当作已经换算的时间。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "时间", "拆分时间字段", "DateTimeUtils", "extractDate", "extractTimeWithoutNano", "extractNano", "时间小数位", "extractTime"]
 ---
@@ -81,4 +80,4 @@ mvn -q compile exec:java -Dexec.mainClass=FractionDigits
 ## 延伸阅读 {#related}
 
 - [提取时区](date-zone.md)
-- [时间](index.md)
+- [日期时间](index.md)

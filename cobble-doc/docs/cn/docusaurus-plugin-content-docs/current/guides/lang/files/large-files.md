@@ -1,8 +1,7 @@
 ---
 slug: /guides/large-files
 sidebar_position: 6
-title: "分段读取文件 · RandomFile"
-sidebar_label: "分段读取文件"
+title: "分段读取文件"
 description: "读取二进制片段时，RandomFile.read 的参数是起始字节偏移和长度。偏移从零开始，重复读取结束后要关闭文件。"
 keywords: ["Cobble", "Java 17", "基础工具", "文件", "分段读取文件", "cobble-lang", "RandomFile", "write", "read", "按偏移读取片段", "FileUtils"]
 ---

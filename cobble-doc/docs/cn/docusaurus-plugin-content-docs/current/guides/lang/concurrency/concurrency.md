@@ -1,8 +1,7 @@
 ---
 slug: /guides/concurrency
 sidebar_position: 3
-title: "等待异步结果 · BasicFuture"
-sidebar_label: "等待异步结果"
+title: "等待异步结果"
 description: "通过 BasicFuture 在线程间传递结果或异常，给等待操作设置超时，区分工作线程执行失败和调用线程等待超时。"
 keywords: ["Cobble", "Java 17", "基础工具", "并发", "等待异步结果", "cobble-lang", "BasicFuture", "completed", "failed", "TimeoutException", "start"]
 ---
@@ -91,4 +90,4 @@ get 可以阻塞等待，带超时的重载限制等待时间。状态查询和�
 
 - [注册完成回调](future-callbacks.md)
 - [创建线程工厂](thread-factory.md)
-- [创建固定线程池](thread-pool.md)
+- [固定线程池](thread-pool.md)

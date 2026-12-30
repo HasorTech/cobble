@@ -1,8 +1,7 @@
 ---
 slug: /guides/event-bus
 sidebar_position: 1
-title: "发布事件 · EventBus"
-sidebar_label: "发布事件"
+title: "发布事件"
 description: "Cobble EventBus · 先按事件名注册监听器，再通过 fireEvent 传递订单号。使用主题接口的工程可以通过 topic、subscribe 和 publish 完成对应操作。"
 keywords: ["Cobble", "Java 17", "事件总线", "事件派发", "发布事件", "cobble-lang", "EventBus", "addListener", "fireEvent", "监听顺序和异步派发", "BusContext", "BusListener", "pushListener"]
 ---
@@ -146,6 +145,6 @@ done
 
 ## 延伸阅读 {#related}
 
-- [选择主题派发模式](event-topics.md)
+- [主题派发模式](event-topics.md)
 - [取消事件订阅](subscribe.md)
 - [处理异步背压](event-backpressure.md)

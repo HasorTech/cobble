@@ -1,8 +1,7 @@
 ---
 slug: /guides/cursor
 sidebar_position: 3
-title: "标记读写位置 · BytesIO"
-sidebar_label: "标记读写位置"
+title: "标记读写位置"
 description: "Cobble BytesIO · 试读消息头前调用 markReader。需要重新解析时调用 resetReader 恢复读位置，无需重新写入数据。"
 keywords: ["Cobble", "Java 17", "基础工具", "缓冲区", "标记读写位置", "cobble-lang", "BytesIO", "wrap", "markReader", "readByte", "resetReader", "fixed", "writeInt16", "批量写入和替换", "CursorArrayList", "addAll"]
 ---
@@ -158,5 +157,5 @@ AbstractBytesIO 给出通用的游标实现。业务代码可以直接通过 Byt
 ## 延伸阅读 {#related}
 
 - [读取完整行](buffer-line.md)
-- [选择缓冲区类型](bytes-io.md)
-- [包装已有数据](wrap.md)
+- [缓冲区类型](bytes-io.md)
+- [包装字节数组](wrap.md)

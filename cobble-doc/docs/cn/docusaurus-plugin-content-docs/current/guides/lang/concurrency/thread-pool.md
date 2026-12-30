@@ -1,8 +1,7 @@
 ---
 slug: /guides/thread-pool
 sidebar_position: 2
-title: "创建固定线程池 · ThreadUtils"
-sidebar_label: "创建固定线程池"
+title: "固定线程池"
 description: "Cobble ThreadUtils · 为后台任务创建固定大小的守护线程池。示例等待任务完成后显式关闭线程池，避免主线程提前退出。"
 keywords: ["Cobble", "Java 17", "基础工具", "并发", "创建固定线程池", "cobble-lang", "ThreadUtils", "daemonFixedThreadPool", "isDaemon"]
 ---

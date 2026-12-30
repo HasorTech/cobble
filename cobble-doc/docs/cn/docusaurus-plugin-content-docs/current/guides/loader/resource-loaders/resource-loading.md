@@ -1,8 +1,7 @@
 ---
 slug: /guides/resource-loading
 sidebar_position: 3
-title: "JAR 加载器 · JarResourceLoader"
-sidebar_label: "JAR 加载器"
+title: "归档包加载器"
 description: "用 JarResourceLoader 读取和扫描 JAR，对比目录与类路径来源。通过 JarFile 查看嵌套目录、解析条目 URL，用 RandomFile 读取局部字节。"
 keywords: ["Cobble", "Java 17", "cobble-loader", "加载器", "JAR 加载器", "JarResourceLoader", "getResourceAsStream", "scanResources", "MatchType.Suffix", "Properties", "ScanEvent", "同一资源的三个来源", "目录条目和嵌套视图", "从条目地址定位归档", "局部读取归档文件", "getManifest"]
 ---

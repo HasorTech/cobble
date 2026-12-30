@@ -1,8 +1,7 @@
 ---
 slug: /guides/ratio
 sidebar_position: 11
-title: "按权重抽取 · RandomRatio"
-sidebar_label: "按权重抽取"
+title: "加权抽取"
 description: "Cobble RandomRatio · 给两个候选项设置 3 比 1 的相对权重。getByRandom 每次抽取一个值，四次抽取并不保证恰好命中一次绿色。"
 keywords: ["Cobble", "Java 17", "基础工具", "数值", "按权重抽取", "cobble-lang", "RandomRatio", "addRatio", "getFirst", "getLast", "按位置核对权重"]
 ---
@@ -101,4 +100,4 @@ true
 
 - [生成随机数](random.md)
 - [判断数字文本](numcheck.md)
-- [创建数值对象](numparse.md)
+- [解析数值](numparse.md)

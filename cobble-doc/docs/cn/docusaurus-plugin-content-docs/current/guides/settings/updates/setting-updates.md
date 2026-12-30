@@ -1,8 +1,7 @@
 ---
 slug: /guides/setting-updates
 sidebar_position: 1
-title: "修改内存配置 · 追加、覆盖和删除"
-sidebar_label: "配置修改"
+title: "修改内存配置"
 description: "用 Settings 修改、追加和移除配置，比较 TreeNode 合并和替换子节点的效果，使用 DataNode 和 UpdateValue 按下标更新值。"
 keywords: ["Cobble", "Java 17", "配置文件", "配置修改", "cobble-settings", "DefaultSettings", "addSetting", "setSetting", "removeSetting", "getStringArray", "追加、替换和清理", "按索引更新值", "Settings", "SettingsWrap", "BasicSettings"]
 ---
@@ -296,5 +295,5 @@ DataNode 保存单个节点的值。replace 按从零开始的下标替换，回
 
 ## 延伸阅读 {#related}
 
-- [命名空间](../structure/setting-namespace.md)
-- [配置刷新](setting-refresh.md)
+- [配置命名空间](../structure/setting-namespace.md)
+- [刷新与重载](setting-refresh.md)

@@ -1,8 +1,7 @@
 ---
 slug: /guides/property-change
 sidebar_position: 3
-title: "监听属性变更 · NotifyDynamicProperty"
-sidebar_label: "监听属性变更"
+title: "监听属性变更"
 description: "在 Cobble 开发版中使用 NotifyDynamicProperty 监听状态变化，读取事件中的新旧值，移除监听器后再次写入，验证取消订阅后的属性值。"
 keywords: ["Cobble", "Java 17", "动态代理", "类型扩展", "监听属性变更", "cobble-dynamic", "NotifyDynamicProperty", "addListener", "取消属性监听", "removeListener", "PropertyChangeListener"]
 ---

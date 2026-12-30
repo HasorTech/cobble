@@ -1,8 +1,7 @@
 ---
 slug: /guides/number-bits
 sidebar_position: 8
-title: "整数位运算 · NumberUtils"
-sidebar_label: "整数位运算"
+title: "整数位运算"
 description: "用 NumberUtils 的 shiftLeft 和 and 构造标记位并读取组合标志。位序从零开始，最低位对应数值 1。"
 keywords: ["Cobble", "Java 17", "基础工具", "数值", "整数位运算", "cobble-lang", "NumberUtils", "shiftLeft", "符号位和标志位", "or", "xor"]
 ---

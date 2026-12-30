@@ -1,8 +1,7 @@
 ---
 slug: /guides/text-reverse
 sidebar_position: 13
-title: "反转和重复 · StringUtils"
-sidebar_label: "反转和重复"
+title: "反转与重复"
 description: "调整域名顺序时用 reverseDelimited 反转各段，段内字符保持原顺序。reverse 反转整串字符，repeat 可以生成固定长度的分隔线。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "字符串", "反转和重复", "StringUtils", "reverseDelimited", "reverse", "repeat"]
 ---
@@ -53,5 +52,5 @@ reverse 对整串操作，reverseDelimited 调换各段顺序。repeat 的分隔
 
 ## 延伸阅读 {#related}
 
-- [文本补齐和缩写](text-layout.md)
+- [补齐与缩写](text-layout.md)
 - [字符串](index.md)

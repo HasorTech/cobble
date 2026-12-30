@@ -1,8 +1,7 @@
 ---
 slug: /guides/tuple
 sidebar_position: 3
-title: "元组类型（Tuple）"
-sidebar_label: "元组类型（Tuple）"
+title: "元组"
 description: "用 Tuple.of 将不同类型的值组合成一个元组，通过 getArg0 和 getArg1 按位置读取名称和数量。"
 keywords: ["Cobble", "Java 17", "基础工具", "对象", "元组类型", "cobble-lang", "Tuple", "getArg0", "getArg1", "固定位置和批量读取", "getArg2"]
 ---
@@ -106,5 +105,5 @@ of 按参数顺序保存元素，下标从零开始。使用与实际元组长�
 ## 延伸阅读 {#related}
 
 - [处理空对象](values.md)
-- [选择实例作用域](providers.md)
-- [对象池化](object-pool.md)
+- [实例作用域](providers.md)
+- [对象池](object-pool.md)

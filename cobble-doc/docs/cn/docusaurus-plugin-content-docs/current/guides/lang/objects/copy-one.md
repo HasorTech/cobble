@@ -1,8 +1,7 @@
 ---
 slug: /guides/copy-one
 sidebar_position: 12
-title: "复制单个属性 · BeanUtils"
-sidebar_label: "复制单个属性"
+title: "复制单个属性"
 description: "Cobble BeanUtils · 只允许更新指定属性时，用 copyProperty 传入属性名。第一个参数是接收数据的目标对象，第二个是来源。"
 keywords: ["Cobble", "Java 17", "基础工具", "对象", "JavaBean", "复制单个属性", "cobble-lang", "BeanUtils", "copyProperty", "setName"]
 ---
@@ -63,4 +62,4 @@ Ada
 
 - [批量复制属性](copy-all.md)
 - [读写属性](beans.md)
-- [映射为 Map](bean-map.md)
+- [属性映射视图](bean-map.md)

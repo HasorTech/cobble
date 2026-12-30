@@ -1,8 +1,7 @@
 ---
 slug: /guides/i18n-locale
 sidebar_position: 4
-title: "切换消息语言 · Locale"
-sidebar_label: "语言切换"
+title: "切换消息语言"
 description: "比较 I18nUtils 实例默认语言和单次调用传入的 Locale，验证语言切换、缺少地区译文和消息键不存在时的返回值。"
 keywords: ["Cobble", "Java 17", "国际化 (I18n)", "语言切换", "cobble-lang", "I18nUtils", "Locale", "setDefaultI18nKey", "getDefaultI18nKey", "getMessage"]
 ---

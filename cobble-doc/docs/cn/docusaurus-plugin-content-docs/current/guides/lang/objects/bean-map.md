@@ -1,8 +1,7 @@
 ---
 slug: /guides/bean-map
 sidebar_position: 11
-title: "映射为 Map · BeanMap"
-sidebar_label: "映射为 Map"
+title: "属性映射视图"
 description: "BeanMap 提供原对象的属性视图。通过 Map 写入会调用 setter，随后直接修改对象也会反映在视图里。"
 keywords: ["Cobble", "Java 17", "基础工具", "对象", "JavaBean", "映射为 Map", "cobble-lang", "BeanMap", "复制可写属性", "setBean"]
 ---

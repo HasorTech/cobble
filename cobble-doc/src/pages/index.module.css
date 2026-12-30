@@ -155,6 +155,9 @@
 .topics article:nth-of-type(2)::before { background-position: 33.333% center; }
 .topics article:nth-of-type(3)::before { background-position: 66.667% center; }
 .topics article:nth-of-type(4)::before { background-position: 100% center; }
+.topics article:nth-of-type(5)::before {
+    background: url('@site/static/img/cobble-schema.svg') center / contain no-repeat;
+}
 .topics article > div:first-child { padding-left: 16px; border-left: 1px solid #d5dee9; }
 .topics h3 { margin: 0; font-size: 21px; }
 .topics h3 a { color: var(--ink); }
@@ -169,13 +172,17 @@
     .topics article { grid-template-columns: 70px 1fr auto; gap: 8px 12px; padding: 12px 0; }
     .links { grid-column: 2 / -1; }
 }
+@media (max-width: 385px) {
+    .tabs { flex-wrap: wrap; }
+    .tabs button { flex: 1 0 30%; padding-block: 8px; }
+}
 @media (max-width: 620px) {
     .brand img { width: 78px; }
     .home .brand { font-size: 34px; }
     .actions { font-size: 16px; gap: 20px; }
     .actions a:first-child { padding: 12px 20px; }
     .examples { padding: 0 10px 10px; }
-    .tabs button { font-size: 14px; }
+    .tabs button { font-size: clamp(12px, 3.35vw, 14px); white-space: nowrap; }
     .heading h2 { font-size: 17px; }
     .examples pre, .result { font-size: 13px; }
     .examples pre code { white-space: pre-wrap; overflow-wrap: anywhere; }

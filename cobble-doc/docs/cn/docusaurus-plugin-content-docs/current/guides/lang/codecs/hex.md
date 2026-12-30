@@ -1,8 +1,7 @@
 ---
 slug: /guides/hex
 sidebar_position: 5
-title: "十六进制编解码 · HexUtils"
-sidebar_label: "十六进制编解码"
+title: "十六进制转换"
 description: "Cobble HexUtils · 打印报文字节时，每个字节使用两位十六进制。Java 的 byte 有符号，因此 FF 解码后在数组里显示为 -1。"
 keywords: ["Cobble", "Java 17", "编解码", "文本编码", "十六进制编解码", "cobble-lang", "HexUtils", "bytes2hex", "hex2bytes", "MD5", "getBytes", "encodeMD5", "位串和十六进制", "bytes2bit", "bit2hex"]
 ---
@@ -125,6 +124,6 @@ mvn -q compile exec:java -Dexec.mainClass=BinaryDigits
 
 ## 延伸阅读 {#related}
 
-- [Base64 编解码](codecs.md)
-- [流式 Base64](base64-stream.md)
-- [位操作](bits.md)
+- [二进制转文本](codecs.md)
+- [流式编解码](base64-stream.md)
+- [位掩码判断](bits.md)

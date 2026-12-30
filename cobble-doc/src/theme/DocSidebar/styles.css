@@ -1,0 +1,28 @@
+/* Number the first two guide levels without changing the generated link text. */
+html[class*="docs-doc-id-guides/"] .theme-doc-sidebar-menu {
+    counter-reset: chapter;
+}
+
+html[class*="docs-doc-id-guides/"] .theme-doc-sidebar-menu > li {
+    counter-increment: chapter;
+    counter-reset: section;
+}
+
+html[class*="docs-doc-id-guides/"] .theme-doc-sidebar-menu > li > ul > li {
+    counter-increment: section;
+}
+
+html[class*="docs-doc-id-guides/"] .theme-doc-sidebar-item-category-level-1 > div > a > span::before {
+    content: counter(chapter) ". ";
+}
+
+html[class*="docs-doc-id-guides/"] .theme-doc-sidebar-item-category-level-2 > div > a > span::before,
+html[class*="docs-doc-id-guides/"] .theme-doc-sidebar-item-link-level-2 > a > span::before {
+    content: counter(chapter) "." counter(section) " ";
+}
+
+html[class*="docs-doc-id-guides/"] .theme-doc-sidebar-menu .menu__link > span {
+    -webkit-line-clamp: unset;
+    line-clamp: unset;
+    overflow-wrap: anywhere;
+}

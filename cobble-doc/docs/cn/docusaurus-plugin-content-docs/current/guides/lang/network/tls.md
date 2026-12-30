@@ -1,8 +1,7 @@
 ---
 slug: /guides/tls
 sidebar_position: 6
-title: "加载证书 · JsseUtils"
-sidebar_label: "加载证书"
+title: "加载证书"
 description: "Cobble JsseUtils · 用 loadKeyStore 从本地 PKCS12 文件加载测试证书。按别名检查证书类型，加载成功只说明文件可读，信任策略仍需单独配置。"
 keywords: ["Cobble", "Java 17", "网络", "TLS", "加载证书", "cobble-lang", "JsseUtils", "loadKeyStore", "getInstance", "newInputStream", "containsAlias", "getCertificate", "密钥管理和对端检查", "toCharArray"]
 ---
@@ -117,5 +116,5 @@ unverified peer
 ## 延伸阅读 {#related}
 
 - [校验主机名](hostname.md)
-- [转换国际化域名](io-network.md)
-- [转换 IP 地址](ip-addresses.md)
+- [国际化域名](io-network.md)
+- [地址格式转换](ip-addresses.md)

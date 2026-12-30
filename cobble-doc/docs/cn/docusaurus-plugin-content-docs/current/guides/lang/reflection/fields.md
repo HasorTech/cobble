@@ -1,8 +1,7 @@
 ---
 slug: /guides/fields
 sidebar_position: 7
-title: "读写字段 · FieldUtils"
-sidebar_label: "读写字段"
+title: "读写字段"
 description: "Cobble FieldUtils · 没有访问器时，可以按名称直接读写公开字段。示例中的 id 是字段名，写入时应提供兼容的数值类型。"
 keywords: ["Cobble", "Java 17", "基础工具", "反射", "读写字段", "cobble-lang", "FieldUtils", "writeField", "readField", "实例字段和静态字段", "writeStaticField"]
 ---

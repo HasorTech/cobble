@@ -12,7 +12,7 @@
     "message": "Java utility toolkit"
   },
   "cobble.home.description": {
-    "message": "Process data, read configuration files, load resources and create proxies for Java applications and frameworks."
+    "message": "Process data, read settings, load resources, create proxies and validate inputs against a schema."
   },
   "cobble.modules.title": {
     "message": "Choose your modules"
@@ -82,6 +82,24 @@
   },
   "cobble.guide.method-interception": {
     "message": "Method interception"
+  },
+  "cobble.schema.label": {
+    "message": "Schema"
+  },
+  "cobble.schema": {
+    "message": "Build models, traverse data, apply defaults, prune fields and validate inputs."
+  },
+  "cobble.schema.title": {
+    "message": "Find an invalid order quantity"
+  },
+  "cobble.guide.schema-quickstart": {
+    "message": "Validate JSON"
+  },
+  "cobble.guide.schema-construction": {
+    "message": "Building structures"
+  },
+  "cobble.guide.schema-clean": {
+    "message": "Combine processors"
   },
   "cobble.copied": {
     "message": "Copied"

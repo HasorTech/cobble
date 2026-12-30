@@ -1,8 +1,7 @@
 ---
 slug: /guides/trim
 sidebar_position: 8
-title: "清理空白 · StringUtils"
-sidebar_label: "清理空白"
+title: "清理空白"
 description: "Cobble StringUtils · 清理复制来的文字时，strip 可以去掉两端的全角宽空格。若内部连续空白也需要折叠，再用 normalizeSpace。"
 keywords: ["Cobble", "Java 17", "基础工具", "字符串", "清理空白", "cobble-lang", "StringUtils", "trim", "strip", "normalizeSpace", "边界字符和空值", "trimBlankStart", "trimBlankEnd"]
 ---
@@ -120,5 +119,5 @@ trim 处理两端的低位字符。normalizeSpace 还合并内部连续空白，
 ## 延伸阅读 {#related}
 
 - [转换命名风格](case.md)
-- [判断空白字符串](strings.md)
+- [判断空白](strings.md)
 - [判断字符类型](chars.md)

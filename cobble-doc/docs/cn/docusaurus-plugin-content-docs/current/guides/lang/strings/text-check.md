@@ -1,8 +1,7 @@
 ---
 slug: /guides/text-check
 sidebar_position: 3
-title: "校验字符串组成 · StringUtils"
-sidebar_label: "校验字符串组成"
+title: "校验字符组成"
 description: "检查用户名时，整串字符的种类和长度是两个条件。isAlphanumeric 接受字母和数字，containsOnly 可以进一步限定允许的字符集合。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "字符串", "校验字符串组成", "StringUtils", "isAlphanumeric", "containsOnly", "indexOfAnyBut", "空白和字符集合", "isNotEmpty"]
 ---

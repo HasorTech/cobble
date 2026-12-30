@@ -1,8 +1,7 @@
 ---
 slug: /guides/match
 sidebar_position: 21
-title: "通配符匹配 · MatchUtils"
-sidebar_label: "通配符匹配"
+title: "通配符匹配"
 description: "Cobble MatchUtils · 筛选文件名时把通配模式放在 matchWild 的第一个参数。要求以 .xml 结尾可以排除带 .bak 的备份。"
 keywords: ["Cobble", "Java 17", "基础工具", "字符串", "通配符匹配", "cobble-lang", "MatchUtils", "matchWild", "通配模式转换", "wildToRegex", "matches"]
 ---
@@ -78,5 +77,5 @@ matchWild 直接判断是否匹配，模式放在前面。需要将相同规则�
 ## 延伸阅读 {#related}
 
 - [批量替换文本](replace.md)
-- [判断空白字符串](strings.md)
+- [判断空白](strings.md)
 - [判断字符类型](chars.md)

@@ -1,8 +1,7 @@
 ---
 slug: /guides/bytes-io
 sidebar_position: 1
-title: "选择缓冲区类型 · BytesIO"
-sidebar_label: "选择缓冲区类型"
+title: "缓冲区类型"
 description: "Cobble BytesIO · 已知容量可用 fixed，需要按需扩展用 auto 并给出上限。持续消费后复用空间可选 ring，容量和可读字节数含义不同。"
 keywords: ["Cobble", "Java 17", "基础工具", "缓冲区", "选择缓冲区类型", "cobble-lang", "BytesIO", "fixed", "auto", "ring", "capacity", "撤销写入和释放", "AbstractBytesIO", "isOpen"]
 ---
@@ -147,6 +146,6 @@ true
 
 ## 延伸阅读 {#related}
 
-- [包装已有数据](wrap.md)
+- [包装字节数组](wrap.md)
 - [标记读写位置](cursor.md)
 - [读取完整行](buffer-line.md)

@@ -1,8 +1,7 @@
 ---
 slug: /guides/collection-create
 sidebar_position: 2
-title: "构造列表和映射 · CollectionUtils"
-sidebar_label: "构造列表和映射"
+title: "创建集合"
 description: "从一组候选值构造列表并检查集合是否有交集。构造小型映射时，asMap 按键和值交替接收参数。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "集合", "构造列表和映射", "CollectionUtils", "asList", "containsAny", "asMap"]
 ---

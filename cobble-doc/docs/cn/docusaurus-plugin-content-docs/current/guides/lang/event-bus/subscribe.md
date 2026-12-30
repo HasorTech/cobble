@@ -1,8 +1,7 @@
 ---
 slug: /guides/subscribe
 sidebar_position: 3
-title: "取消事件订阅 · EventBus"
-sidebar_label: "取消事件订阅"
+title: "取消事件订阅"
 description: "开发版示例。Cobble EventBus · subscribeOnce 只接收第一次发布。普通订阅会继续接收 B，关闭句柄后 C 不再送达该监听器。"
 keywords: ["Cobble", "Java 17", "事件总线", "订阅控制", "取消事件订阅", "cobble-lang", "EventBus", "topic", "subscribe", "subscribeOnce", "publish"]
 ---
@@ -76,4 +75,4 @@ false
 
 - [处理异步背压](event-backpressure.md)
 - [发布事件](event-bus.md)
-- [选择主题派发模式](event-topics.md)
+- [主题派发模式](event-topics.md)

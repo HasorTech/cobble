@@ -1,8 +1,7 @@
 ---
 slug: /guides/text-remove
 sidebar_position: 23
-title: "删除和覆盖文本 · StringUtils"
-sidebar_label: "删除和覆盖文本"
+title: "删除与覆盖"
 description: "删除固定前缀时使用 removeStart，避免误删正文中相同的内容。已知敏感字段所在区间时，用 overlay 覆盖指定区间。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "字符串", "删除和覆盖文本", "StringUtils", "removeStart", "removeEndIgnoreCase", "overlay", "删除指定字符", "remove", "deleteWhitespace"]
 ---

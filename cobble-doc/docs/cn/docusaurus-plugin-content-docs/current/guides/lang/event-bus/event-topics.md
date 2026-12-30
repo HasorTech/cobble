@@ -1,8 +1,7 @@
 ---
 slug: /guides/event-topics
 sidebar_position: 2
-title: "选择主题派发模式 · Topic"
-sidebar_label: "选择主题派发模式"
+title: "主题派发模式"
 description: "开发版示例。有顺序依赖的订单事件可使用 serialTopic。对照普通主题的派发模式，再等待两次发布完成，观察监听器收到的顺序。"
 keywords: ["Cobble", "Java 17", "事件总线", "事件派发", "选择主题派发模式", "cobble-lang", "EventBus", "topic", "serialTopic", "getMode", "subscribe", "Topic", "publish", "主题和订阅生命周期", "BusContext", "ConsumeStatus"]
 ---

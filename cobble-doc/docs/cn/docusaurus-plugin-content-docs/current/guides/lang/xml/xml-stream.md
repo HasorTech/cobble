@@ -1,8 +1,7 @@
 ---
 slug: /guides/xml-stream
 sidebar_position: 1
-title: "逐个读取元素 · XmlReader"
-sidebar_label: "逐个读取元素"
+title: "逐个读取元素"
 description: "用 XmlReader 观察 XML 文档、元素和文本事件，按路径跳过子树，检查空白与注释设置，并用独立游标读取纯文本叶子节点。"
 keywords: ["Cobble", "Java 17", "基础工具", "XML", "流式处理", "逐个读取元素", "cobble-lang", "XmlAccept", "XmlReader", "XmlStreamEvent", "reader", "跳过子树和读取叶子", "StartElementEvent", "setIgnoreComment", "setIgnoreSpace"]
 ---
@@ -258,5 +257,5 @@ mvn -q compile exec:java -Dexec.mainClass=SkipBranch
 ## 延伸阅读 {#related}
 
 - [XML](../../settings/formats/xml-settings.md)
-- [写出 XML](xml-write.md)
+- [写出文档](xml-write.md)
 - [注册元素回调](xml-hooks.md)

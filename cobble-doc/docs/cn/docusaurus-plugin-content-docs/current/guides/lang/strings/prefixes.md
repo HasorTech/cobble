@@ -1,8 +1,7 @@
 ---
 slug: /guides/prefixes
 sidebar_position: 6
-title: "前缀和后缀 · StringUtils"
-sidebar_label: "前缀和后缀"
+title: "前缀和后缀"
 description: "筛选文件名时，先检查完整后缀再忽略大小写。endsWithAny 接受多个候选后缀，名称中间出现 .csv 的备份文件不会通过。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "字符串", "前缀和后缀", "StringUtils", "startsWithIgnoreCase", "endsWithIgnoreCase", "endsWithAny", "路径两端", "startsWith", "startsWithAny"]
 ---

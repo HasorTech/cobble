@@ -1,8 +1,7 @@
 ---
 slug: /guides/mask
 sidebar_position: 3
-title: "计算子网掩码 · NetworkUtils"
-sidebar_label: "计算子网掩码"
+title: "计算子网掩码"
 description: "Cobble NetworkUtils · 把 IPv4 前缀长度传给 maskToStringByPrefixLength 得到点分掩码。比较 24 位和 16 位前缀对应的网络位数。"
 keywords: ["Cobble", "Java 17", "网络", "地址处理", "计算子网掩码", "cobble-lang", "NetworkUtils", "maskToStringByPrefixLength", "掩码字节顺序", "maskByPrefixLength", "ipDataByInt"]
 ---
@@ -82,6 +81,6 @@ true
 
 ## 延伸阅读 {#related}
 
-- [转换国际化域名](io-network.md)
-- [转换 IP 地址](ip-addresses.md)
+- [国际化域名](io-network.md)
+- [地址格式转换](ip-addresses.md)
 - [选择绑定地址](bind.md)

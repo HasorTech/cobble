@@ -1,8 +1,7 @@
 ---
 slug: /guides/class-loading
 sidebar_position: 3
-title: "类加载 · CobbleClassScanner"
-sidebar_label: "类加载"
+title: "类扫描与加载"
 description: "使用 CobbleResourceScanner 按父类、类型特征和注解筛选类名，通过 ClassMatcherContext 检查父类元数据，再加载 Class 对象。"
 keywords: ["Cobble", "Java 17", "cobble-loader", "加载器", "类加载", "CobbleResourceScanner", "CobbleClassScanner", "ClassMatchers.subClassesOf", "getClassNamesSet", "getClassSet", "ClassLoader", "按字节码特征筛选", "ClassMatcher", "matcher", "ClassMatcherContext", "getClassInfo"]
 ---

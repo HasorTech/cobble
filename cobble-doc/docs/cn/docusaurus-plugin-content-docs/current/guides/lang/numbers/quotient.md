@@ -1,8 +1,7 @@
 ---
 slug: /guides/quotient
 sidebar_position: 6
-title: "除法和余数 · NumberUtils"
-sidebar_label: "除法和余数"
+title: "除法与取余"
 description: "把十条数据每三条分一批，整除结果是满批数，余数是最后剩下的条数。两个整数调用 divide 仍然整除。要保留小数，至少传入一个小数并指定精度和舍入规则。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "数值", "除法和余数", "NumberUtils", "aliquot", "mod", "divide"]
 ---

@@ -1,8 +1,7 @@
 ---
 slug: /guides/file-text
 sidebar_position: 4
-title: "读写文本文件 · FileUtils"
-sidebar_label: "读写文本文件"
+title: "读写文本文件"
 description: "Cobble FileUtils · 读写带重音字符的文本时，两端显式使用 UTF-8 避免平台默认编码差异。readFileToString 会一次读入整个文件。"
 keywords: ["Cobble", "Java 17", "基础工具", "文件", "读写文本文件", "cobble-lang", "FileUtils", "writeStringToFile", "readFileToString", "文件字节往返"]
 ---

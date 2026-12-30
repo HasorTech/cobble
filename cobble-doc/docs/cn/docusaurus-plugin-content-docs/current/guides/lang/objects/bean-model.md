@@ -1,8 +1,7 @@
 ---
 slug: /guides/bean-model
 sidebar_position: 8
-title: "检查属性元数据 · BeanUtils"
-sidebar_label: "检查属性元数据"
+title: "属性元数据"
 description: "在绑定请求数据前先检查属性名、类型和读写方法。只提供 getter 的属性可以用于展示，不能通过 setter 写入。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "对象", "检查属性元数据", "BeanUtils", "getProperties", "getPropertyType", "getReadMethod", "字段和属性视图", "SFunction", "canReadField", "canReadProperty"]
 ---

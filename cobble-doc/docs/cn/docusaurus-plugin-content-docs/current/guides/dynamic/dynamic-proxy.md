@@ -1,8 +1,7 @@
 ---
 slug: /guides/dynamic-proxy
 sidebar_position: 2
-title: "对象代理 · Proxy.newProxyInstance"
-sidebar_label: "对象代理"
+title: "对象代理"
 description: "使用 Cobble 的 Proxy.newProxyInstance 只拦截订单查询方法，通过 call.proceed 保留原返回值，对照直接调用、代理调用和未命中方法的输出。"
 keywords: ["Cobble", "Java 17", "动态代理", "代理创建", "对象代理", "cobble-dynamic", "Proxy", "newProxyInstance", "proceed", "方法拦截", "Proxy.newProxyInstance", "DynamicObject", "getOriginalObject"]
 ---
@@ -88,6 +87,6 @@ east order 12
 
 ## 延伸阅读 {#related}
 
-- [动态代理](proxy-class.md)
+- [生成代理类](proxy-class.md)
 - [代理工厂](proxy-factory.md)
 - [匹配目标方法](method-interception.md#match-methods)

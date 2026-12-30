@@ -1,8 +1,7 @@
 ---
 slug: /guides/io-network
 sidebar_position: 1
-title: "转换国际化域名 · NetworkUtils"
-sidebar_label: "转换国际化域名"
+title: "国际化域名"
 description: "使用 IOUtils 按 UTF-8 逐行读取域名列表，用 NetworkUtils 在 Unicode 域名和 DNS 使用的 ASCII 域名之间双向转换。"
 keywords: ["Cobble", "Java 17", "网络", "地址处理", "转换国际化域名", "cobble-lang", "IOUtils", "NetworkUtils", "Punycode", "toDNSAscii", "readLines"]
 ---
@@ -63,5 +62,5 @@ example.org -> example.org
 ## 延伸阅读 {#related}
 
 - [逐行读取](../streams/line-iterator.md)
-- [转换 IP 地址](ip-addresses.md)
+- [地址格式转换](ip-addresses.md)
 - [计算子网掩码](mask.md)

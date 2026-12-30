@@ -1,8 +1,7 @@
 ---
 slug: /guides/time-convert
 sidebar_position: 4
-title: "转换 Java 时间类型 · DateTimeUtils"
-sidebar_label: "转换 Java 时间类型"
+title: "时间类型转换"
 description: "在 LocalDateTime 与 OffsetDateTime 之间转换时要区分本地钟面值和偏移量。示例保留原始带偏移时间，并对比去掉偏移后的字段。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "时间", "转换 Java 时间类型", "DateTimeUtils", "safeToOffsetDateTime", "safeToLocalDateTime"]
 ---
@@ -51,4 +50,4 @@ mvn -q compile exec:java -Dexec.mainClass=TimeConvertGuide
 ## 延伸阅读 {#related}
 
 - [拆分时间字段](time-parts.md)
-- [时间](index.md)
+- [日期时间](index.md)

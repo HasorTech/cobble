@@ -1,8 +1,7 @@
 ---
 slug: /guides/filename
 sidebar_position: 1
-title: "解析文件名 · FilenameUtils"
-sidebar_label: "解析文件名"
+title: "解析文件名"
 description: "Cobble FilenameUtils · 处理多重扩展名时，getExtension 只取最后一个点后的内容。getBaseName 仍包含 tar，解析本身无需访问磁盘。"
 keywords: ["Cobble", "Java 17", "基础工具", "文件", "解析文件名", "cobble-lang", "FilenameUtils", "getFullPath", "getBaseName", "getExtension", "normalize", "ResourcesUtils", "getResourceAsStream", "路径切片和分隔符", "getPrefix", "getPrefixLength", "类路径资源", "formatResource"]
 ---

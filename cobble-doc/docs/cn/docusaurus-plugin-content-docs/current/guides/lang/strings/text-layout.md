@@ -1,8 +1,7 @@
 ---
 slug: /guides/text-layout
 sidebar_position: 12
-title: "文本补齐和缩写 · StringUtils"
-sidebar_label: "文本补齐和缩写"
+title: "补齐与缩写"
 description: "用 StringUtils 为编号补零、居中显示短标签，并用 abbreviate 限制长文本的输出长度，适合生成固定宽度的纯文本报表。"
 keywords: ["Cobble", "Java 17", "基础工具", "字符串", "文本补齐和缩写", "cobble-lang", "StringUtils", "leftPad"]
 ---

@@ -1,8 +1,7 @@
 ---
 slug: /guides/reverse-lines
 sidebar_position: 7
-title: "倒序读取日志 · ReversedLinesFileReader"
-sidebar_label: "倒序读取日志"
+title: "倒序读取日志"
 description: "只查看日志尾部时，ReversedLinesFileReader 从最后一行向前读取。即使最后一行没有换行符，也能先读到 stop。"
 keywords: ["Cobble", "Java 17", "基础工具", "文件", "倒序读取日志", "cobble-lang", "ReversedLinesFileReader", "readLine"]
 ---

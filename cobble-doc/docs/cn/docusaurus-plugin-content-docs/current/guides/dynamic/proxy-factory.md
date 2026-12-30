@@ -1,8 +1,7 @@
 ---
 slug: /guides/proxy-factory
 sidebar_position: 3
-title: "代理工厂 · ProxyFactory"
-sidebar_label: "代理工厂"
+title: "代理工厂"
 description: "用 DynamicConfig 配置方法拦截规则，通过 Proxy.newProxyFactory 创建可复用的工厂，分别包装订单和账单服务并核对每个实例的返回值。"
 keywords: ["Cobble", "Java 17", "动态代理", "代理创建", "代理工厂", "cobble-dynamic", "DynamicConfig", "Proxy", "ProxyFactory", "addAopInterceptor", "proceed", "newProxyFactory", "apply", "批量创建代理", "Proxy.newProxyFactory"]
 ---

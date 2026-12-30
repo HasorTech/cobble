@@ -1,8 +1,7 @@
 ---
 slug: /guides/providers
 sidebar_position: 4
-title: "选择实例作用域 · Provider"
-sidebar_label: "选择实例作用域"
+title: "实例作用域"
 description: "Cobble Provider · 直接调用创建器每次都会构造对象。保存 asSingle 返回的提供者并重复调用它，才能在调用之间共享实例。"
 keywords: ["Cobble", "Java 17", "基础工具", "对象", "选择实例作用域", "cobble-lang", "Provider", "asSingle", "实例和缓存范围", "InstanceProvider", "按键共享实例", "PrototypeScope", "Scope"]
 ---
@@ -218,6 +217,6 @@ sample
 
 ## 延伸阅读 {#related}
 
-- [对象池化](object-pool.md)
-- [LRU 缓存淘汰](cache.md)
+- [对象池](object-pool.md)
+- [缓存淘汰](cache.md)
 - [处理空对象](values.md)

@@ -1,8 +1,7 @@
 ---
 slug: /guides/event-backpressure
 sidebar_position: 4
-title: "处理异步背压 · ConsumeStatus"
-sidebar_label: "处理异步背压"
+title: "处理异步背压"
 description: "开发版示例。Cobble ConsumeStatus · 用手动执行的队列复现背压。PENDING 保留队首，容量为一时下一次发布会被拒绝。调用 resume 重试成功后收到可写通知。"
 keywords: ["Cobble", "Java 17", "事件总线", "订阅控制", "处理异步背压", "cobble-lang", "ConsumeStatus", "EventBus", "topic", "subscribeAsync", "publish"]
 ---
@@ -86,4 +85,4 @@ PENDING 保留队首，容量为一时下一次发布会被拒绝。调用 resum
 
 - [取消事件订阅](subscribe.md)
 - [发布事件](event-bus.md)
-- [选择主题派发模式](event-topics.md)
+- [主题派发模式](event-topics.md)

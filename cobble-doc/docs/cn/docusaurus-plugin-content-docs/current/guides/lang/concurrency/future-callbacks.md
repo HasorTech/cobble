@@ -1,8 +1,7 @@
 ---
 slug: /guides/future-callbacks
 sidebar_position: 5
-title: "注册完成回调 · BasicFuture"
-sidebar_label: "注册完成回调"
+title: "注册完成回调"
 description: "用 BasicFuture 演示成功、失败和取消，观察 FutureCallback、分类监听器和最终监听器的执行顺序，读取结果、异常和取消标志。"
 keywords: ["Cobble", "Java 17", "基础工具", "并发", "注册完成回调", "cobble-lang", "BasicFuture", "onCompleted", "getResult", "onFinal", "completed", "三种终态和回调", "CancelFutureCallback", "getMessage"]
 ---
@@ -155,4 +154,4 @@ final
 
 - [等待异步结果](concurrency.md)
 - [创建线程工厂](thread-factory.md)
-- [创建固定线程池](thread-pool.md)
+- [固定线程池](thread-pool.md)

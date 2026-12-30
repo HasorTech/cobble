@@ -1,8 +1,7 @@
 ---
 slug: /guides/stream-adapters
 sidebar_position: 5
-title: "将 Reader 转为输入流 · ReaderInputStream"
-sidebar_label: "将 Reader 转为输入流"
+title: "字符转字节"
 description: "当下游只接收 InputStream 时，用 ReaderInputStream 将字符编码为 UTF-8 字节。示例中一个字符占两个字节。"
 keywords: ["Cobble", "Java 17", "基础工具", "IO流", "将 Reader 转为输入流", "cobble-lang", "ReaderInputStream", "字节和字符回放", "AutoCloseInputStream", "AutoCloseReader", "markSupported", "available"]
 ---
@@ -113,6 +112,6 @@ ReaderInputStream 把字符编码成字节。使用带数组偏移量的重载�
 
 ## 延伸阅读 {#related}
 
-- [将输出流接到 Writer](writer-stream.md)
-- [超过阈值后写入文件](deferred-stream.md)
+- [字节转字符](writer-stream.md)
+- [超限写入文件](deferred-stream.md)
 - [复制流](streams.md)

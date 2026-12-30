@@ -2,7 +2,6 @@
 slug: /guides/method-interception
 sidebar_position: 4
 title: "方法拦截"
-sidebar_label: "方法拦截"
 description: "用 Matchers 区分类、方法和重载，读取 MethodInvocation 参数，观察拦截器链执行顺序，并通过 AopSet 检查重复的 @Aop 注解。"
 keywords: ["Cobble", "Java 17", "cobble-dynamic", "动态代理", "方法拦截", "Matchers.annotatedWithMethod", "MethodInterceptor", "MethodInvocation", "call.proceed", "@Aop", "Proxy.newProxyInstance", "限定拦截的类", "区分同名重载", "读取调用上下文", "读取重复注解", "Matchers"]
 ---

@@ -1,8 +1,7 @@
 ---
 slug: /guides/yaml
 sidebar_position: 1
-title: "读取 YAML 嵌套配置和列表"
-sidebar_label: "YAML"
+title: "嵌套配置"
 description: "用 Cobble 读取 YAML 对象中的应用名和地区列表，比较 getStringArray 与 getString 的结果，避免只读到列表最后一项。"
 keywords: ["Cobble", "Java 17", "配置文件", "YAML", "cobble-settings", "DefaultSettings", "StreamType", "getStringArray", "getString", "YamlSettingsReader", "readSetting"]
 ---
@@ -69,4 +68,4 @@ west
 ## 延伸阅读 {#related}
 
 - [多值配置](../structure/setting-multiple.md)
-- [配置节点](../structure/setting-nodes.md)
+- [遍历配置节点](../structure/setting-nodes.md)

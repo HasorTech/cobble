@@ -1,8 +1,7 @@
 ---
 slug: /guides/csv-escape
 sidebar_position: 25
-title: "CSV 字段转义 · StringEscapeUtils"
-sidebar_label: "CSV 字段转义"
+title: "字段引号转义"
 description: "写入 CSV 时只对单个字段调用 escapeCsv。包含逗号的字段需要引号，字段内部的引号会被重复写入。用 unescapeCsv 可以读回原值。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "字符串", "CSV 字段转义", "StringEscapeUtils", "escapeCsv", "unescapeCsv"]
 ---

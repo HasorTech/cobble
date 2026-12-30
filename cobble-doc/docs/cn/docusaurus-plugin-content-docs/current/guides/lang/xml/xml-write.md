@@ -1,8 +1,7 @@
 ---
 slug: /guides/xml-write
 sidebar_position: 2
-title: "写出 XML · XmlWriter"
-sidebar_label: "写出 XML"
+title: "写出文档"
 description: "开发版示例。将读取事件直接交给 XmlWriter 输出到字节流。读取结果前先结束写入，检查属性值和转义后的文本是否保留。"
 keywords: ["Cobble", "Java 17", "基础工具", "XML", "流式处理", "写出 XML", "cobble-lang", "XmlReader", "XmlWriter", "reader", "过滤空白和注释", "ByteArrayOutputStream", "setIgnoreComment"]
 ---
@@ -106,4 +105,4 @@ mvn -q compile exec:java -Dexec.mainClass=WriterFilters
 
 - [逐个读取元素](xml-stream.md)
 - [注册元素回调](xml-hooks.md)
-- [按命名空间解析](xml-namespace.md)
+- [命名空间解析](xml-namespace.md)

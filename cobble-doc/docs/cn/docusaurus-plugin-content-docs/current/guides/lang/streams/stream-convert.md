@@ -1,8 +1,7 @@
 ---
 slug: /guides/stream-convert
 sidebar_position: 3
-title: "转换流和文本 · IOUtils"
-sidebar_label: "转换流和文本"
+title: "文本与流互转"
 description: "将字符串转成输入流再读取时，在两端传入相同的字符集。UTF-8 编码下，字符个数和字节数可能不同。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "IO流", "转换流和文本", "IOUtils", "toInputStream", "toByteArray", "读取和比较字符", "Charsets", "toBufferedReader", "skip"]
 ---
@@ -146,5 +145,5 @@ true
 
 ## 延伸阅读 {#related}
 
-- [定长读取和跳过](stream-boundary.md)
-- [IO流](index.md)
+- [读取与跳过](stream-boundary.md)
+- [输入输出流](index.md)

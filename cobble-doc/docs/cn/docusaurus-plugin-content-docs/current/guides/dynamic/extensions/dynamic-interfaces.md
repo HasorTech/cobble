@@ -1,8 +1,7 @@
 ---
 slug: /guides/dynamic-interfaces
 sidebar_position: 1
-title: "添加接口 · DynamicConfig"
-sidebar_label: "添加接口"
+title: "添加接口"
 description: "用 DynamicConfig.addImplements 向生成类添加接口，通过 InvokerImplementInvocation 检查方法、实参和处理器返回值。"
 keywords: ["Cobble", "Java 17", "动态代理", "类型扩展", "添加接口", "cobble-dynamic", "DynamicConfig", "Proxy", "addImplements", "buildProxyClass", "动态实现接口", "InvocationHandler", "接口调用的转发", "InvokerImplementInvocation", "isProxy"]
 ---

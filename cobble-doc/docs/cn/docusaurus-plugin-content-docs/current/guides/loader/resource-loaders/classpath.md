@@ -1,8 +1,7 @@
 ---
 slug: /guides/classpath
 sidebar_position: 1
-title: "类路径加载器 · ClassPathResourceLoader"
-sidebar_label: "类路径加载器"
+title: "类路径加载器"
 description: "用 ResourcesUtils 定位 Java 类路径中的资源，用 ClassPathResourceLoader 检查路径并读取类文件头。对比类路径、外部目录和独立 JAR 的适用场景。"
 keywords: ["Cobble", "Java 17", "cobble-loader", "加载器", "类路径加载器", "ResourcesUtils", "ClassPathResourceLoader", "getResource", "exist", "getResourceAsStream", "HexUtils", "CAFEBABE", "ResourceLoader", "AbstractResourceLoader", "getClassLoader"]
 ---
@@ -130,4 +129,4 @@ CAFEBABE
 
 </details>
 
-**延伸阅读**　[目录加载器](external.md) · [JAR 加载器](resource-loading.md)
+**延伸阅读**　[目录加载器](external.md) · [归档包加载器](resource-loading.md)

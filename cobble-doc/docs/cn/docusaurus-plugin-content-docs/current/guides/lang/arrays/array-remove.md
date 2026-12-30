@@ -1,8 +1,7 @@
 ---
 slug: /guides/array-remove
 sidebar_position: 6
-title: "移除元素 · ArrayUtils"
-sidebar_label: "移除元素"
+title: "移除元素"
 description: "Cobble ArrayUtils · 整数数组里数字既可以表示下标也可以表示值。remove 删除下标 1 的元素，removeElement 删除第一个值为 1 的元素。"
 keywords: ["Cobble", "Java 17", "基础工具", "数组", "移除元素", "cobble-lang", "ArrayUtils", "remove", "removeElement"]
 ---

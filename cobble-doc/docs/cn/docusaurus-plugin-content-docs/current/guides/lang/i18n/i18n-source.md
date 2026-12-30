@@ -1,8 +1,7 @@
 ---
 slug: /guides/i18n-source
 sidebar_position: 7
-title: "自定义消息源 · I18nMessageSource"
-sidebar_label: "自定义消息源"
+title: "自定义消息源"
 description: "实现 I18nUtils.I18nMessageSource 从已有词典获取译文，按语言选择内容，处理缺失消息，并了解自定义消息源的资源加载限制。"
 keywords: ["Cobble", "Java 17", "国际化 (I18n)", "自定义消息源", "cobble-lang", "I18nUtils", "I18nMessageSource", "getLanguage", "getMessage", "按区域查模板", "getLocale"]
 ---
@@ -92,5 +91,5 @@ save.en
 
 ## 延伸阅读 {#related}
 
-- [注解加载](i18n-resource.md)
-- [变量替换](i18n-variables.md)
+- [注解加载资源](i18n-resource.md)
+- [替换消息变量](i18n-variables.md)

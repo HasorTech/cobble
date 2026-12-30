@@ -1,8 +1,7 @@
 ---
 slug: /guides/group
 sidebar_position: 4
-title: "按键分组 · CollectionUtils"
-sidebar_label: "按键分组"
+title: "按键分组"
 description: "Cobble CollectionUtils · 将订单号首字符作为分组键。groupBy 把同键元素放进同一列表，按键取组可以避开 Map 遍历顺序的影响。"
 keywords: ["Cobble", "Java 17", "基础工具", "集合", "按键分组", "cobble-lang", "CollectionUtils", "groupBy", "charAt", "get"]
 ---

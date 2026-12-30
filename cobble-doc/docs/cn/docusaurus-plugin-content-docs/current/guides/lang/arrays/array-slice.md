@@ -1,8 +1,7 @@
 ---
 slug: /guides/array-slice
 sidebar_position: 7
-title: "截取子数组 · ArrayUtils"
-sidebar_label: "截取子数组"
+title: "截取子数组"
 description: "Cobble ArrayUtils · 使用 subarray 截取窗口时包含起点，排除终点。终点超过数组长度时，结果只包含剩余元素。"
 keywords: ["Cobble", "Java 17", "基础工具", "数组", "截取子数组", "cobble-lang", "ArrayUtils", "subarray", "clone", "reverse", "toMap", "get"]
 ---

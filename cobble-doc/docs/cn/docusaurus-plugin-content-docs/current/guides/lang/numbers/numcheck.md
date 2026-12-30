@@ -1,8 +1,7 @@
 ---
 slug: /guides/numcheck
 sidebar_position: 1
-title: "判断数字文本 · NumberUtils"
-sidebar_label: "判断数字文本"
+title: "判断数字文本"
 description: "Cobble NumberUtils · 区分纯数字编号和允许符号的金额。每行依次输出原文、isDigits 和 isNumber 的判断结果。"
 keywords: ["Cobble", "Java 17", "基础工具", "数值", "判断数字文本", "cobble-lang", "NumberUtils", "isDigits", "isNumber"]
 ---
@@ -54,6 +53,6 @@ mvn -q compile exec:java -Dexec.mainClass=NumcheckDemo
 
 ## 延伸阅读 {#related}
 
-- [创建数值对象](numparse.md)
+- [解析数值](numparse.md)
 - [混合类型运算](math.md)
 - [数值舍入](round.md)

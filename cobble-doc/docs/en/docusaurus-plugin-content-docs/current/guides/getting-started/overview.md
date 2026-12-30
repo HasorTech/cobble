@@ -3,11 +3,11 @@ slug: /guides/overview
 sidebar_position: 1
 title: "Introduction to the Cobble Java toolkit"
 sidebar_label: "What is Cobble?"
-description: "Choose Cobble modules for Java utilities, dynamic proxies, resource discovery or configuration. Start with a Maven example that reads YAML settings."
-keywords: ["Cobble", "Java 17", "Getting started", "What is Cobble?", "Java", "Maven", "cobble-lang", "cobble-dynamic", "cobble-loader", "cobble-settings", "module selection"]
+description: "Choose Cobble modules for Java utilities, dynamic proxies, resource discovery, configuration or data validation. Start with a Maven example that reads YAML settings."
+keywords: ["Cobble", "Java 17", "Getting started", "What is Cobble?", "Java", "Maven", "cobble-lang", "cobble-dynamic", "cobble-loader", "cobble-settings", "cobble-schema", "module selection"]
 ---
 
-Cobble is a modular Java toolkit for common utilities, dynamic proxies, resource discovery and loading, and configuration reading. Applications and frameworks can use each module independently.
+Cobble is a modular Java toolkit for common utilities, dynamic proxies, resource loading, configuration, data modeling and validation. Applications and frameworks can use each module independently.
 
 Start with the [configuration quick start](../settings/quickstart.md). A single module lets you check configured values and defaults.
 
@@ -19,6 +19,7 @@ Start with the [configuration quick start](../settings/quickstart.md). A single 
 | Read application settings | [Configuration files](../settings/index.md) | `cobble-settings` |
 | Scan and load resources | [Loaders](../loader/index.md) | `cobble-loader` |
 | Create proxies or enhance an object | [Dynamic proxies](../dynamic/index.md) | `cobble-dynamic` |
+| Build models, traverse data and validate inputs | [Schema](../schema/index.md) | `cobble-schema` |
 
 ## Browse by feature {#features}
 

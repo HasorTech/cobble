@@ -1,8 +1,7 @@
 ---
 slug: /guides/unicode-escape
 sidebar_position: 26
-title: "按码点转义 · JavaUnicodeEscaper"
-sidebar_label: "按码点转义"
+title: "按码点转义"
 description: "JavaUnicodeEscaper 可以限定需要转义的码点范围。示例保留 ASCII 可打印字符，只把范围之外的字符写成 Java Unicode 转义。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "字符串", "按码点转义", "JavaUnicodeEscaper", "outsideOf", "translate", "按码点范围转义", "CharSequenceTranslator", "hex", "above", "组合解码器"]
 ---
@@ -194,5 +193,5 @@ above、below、between 和 outsideOf 用于选择转换范围。Java Unicode、
 
 ## 延伸阅读 {#related}
 
-- [CSV 字段转义](csv-escape.md)
+- [字段引号转义](csv-escape.md)
 - [字符串](index.md)

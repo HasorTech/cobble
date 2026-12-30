@@ -1,8 +1,7 @@
 ---
 slug: /guides/date-zone
 sidebar_position: 2
-title: "提取时区 · DateTimeUtils"
-sidebar_label: "提取时区"
+title: "提取时区"
 description: "Cobble DateTimeUtils · extractZone 用来提取时间文本中的时区后缀。比较带偏移量和无偏移量的输入，提取后缀不会换算时刻。"
 keywords: ["Cobble", "Java 17", "基础工具", "时间", "提取时区", "cobble-lang", "DateTimeUtils", "extractZone"]
 ---
@@ -49,6 +48,6 @@ mvn -q compile exec:java -Dexec.mainClass=DateZoneDemo
 
 ## 延伸阅读 {#related}
 
-- [按格式解析日期](date-format.md)
-- [按日历单位偏移](date-time.md)
-- [按时间单位偏移](time-offset.md)
+- [解析日期](date-format.md)
+- [日历偏移](date-time.md)
+- [时分秒偏移](time-offset.md)

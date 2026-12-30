@@ -1,8 +1,7 @@
 ---
 slug: /guides/text-escape
 sidebar_position: 24
-title: "转义特殊字符 · StringEscapeUtils"
-sidebar_label: "转义特殊字符"
+title: "转义特殊字符"
 description: "Cobble StringEscapeUtils · 写入 XML 文本节点前，escapeXml10 会处理尖括号和 & 符号。JSON 使用另一套规则，按输出格式选择转义方法。"
 keywords: ["Cobble", "Java 17", "基础工具", "字符串", "转义特殊字符", "cobble-lang", "StringEscapeUtils", "escapeXml10", "unescapeXml", "escapeJson", "文本往返", "StringUtils", "escapeEncode", "escapeDecode", "各格式的转义边界"]
 ---
@@ -199,6 +198,6 @@ id=<a>\"&'
 
 ## 延伸阅读 {#related}
 
-- [写出 XML](../xml/xml-write.md)
-- [国际化快速入门](../i18n/i18n.md)
-- [判断空白字符串](strings.md)
+- [写出文档](../xml/xml-write.md)
+- [多语言入门](../i18n/i18n.md)
+- [判断空白](strings.md)

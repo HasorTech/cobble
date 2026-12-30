@@ -1,8 +1,7 @@
 ---
 slug: /guides/streams
 sidebar_position: 1
-title: "复制流 · IOUtils"
-sidebar_label: "复制流"
+title: "复制流"
 description: "用 IOUtils.copy 复制剩余字节。第一次读到流尾，再次复制得到零。由创建流的一方负责关闭两端。"
 keywords: ["Cobble", "Java 17", "基础工具", "IO流", "复制流", "cobble-lang", "IOUtils", "copy", "toByteArray", "StringReader", "BlackHoleOutputStream", "ByteArrayInputStream", "复制多行文本", "writeLines"]
 ---
@@ -302,4 +301,4 @@ copyLarge 的偏移和长度限定复制范围。contentEquals 精确比较内�
 
 - [读写文本文件](../files/file-text.md)
 - [逐行读取](line-iterator.md)
-- [将 Reader 转为输入流](stream-adapters.md)
+- [字符转字节](stream-adapters.md)

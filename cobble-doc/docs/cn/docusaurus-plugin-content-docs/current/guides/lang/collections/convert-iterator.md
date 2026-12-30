@@ -1,8 +1,7 @@
 ---
 slug: /guides/convert-iterator
 sidebar_position: 8
-title: "转换遍历结果 · CollectionUtils"
-sidebar_label: "转换遍历结果"
+title: "转换遍历结果"
 description: "Cobble CollectionUtils · 逐条读入数字文本时，convertIterator 在遍历时执行转换。这里两个结果按整数相加，输入错误也应在消费时处理。"
 keywords: ["Cobble", "Java 17", "基础工具", "集合", "转换遍历结果", "cobble-lang", "CollectionUtils", "iterator", "convertIterator", "next"]
 ---

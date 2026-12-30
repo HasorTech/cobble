@@ -78,6 +78,30 @@ System.out.println(proxy.find(12));`,
             {to: '/docs/guides/method-interception', label: translate({id: 'cobble.guide.method-interception', message: '方法拦截'})},
         ],
     },
+    {
+        name: 'cobble-schema',
+        section: '/docs/category/schema',
+        label: translate({id: 'cobble.schema.label', message: '数据结构'}),
+        summary: translate({id: 'cobble.schema', message: '构建结构模型，遍历数据，填充默认值、裁剪字段和校验数据。'}),
+        title: translate({id: 'cobble.schema.title', message: '定位不合格的订单数量'}),
+        code: `var schema = JsonSchemaProvider.read("""
+    {"type":"array",
+     "items":{"minimum":1}}
+    """);
+var check = ValidateProcessor.validate();
+var result = JsonTraverser.of(schema)
+    .visit("[3,0,2]", check);
+var error = result.firstError();
+if (error != null) {
+    System.out.println(error.path());
+}`,
+        output: '/1',
+        guides: [
+            {to: '/docs/guides/schema-quickstart', label: translate({id: 'cobble.guide.schema-quickstart', message: '校验 JSON'})},
+            {to: '/docs/category/schema-construction', label: translate({id: 'cobble.guide.schema-construction', message: '构建结构'})},
+            {to: '/docs/guides/schema-clean', label: translate({id: 'cobble.guide.schema-clean', message: '组合处理器'})},
+        ],
+    },
 ];
 
 function Examples() {
@@ -123,7 +147,7 @@ function Examples() {
 export default function Home() {
     const mascot = useBaseUrl('/img/projects/cobble.svg');
     const title = translate({id: 'cobble.home.title', message: 'Java 基础工具库'});
-    const description = translate({id: 'cobble.home.description', message: '从日常数据处理到配置读取、资源加载和动态代理，让应用开发和框架设计更简单。'});
+    const description = translate({id: 'cobble.home.description', message: '处理数据、读取配置、加载资源、创建动态代理，还能定义数据结构并校验输入。'});
     return <Layout title={title} description={description}>
         <main className={styles.home}>
             <header className={styles.hero}>

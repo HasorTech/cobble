@@ -1,8 +1,7 @@
 ---
 slug: /guides/properties
 sidebar_position: 2
-title: "Properties 配置文件的点分键"
-sidebar_label: "Properties"
+title: "点分键配置"
 description: "通过邮件服务示例学习 Properties 的点分路径，用 getString 读取完整键，再用 getNode 和 getSubValue 查询同一层下的端口。"
 keywords: ["Cobble", "Java 17", "配置文件", "Properties", "cobble-settings", "DefaultSettings", "StreamType", "getNode", "getSubValue", "PropertiesSettingsReader", "readSetting"]
 ---
@@ -60,4 +59,4 @@ smtp.example.org
 ## 延伸阅读 {#related}
 
 - [配置取值](../setting-values.md)
-- [配置节点](../structure/setting-nodes.md)
+- [遍历配置节点](../structure/setting-nodes.md)

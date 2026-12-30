@@ -1,8 +1,7 @@
 ---
 slug: /guides/i18n-check
 sidebar_position: 8
-title: "完整性检查 · checkDifference"
-sidebar_label: "完整性检查"
+title: "检查翻译缺失"
 description: "用 I18nUtils.checkDifference 比较基础文件和目标语言文件，复现漏译警告，区分缺失键、空译文和多余键，了解检查范围。"
 keywords: ["Cobble", "Java 17", "国际化 (I18n)", "完整性检查", "cobble-lang", "I18nUtils", "checkDifference", "LoggerFactory", "properties"]
 ---
@@ -77,4 +76,4 @@ Cancel
 ## 延伸阅读 {#related}
 
 - [资源文件](i18n-files.md)
-- [语言切换](i18n-locale.md)
+- [切换消息语言](i18n-locale.md)

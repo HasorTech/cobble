@@ -1,8 +1,7 @@
 ---
 slug: /guides/base64-stream
 sidebar_position: 4
-title: "流式 Base64 · Base64InputStream"
-sidebar_label: "流式 Base64"
+title: "流式编解码"
 description: "Cobble Base64InputStream · 分段写入时把数据交给同一个 Base64OutputStream。最后调用 finish 处理不足三字节的尾部，再用输入流还原。"
 keywords: ["Cobble", "Java 17", "编解码", "文本编码", "流式 Base64", "cobble-lang", "Base64InputStream", "Base64OutputStream", "write", "finish", "编码计数和回放"]
 ---
@@ -120,6 +119,6 @@ mvn -q compile exec:java -Dexec.mainClass=ReplayBase64
 
 ## 延伸阅读 {#related}
 
-- [Base64 编解码](codecs.md)
-- [十六进制编解码](hex.md)
-- [位操作](bits.md)
+- [二进制转文本](codecs.md)
+- [十六进制转换](hex.md)
+- [位掩码判断](bits.md)

@@ -2,7 +2,6 @@
 slug: /category/getting-started
 sidebar_position: 1
 title: "快速入门"
-sidebar_label: "快速入门"
 description: "Cobble 是面向 Java 17 的模块化工具库。按任务选择依赖，在一个最小 Maven 工程中运行示例，或从类名直接定位用法。"
 keywords: ["Cobble", "Java 17", "快速入门", "Maven", "Gradle", "pom.xml", "cobble-settings"]
 ---
@@ -13,11 +12,11 @@ import GuideTopics from '@site/src/components/GuideTopics';
 
 ## 先选模块 {#modules}
 
-处理数据用[基础工具](../lang/index.md)，读取配置用[配置文件](../settings/index.md)，查找资源用[加载器](../loader/index.md)，增强方法用[动态代理](../dynamic/index.md)。多个模块可以一起使用。
+处理数据用[基础工具](../lang/index.md)，读取配置用[配置文件](../settings/index.md)，查找资源用[加载器](../loader/index.md)，增强方法用[动态代理](../dynamic/index.md)，建模和校验用[数据结构](../schema/index.md)。多个模块可以一起使用。
 
 ## 创建 Maven 示例工程 {#project}
 
-准备 JDK 17 和 Maven 3.9。在空目录中创建 `pom.xml`。下面的完整工程可直接运行[配置文件快速入门](../settings/quickstart.md)。运行其他模块的示例时，将 `dependencies` 中的依赖替换为该模块首页提供的 Maven 片段。
+准备 JDK 17 和 Maven 3.9。在空目录中创建 `pom.xml`。下面的完整工程可直接运行[读取配置文件](../settings/quickstart.md)。运行其他模块的示例时，将 `dependencies` 中的依赖替换为该模块首页提供的 Maven 片段。
 
 ```xml
 <project xmlns="http://maven.apache.org/POM/4.0.0">

@@ -1,8 +1,7 @@
 ---
 slug: /guides/line-end
 sidebar_position: 9
-title: "去除行尾 · StringUtils"
-sidebar_label: "去除行尾"
+title: "去除行尾"
 description: "逐行处理日志时，chomp 只去掉末尾的一组换行符。chop 还会删除普通末字符，适合明确要去掉最后一个字符的场合。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "字符串", "去除行尾", "StringUtils", "chomp", "chop"]
 ---

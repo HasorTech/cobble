@@ -1,8 +1,7 @@
 ---
 slug: /guides/case
 sidebar_position: 10
-title: "转换命名风格 · StringUtils"
-sidebar_label: "转换命名风格"
+title: "转换命名风格"
 description: "Cobble StringUtils · 数据库列名 order_id 可以用 lineToHump 转成 Java 属性名。将结果再交给 humpToLine，检查映射能否往返。"
 keywords: ["Cobble", "Java 17", "基础工具", "字符串", "转换命名风格", "cobble-lang", "StringUtils", "lineToHump", "humpToLine"]
 ---
@@ -52,5 +51,5 @@ order_id
 ## 延伸阅读 {#related}
 
 - [清理空白](trim.md)
-- [判断空白字符串](strings.md)
+- [判断空白](strings.md)
 - [判断字符类型](chars.md)

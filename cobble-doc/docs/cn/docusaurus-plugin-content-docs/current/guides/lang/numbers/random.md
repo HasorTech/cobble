@@ -1,8 +1,7 @@
 ---
 slug: /guides/random
 sidebar_position: 10
-title: "生成随机数 · RandomUtils"
-sidebar_label: "生成随机数"
+title: "生成随机数"
 description: "用 RandomUtils 生成整数、字节数组和十进制数。通过边界、数组长度和小数位上限验证随机结果，并说明尾零对 scale 的影响。"
 keywords: ["Cobble", "Java 17", "基础工具", "数值", "生成随机数", "cobble-lang", "RandomUtils", "nextInt", "随机样本的约束", "nextBoolean", "nextLong"]
 ---
@@ -103,6 +102,6 @@ true
 
 ## 延伸阅读 {#related}
 
-- [按权重抽取](ratio.md)
+- [加权抽取](ratio.md)
 - [判断数字文本](numcheck.md)
-- [创建数值对象](numparse.md)
+- [解析数值](numparse.md)

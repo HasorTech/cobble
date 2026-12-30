@@ -2,7 +2,6 @@
 slug: /category/extensions
 sidebar_position: 5
 title: "类型扩展"
-sidebar_label: "类型扩展"
 description: "在生成的类型上添加接口和 JavaBean 属性，或使用动态属性监听器观察值的变化。"
 keywords: ["Cobble", "Java", "类型扩展", "JavaBean", "NotifyDynamicProperty", "ProxyFactory", "DynamicConfig", "ReadWriteType"]
 omitLead: true

@@ -1,8 +1,7 @@
 ---
 slug: /guides/files
 sidebar_position: 2
-title: "遍历目录 · FileUtils"
-sidebar_label: "遍历目录"
+title: "遍历目录"
 description: "Cobble FileUtils · 遍历目录时用 WalkFilter 挑出 XML 文件。这里从临时目录向下查找，只打印文件名，最后清除示例目录。"
 keywords: ["Cobble", "Java 17", "基础工具", "文件", "遍历目录", "cobble-lang", "FileUtils", "walk", "按目录过滤", "WalkFilter", "createTempDirectory", "createDirectory"]
 ---

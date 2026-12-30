@@ -1,8 +1,7 @@
 ---
 slug: /guides/xml-hooks
 sidebar_position: 3
-title: "注册元素回调 · XmlParserKit"
-sidebar_label: "注册元素回调"
+title: "注册元素回调"
 description: "开发版示例。Cobble XmlParserKit · 把元素回调限定在 /r/id 路径。开始和结束事件成对到达，同级的 other 元素不会触发这组回调。"
 keywords: ["Cobble", "Java 17", "基础工具", "XML", "解析扩展", "注册元素回调", "cobble-lang", "XmlElementHook", "XmlParserKit", "XmlParserKitManager", "XmlStackDecorator", "EndElementEvent", "StartElementEvent", "XmlReader", "regeditHook", "regeditKit", "reader", "文档边界和属性事件", "XmlAttributeHook", "XmlDocumentHook", "getVersion", "getEncoding"]
 ---
@@ -192,6 +191,6 @@ mvn -q compile exec:java -Dexec.mainClass=DocumentEvents
 
 ## 延伸阅读 {#related}
 
-- [按命名空间解析](xml-namespace.md)
+- [命名空间解析](xml-namespace.md)
 - [逐个读取元素](xml-stream.md)
-- [写出 XML](xml-write.md)
+- [写出文档](xml-write.md)

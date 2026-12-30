@@ -1,8 +1,7 @@
 ---
 slug: /guides/bool-output
 sidebar_position: 5
-title: "布尔值输出格式 · BooleanUtils"
-sidebar_label: "布尔值输出格式"
+title: "布尔值输出"
 description: "导出配置时可以把布尔值写成开关、是非或数值标志。先决定 null 应使用的默认值，避免混淆未提供和显式关闭。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "类型转换", "布尔值输出格式", "BooleanUtils", "toBooleanDefaultIfNull", "toStringOnOff", "toStringYesNo", "toInteger", "negate", "布尔值映射", "toIntegerObject"]
 ---

@@ -1,8 +1,7 @@
 ---
 slug: /guides/tree
 sidebar_position: 5
-title: "构建树形结构 · CollectionUtils"
-sidebar_label: "构建树形结构"
+title: "构建树形结构"
 description: "Cobble CollectionUtils · 从扁平菜单构建树时，子项的 parent 必须能匹配父项的 id。toTree 会写入 children 字段，因此节点使用可修改的 Map。"
 keywords: ["Cobble", "Java 17", "基础工具", "集合", "构建树形结构", "cobble-lang", "CollectionUtils", "toTree", "size", "put", "get"]
 ---

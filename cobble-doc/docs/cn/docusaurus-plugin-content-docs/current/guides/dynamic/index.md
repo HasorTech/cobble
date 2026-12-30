@@ -4,14 +4,13 @@ sidebar_position: 5
 sidebar_custom_props:
   artifact: cobble-dynamic
 title: "动态代理"
-sidebar_label: "动态代理"
 description: "cobble-dynamic 可以为接口提供实现、包装已有对象或批量创建代理。通过方法拦截和类型扩展，为业务对象添加行为或属性。"
 keywords: ["Cobble", "Java 17", "动态代理", "Maven", "Gradle", "cobble-dynamic", "Proxy", "ProxyFactory", "MethodInterceptor"]
 ---
 
 import GuideTopics from '@site/src/components/GuideTopics';
 
-只有接口或父类时，从[动态代理](proxy-class.md)开始。已有初始化好的实例时，用[对象代理](dynamic-proxy.md)保留其状态。多个实例共用一套规则时，用[代理工厂](proxy-factory.md)。创建完成后，再用[方法拦截](method-interception.md)控制哪些调用进入拦截器链。
+只有接口或父类时，从[生成代理类](proxy-class.md)开始。已有初始化好的实例时，用[对象代理](dynamic-proxy.md)保留其状态。多个实例共用一套规则时，用[代理工厂](proxy-factory.md)。创建完成后，再用[方法拦截](method-interception.md)控制哪些调用进入拦截器链。
 
 ## 引入依赖 {#dependency}
 

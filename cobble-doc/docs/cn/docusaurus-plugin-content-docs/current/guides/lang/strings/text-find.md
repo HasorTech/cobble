@@ -1,8 +1,7 @@
 ---
 slug: /guides/text-find
 sidebar_position: 7
-title: "查找字符位置 · StringUtils"
-sidebar_label: "查找字符位置"
+title: "查找字符位置"
 description: "从路径中取出文件名时用 lastIndexOf 找到最后一个斜杠。第一个分隔符和匹配总数则分别由 indexOf 和 countMatches 返回。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "字符串", "查找字符位置", "StringUtils", "indexOf", "lastIndexOf", "countMatches", "分隔符和搜索方向", "contains", "containsIgnoreCase"]
 ---

@@ -1,8 +1,7 @@
 ---
 slug: /guides/replace
 sidebar_position: 22
-title: "批量替换文本 · StringUtils"
-sidebar_label: "批量替换文本"
+title: "批量替换文本"
 description: "Cobble StringUtils · 只改第一次命中用 replaceOnce。replaceEach 按数组下标配对规则，在同一轮中生成的 B 不会再变成 C。"
 keywords: ["Cobble", "Java 17", "基础工具", "字符串", "批量替换文本", "cobble-lang", "StringUtils", "replaceOnce", "replaceEach", "替换次序", "replaceChars", "replace"]
 ---
@@ -85,5 +84,5 @@ replaceOnce 只处理第一次匹配。replaceEach 同轮生成的文本不再�
 ## 延伸阅读 {#related}
 
 - [通配符匹配](match.md)
-- [判断空白字符串](strings.md)
+- [判断空白](strings.md)
 - [判断字符类型](chars.md)

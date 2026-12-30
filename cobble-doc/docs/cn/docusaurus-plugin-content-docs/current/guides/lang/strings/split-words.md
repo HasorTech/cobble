@@ -1,8 +1,7 @@
 ---
 slug: /guides/split-words
 sidebar_position: 16
-title: "按字符类型切词 · StringUtils"
-sidebar_label: "按字符类型切词"
+title: "字符分类切词"
 description: "从 Java 名称提取单词时，splitByCharacterTypeCamelCase 会把连续大写字母结尾处的新词首字母交给下一个词，数字单独成组。"
 keywords: ["Cobble", "Java 17", "cobble-lang", "字符串", "按字符类型切词", "StringUtils", "splitByCharacterType", "splitByCharacterTypeCamelCase"]
 ---

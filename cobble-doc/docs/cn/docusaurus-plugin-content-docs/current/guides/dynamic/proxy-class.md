@@ -1,8 +1,7 @@
 ---
 slug: /guides/proxy-class
 sidebar_position: 1
-title: "动态代理 · 接口实现和子类生成"
-sidebar_label: "动态代理"
+title: "生成代理类"
 description: "没有现成对象时，用 InvocationHandler 为 Orders 接口提供实现，或用 Proxy.newProxyClass 生成可实例化的子类。比较直接取得代理实例与通过构造方法创建对象。"
 keywords: ["Cobble", "Java 17", "cobble-dynamic", "动态代理", "InvocationHandler", "Proxy.newProxyInstance", "Proxy.newProxyClass", "Class.asSubclass", "getConstructor", "Proxy", "newProxyInstance"]
 ---
