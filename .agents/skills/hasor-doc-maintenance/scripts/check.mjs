@@ -16,8 +16,10 @@ const json = file => JSON.parse(read(file));
 const english = new Map();
 const errors = [];
 const review = [];
+const requireSite = createRequire(resolve('package.json'));
 if (!blog) {
-    const sidebars = createRequire(resolve('package.json'))('./sidebars.js');
+    const [, {docs}] = requireSite('./docusaurus.config.js').presets.find(([name]) => name === 'classic');
+    const sidebars = requireSite(docs.sidebarPath);
     const roots = new Set();
     for (const [name, items] of Object.entries(sidebars)) {
         assert(items.length, name);
@@ -131,7 +133,6 @@ async function checkReleases(root) {
     }
 }
 
-const requireSite = createRequire(resolve('package.json'));
 const siteId = blog ? 'www' : product.replace(/-doc$/, '');
 const {relatedGuides} = requireSite('./hasor-tech/seo/related');
 async function recommendations(text, locale, file) {
@@ -179,6 +180,10 @@ const navigation = new Map();
 const untranslated = new Set();
 function checkNavigation($, mount, route, language) {
     const links = [];
+    const current = $('aside a.menu__link--active').last();
+    if (!current.length || current.text().trim() !== $('article h1').text().trim()) {
+        errors.push('Sidebar and article titles differ at ' + mount + route);
+    }
     for (const link of $('aside .menu__link, .pagination-nav a')) {
         const item = $(link);
         const href = item.attr('href') ?? '';

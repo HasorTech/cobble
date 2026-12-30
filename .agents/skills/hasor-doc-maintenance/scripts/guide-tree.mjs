@@ -23,7 +23,7 @@ export function guideTree(locale) {
             assert(depth < 3 || !category, 'Fourth level under ' + path);
             const data = readFileSync(file, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/);
             assert(data, file);
-            const {slug, sidebar_label: label, sidebar_position: position, sidebar_custom_props: props} = yaml.load(data[1]);
+            const {slug, title: label, sidebar_position: position, sidebar_custom_props: props} = yaml.load(data[1]);
             assert(label && Number.isInteger(position) && position > 0 && !positions.has(position), file);
             positions.add(position);
             assert(slug?.startsWith(category ? '/category/' : '/guides/'), file);

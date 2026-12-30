@@ -72,9 +72,9 @@ python3 -B "$skill/guide_runner.py" "$source" "$expected" \
   --main "$main" --prefix "$package" --classpath "$classpath"
 ```
 
-产品站的 `sidebars.js` 只声明自动生成的根目录。新增页面时同步维护两种语言的目录和排序。DataQL 和 Dataway 在同一站点检查两个文档目录，dbVisitor 另查 drivers 和 features。没有导读的分组可用 `_category_.json`，有导读的新分类使用 `index.md`。没有导读的英文分组名在英文插件目录的 `current.json` 中翻译。检查脚本对比中英文页面的侧栏层级、顺序和上下页目标，并报告英文分类中残留的中文。移动页面后核对首页、跨站链接、搜索、llms.txt 和统一 MCP 的引用。
+产品站的侧栏配置只声明自动生成的根目录。新增页面时同步维护两种语言的目录和排序。DataQL 和 Dataway 在同一站点检查两个文档目录，dbVisitor 另查 drivers 和 features。没有导读的分组可用 `_category_.json`，有导读的新分类使用 `index.md`。没有导读的英文分组名在英文插件目录的 `current.json` 中翻译。检查脚本对比中英文页面的侧栏层级、顺序和上下页目标，并报告英文分类中残留的中文。移动页面后核对首页、跨站链接、搜索、llms.txt 和统一 MCP 的引用。
 
-Cobble 的指南由 `guides/` 自动生成。目录名不带数字，分类首页为 `index.md`。维护双语页面时同步核对 `sidebar_position`、`slug` 和相对链接，标签从各自的 `sidebar_label` 读取。保持前两级编号、三级无编号。模块入口的 `sidebar_custom_props.artifact` 决定示例依赖。`guide-tree.mjs` 从文件元数据推导预期导航，移动页面后对比新旧构建的实际 URL、侧栏顺序和锚点。
+Cobble 的 `sidebars.json` 只指定 `guides/` 和 `releases/` 两个自动扫描目录。指南目录名不带数字，分类首页为 `index.md`。侧栏和文章共用 `title`，省略 `sidebar_label` 和正文一级标题。维护双语页面时同步核对 `sidebar_position`、`slug` 和相对链接。前两级编号由样式生成，三级无编号。模块入口的 `sidebar_custom_props.artifact` 决定示例依赖。`guide-tree.mjs` 从文件元数据推导预期导航，移动页面后对比新旧构建的实际 URL、侧栏顺序和锚点。
 
 Cobble 一级页集中介绍模块、依赖和阅读路径。二级导读按能力分组，以类名引导到三级页或小节。同一类可跨组，重载可合并讲解，每个完整签名只在一处方法表登记。开发版依赖集中在模块首页的 `#development`，示例通过首段代码前或对应二级小节内的链接选择开发版。本地依赖仓库可用 `MAVEN_REPO_LOCAL` 指定。
 
