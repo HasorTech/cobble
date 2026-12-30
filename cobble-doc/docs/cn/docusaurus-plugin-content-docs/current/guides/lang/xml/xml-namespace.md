@@ -2,13 +2,11 @@
 slug: /guides/xml-namespace
 sidebar_position: 4
 title: "命名空间解析"
-description: "开发版示例。Cobble XmlParserKit · 两个元素都叫 id 时，用命名空间 URI 分配解析器。前缀只在输入中标识绑定，回调按 URI 区分同名内容。"
+description: "Cobble XmlParserKit · 两个元素都叫 id 时，用命名空间 URI 分配解析器。前缀只在输入中标识绑定，回调按 URI 区分同名内容。"
 keywords: ["Cobble", "Java 17", "基础工具", "XML", "解析扩展", "按命名空间解析", "cobble-lang", "XmlParserKit", "XmlParserKitManager", "XmlTextHook", "XmlReader", "regeditHook", "getText", "regeditKit", "reader", "命名空间和元素配对", "XmlElementHook", "setContext", "局部变量作用域", "XmlStackDecorator"]
 ---
 
-## 运行开发版示例 {#example}
-
-本例需要[开发版依赖](../index.md#development)。
+## 运行示例 {#example}
 
 保存为 `src/main/java/XmlNamespaceDemo.java`。
 
@@ -167,31 +165,31 @@ mvn -q compile exec:java -Dexec.mainClass=StackFrames
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `XmlParserKitManager.beginAccept()`（仅开发版） | — | `void` |
-| `XmlParserKitManager.endAccept()`（仅开发版） | — | `void` |
-| `XmlParserKitManager.getContext()`（仅开发版） | — | `Object` |
-| `XmlParserKitManager.getNamespace()`（仅开发版） | — | `Set<String>` |
-| `XmlParserKitManager.getXmlNamespaceParser(String)`（仅开发版） | `namespace` | `List<XmlNamespaceParser>` |
-| `XmlParserKitManager.isRegeditKit(String, XmlNamespaceParser)`（仅开发版） | `namespace, kit` | `boolean` |
-| `XmlParserKitManager.regeditKit(String, XmlNamespaceParser)`（仅开发版） | `namespace, kit` | `void` |
-| `XmlParserKitManager.sendEvent(XmlStreamEvent)`（仅开发版） | `event` | `void` |
-| `XmlParserKitManager.setContext(Object)`（仅开发版） | `context` | `void` |
-| `XmlParserKitManager.unRegeditKit(String, XmlNamespaceParser)`（仅开发版） | `namespace, kit` | `void` |
+| `XmlParserKitManager.beginAccept()` | — | `void` |
+| `XmlParserKitManager.endAccept()` | — | `void` |
+| `XmlParserKitManager.getContext()` | — | `Object` |
+| `XmlParserKitManager.getNamespace()` | — | `Set<String>` |
+| `XmlParserKitManager.getXmlNamespaceParser(String)` | `namespace` | `List<XmlNamespaceParser>` |
+| `XmlParserKitManager.isRegeditKit(String, XmlNamespaceParser)` | `namespace, kit` | `boolean` |
+| `XmlParserKitManager.regeditKit(String, XmlNamespaceParser)` | `namespace, kit` | `void` |
+| `XmlParserKitManager.sendEvent(XmlStreamEvent)` | `event` | `void` |
+| `XmlParserKitManager.setContext(Object)` | `context` | `void` |
+| `XmlParserKitManager.unRegeditKit(String, XmlNamespaceParser)` | `namespace, kit` | `void` |
 
 `net.hasor.cobble.io.xml.XmlNamespaceParser`
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `XmlNamespaceParser.beginAccept()`（仅开发版） | — | `void` |
-| `XmlNamespaceParser.endAccept()`（仅开发版） | — | `void` |
-| `XmlNamespaceParser.sendEvent(XmlStackDecorator<Object>, String, XmlStreamEvent)`（仅开发版） | `context, xpath, event` | `void` |
+| `XmlNamespaceParser.beginAccept()` | — | `void` |
+| `XmlNamespaceParser.endAccept()` | — | `void` |
+| `XmlNamespaceParser.sendEvent(XmlStackDecorator<Object>, String, XmlStreamEvent)` | `context, xpath, event` | `void` |
 
 `net.hasor.cobble.io.xml.NameSpace`
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `NameSpace.getUri()`（仅开发版） | — | `String` |
-| `NameSpace.getXpath()`（仅开发版） | — | `String` |
+| `NameSpace.getUri()` | — | `String` |
+| `NameSpace.getXpath()` | — | `String` |
 
 ## 延伸阅读 {#related}
 

@@ -147,7 +147,7 @@ api/id.txt
 
 ## 按 SPI 服务名导入 {#service-imports}
 
-本节使用[开发版依赖](../index.md#development)。在 META-INF/services 下写入两条相同声明，验证注释过滤和提供者去重。服务扫描返回类名，导出导入只建立资源规则，不会实例化提供者。
+在 META-INF/services 下写入两条相同声明，验证注释过滤和提供者去重。服务扫描返回类名，导出导入只建立资源规则，不会实例化提供者。
 
 保存为 `src/main/java/ServiceImports.java`。
 
@@ -262,24 +262,24 @@ mvn -q compile exec:java -Dexec.mainClass=ServiceImports
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `ResourceLoader.scanServices(String)`（仅开发版） | `servicePrefix` | `Map<String, Set<String>>` |
+| `ResourceLoader.scanServices(String)` | `servicePrefix` | `Map<String, Set<String>>` |
 
 `net.hasor.cobble.loader.AbstractResourceLoader`
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `AbstractResourceLoader.scanServices(String)`（仅开发版） | `servicePrefix` | `Map<String, Set<String>>` |
+| `AbstractResourceLoader.scanServices(String)` | `servicePrefix` | `Map<String, Set<String>>` |
 
 `net.hasor.cobble.loader.providers.ExportResourceLoader`
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `ExportResourceLoader.exportServices(String)`（仅开发版） | `servicePrefix` | `boolean` |
+| `ExportResourceLoader.exportServices(String)` | `servicePrefix` | `boolean` |
 
 `net.hasor.cobble.loader.providers.ImportResourceLoader`
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `ImportResourceLoader.importServices(String, ResourceLoader)`（仅开发版） | `servicePrefix, loader` | `boolean` |
+| `ImportResourceLoader.importServices(String, ResourceLoader)` | `servicePrefix, loader` | `boolean` |
 
 **延伸阅读**　[资源扫描](../scan-match.md) · [类隔离](../class-isolation.md)

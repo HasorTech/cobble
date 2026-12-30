@@ -2,13 +2,11 @@
 slug: /guides/event-topics
 sidebar_position: 2
 title: "主题派发模式"
-description: "开发版示例。有顺序依赖的订单事件可使用 serialTopic。对照普通主题的派发模式，再等待两次发布完成，观察监听器收到的顺序。"
+description: "有顺序依赖的订单事件可使用 serialTopic。对照普通主题的派发模式，再等待两次发布完成，观察监听器收到的顺序。"
 keywords: ["Cobble", "Java 17", "事件总线", "事件派发", "选择主题派发模式", "cobble-lang", "EventBus", "topic", "serialTopic", "getMode", "subscribe", "Topic", "publish", "主题和订阅生命周期", "BusContext", "ConsumeStatus"]
 ---
 
-## 运行开发版示例 {#example}
-
-本例需要[开发版依赖](../index.md#development)。
+## 运行示例 {#example}
 
 保存为 `src/main/java/EventTopicsDemo.java`。
 
@@ -106,38 +104,38 @@ mvn -q compile exec:java -Dexec.mainClass=TopicLifetime
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `BusContext.containsTopic(String)`（仅开发版） | `name` | `boolean` |
-| `BusContext.serialTopic(String, Class<T>, int)`（仅开发版） | `name, type, queueCapacity` | `Topic<T>` |
-| `BusContext.topic(String, Class<T>)`（仅开发版） | `name, type` | `Topic<T>` |
-| `BusContext.topic(String, Class<T>, TopicMode)`（仅开发版） | `name, type, mode` | `Topic<T>` |
+| `BusContext.containsTopic(String)` | `name` | `boolean` |
+| `BusContext.serialTopic(String, Class<T>, int)` | `name, type, queueCapacity` | `Topic<T>` |
+| `BusContext.topic(String, Class<T>)` | `name, type` | `Topic<T>` |
+| `BusContext.topic(String, Class<T>, TopicMode)` | `name, type, mode` | `Topic<T>` |
 
 `net.hasor.cobble.bus.EventBus`
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `EventBus.global()`（仅开发版） | — | `EventBus` |
+| `EventBus.global()` | — | `EventBus` |
 
 ### 主题模式 {#api-topic-modes}
 
-选择普通或串行派发后，通过主题查看模式、名称和消息类型。串行主题还要设置队列容量。
+选择普通或串行派发后，通过主题查看模式、名称和消息类型。使用 `serialTopic` 可限制排队的消息数，正在派发的消息不占排队容量。
 
 `net.hasor.cobble.bus.EventBus`
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `EventBus.containsTopic(String)`（仅开发版） | `name` | `boolean` |
-| `EventBus.serialTopic(String, Class<T>, int)`（仅开发版） | `name, type, queueCapacity` | `Topic<T>` |
-| `EventBus.topic(String, Class<T>)`（仅开发版） | `name, type` | `Topic<T>` |
-| `EventBus.topic(String, Class<T>, TopicMode)`（仅开发版） | `name, type, mode` | `Topic<T>` |
+| `EventBus.containsTopic(String)` | `name` | `boolean` |
+| `EventBus.serialTopic(String, Class<T>, int)` | `name, type, queueCapacity` | `Topic<T>` |
+| `EventBus.topic(String, Class<T>)` | `name, type` | `Topic<T>` |
+| `EventBus.topic(String, Class<T>, TopicMode)` | `name, type, mode` | `Topic<T>` |
 
 `net.hasor.cobble.bus.Topic`
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `Topic.getMode()`（仅开发版） | — | `TopicMode` |
-| `Topic.getName()`（仅开发版） | — | `String` |
-| `Topic.getType()`（仅开发版） | — | `Class<T>` |
-| `Topic.publish(T)`（仅开发版） | `message` | `Future<Void>` |
+| `Topic.getMode()` | — | `TopicMode` |
+| `Topic.getName()` | — | `String` |
+| `Topic.getType()` | — | `Class<T>` |
+| `Topic.publish(T)` | `message` | `Future<Void>` |
 
 ## 延伸阅读 {#related}
 

@@ -217,7 +217,7 @@ The db/ entry is a directory. An embedded JAR file also has archive storage requ
 
 ## Resolve the archive behind an entry URL {#archive-urls}
 
-This section uses the [development build](../index.md#development). Build an entry URL for app.jar and resolve the root archive through its handler. Protocol registration changes JVM-wide settings. Run this example in its own process.
+Build an entry URL for app.jar and resolve the root archive through its handler. Protocol registration changes JVM-wide settings. Run this example in its own process.
 
 Save as `src/main/java/ArchiveUrls.java`.
 
@@ -379,7 +379,7 @@ Combine a root URL and entry. HandlerProvider selects a handler by protocol. Res
 | Signature | Parameters | Returns |
 | --- | --- | --- |
 | `JarFile.registerUrlProtocolHandler()` | `—` | `void` |
-| `JarFile.getEntryUrl(URL, ZipEntry)` (development only) | `jarRoot, entry` | `URL` |
+| `JarFile.getEntryUrl(URL, ZipEntry)` | `jarRoot, entry` | `URL` |
 
 `net.hasor.cobble.loader.jar.Handler`
 

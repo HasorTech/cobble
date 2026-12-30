@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hasor Release Notes"
+  short_description: "按统一格式编写和校验各产品中英文发布页的主要看点与更新内容"
+  default_prompt: "使用 $hasor-release-notes 核对版本差异，按统一格式编写并验证中英文发布说明。"

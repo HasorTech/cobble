@@ -7,9 +7,7 @@ description: "Inspect document, element and text events with XmlReader. Skip sub
 keywords: ["Cobble", "Java 17", "Basic utilities", "XML", "Streaming", "Read XML elements", "cobble-lang", "XmlAccept", "XmlReader", "XmlStreamEvent", "reader", "Skipping subtrees and reading leaves", "StartElementEvent", "setIgnoreComment", "setIgnoreSpace"]
 ---
 
-## Run the preview example {#example}
-
-This example requires the [development build](../index.md#development).
+## Run the example {#example}
 
 Save the class as `src/main/java/XmlStreamDemo.java`.
 
@@ -122,34 +120,34 @@ Set whitespace and comment handling before reading. Initialize the consumer, pro
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `XmlStreamEvent.getCurrentElement()` (development only) | — | `QName` |
-| `XmlStreamEvent.getLocation()` (development only) | — | `Location` |
-| `XmlStreamEvent.getNamespaceContext()` (development only) | — | `NamespaceContext` |
-| `XmlStreamEvent.getReader()` (development only) | — | `XMLStreamReader` |
-| `XmlStreamEvent.getXpath()` (development only) | — | `String` |
-| `XmlStreamEvent.isPartner(XmlStreamEvent)` (development only) | `e` | `boolean` |
-| `XmlStreamEvent.isPublicEvent()` (development only) | — | `boolean` |
-| `XmlStreamEvent.isSkip()` (development only) | — | `boolean` |
-| `XmlStreamEvent.skip()` (development only) | — | `void` |
+| `XmlStreamEvent.getCurrentElement()` | — | `QName` |
+| `XmlStreamEvent.getLocation()` | — | `Location` |
+| `XmlStreamEvent.getNamespaceContext()` | — | `NamespaceContext` |
+| `XmlStreamEvent.getReader()` | — | `XMLStreamReader` |
+| `XmlStreamEvent.getXpath()` | — | `String` |
+| `XmlStreamEvent.isPartner(XmlStreamEvent)` | `e` | `boolean` |
+| `XmlStreamEvent.isPublicEvent()` | — | `boolean` |
+| `XmlStreamEvent.isSkip()` | — | `boolean` |
+| `XmlStreamEvent.skip()` | — | `void` |
 
 `net.hasor.cobble.io.xml.stream.XmlReader`
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `XmlReader.close()` (development only) | — | `void` |
-| `XmlReader.isIgnoreComment()` (development only) | — | `boolean` |
-| `XmlReader.isIgnoreSpace()` (development only) | — | `boolean` |
-| `XmlReader.reader(XmlAccept, String)` (development only) | `accept, ignoreXPath` | `void` |
-| `XmlReader.setIgnoreComment(boolean)` (development only) | `ignoreComment` | `void` |
-| `XmlReader.setIgnoreSpace(boolean)` (development only) | `ignoreSpace` | `void` |
+| `XmlReader.close()` | — | `void` |
+| `XmlReader.isIgnoreComment()` | — | `boolean` |
+| `XmlReader.isIgnoreSpace()` | — | `boolean` |
+| `XmlReader.reader(XmlAccept, String)` | `accept, ignoreXPath` | `void` |
+| `XmlReader.setIgnoreComment(boolean)` | `ignoreComment` | `void` |
+| `XmlReader.setIgnoreSpace(boolean)` | `ignoreSpace` | `void` |
 
 `net.hasor.cobble.io.xml.stream.XmlAccept`
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `XmlAccept.beginAccept()` (development only) | — | `void` |
-| `XmlAccept.endAccept()` (development only) | — | `void` |
-| `XmlAccept.sendEvent(XmlStreamEvent)` (development only) | `e` | `void` |
+| `XmlAccept.beginAccept()` | — | `void` |
+| `XmlAccept.endAccept()` | — | `void` |
+| `XmlAccept.sendEvent(XmlStreamEvent)` | `e` | `void` |
 
 ### Elements and attributes {#api-elements-and-attributes}
 
@@ -162,23 +160,23 @@ Inspect attributes and namespaces on start events and respect their counts when 
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `StartElementEvent.getAttributeCount()` (development only) | — | `int` |
-| `StartElementEvent.getAttributeName(int)` (development only) | `index` | `QName` |
-| `StartElementEvent.getAttributeType(String)` (development only) | `name` | `String` |
-| `StartElementEvent.getAttributeType(int)` (development only) | `index` | `String` |
-| `StartElementEvent.getAttributeValue(String)` (development only) | `name` | `String` |
-| `StartElementEvent.getAttributeValue(int)` (development only) | `index` | `String` |
-| `StartElementEvent.getElementName()` (development only) | — | `String` |
-| `StartElementEvent.getElementText()` (development only) | — | `String` |
-| `StartElementEvent.getName()` (development only) | — | `QName` |
-| `StartElementEvent.getNamespaceCount()` (development only) | — | `int` |
-| `StartElementEvent.getNamespacePrefix(int)` (development only) | `index` | `String` |
-| `StartElementEvent.getNamespaceURI()` (development only) | — | `String` |
-| `StartElementEvent.getNamespaceURI(String)` (development only) | `prefix` | `String` |
-| `StartElementEvent.getNamespaceURI(int)` (development only) | `index` | `String` |
-| `StartElementEvent.getPrefix()` (development only) | — | `String` |
-| `StartElementEvent.isPartner(XmlStreamEvent)` (development only) | `e` | `boolean` |
-| `StartElementEvent.isPublicEvent()` (development only) | — | `boolean` |
+| `StartElementEvent.getAttributeCount()` | — | `int` |
+| `StartElementEvent.getAttributeName(int)` | `index` | `QName` |
+| `StartElementEvent.getAttributeType(String)` | `name` | `String` |
+| `StartElementEvent.getAttributeType(int)` | `index` | `String` |
+| `StartElementEvent.getAttributeValue(String)` | `name` | `String` |
+| `StartElementEvent.getAttributeValue(int)` | `index` | `String` |
+| `StartElementEvent.getElementName()` | — | `String` |
+| `StartElementEvent.getElementText()` | — | `String` |
+| `StartElementEvent.getName()` | — | `QName` |
+| `StartElementEvent.getNamespaceCount()` | — | `int` |
+| `StartElementEvent.getNamespacePrefix(int)` | `index` | `String` |
+| `StartElementEvent.getNamespaceURI()` | — | `String` |
+| `StartElementEvent.getNamespaceURI(String)` | `prefix` | `String` |
+| `StartElementEvent.getNamespaceURI(int)` | `index` | `String` |
+| `StartElementEvent.getPrefix()` | — | `String` |
+| `StartElementEvent.isPartner(XmlStreamEvent)` | `e` | `boolean` |
+| `StartElementEvent.isPublicEvent()` | — | `boolean` |
 
 </details>
 
@@ -186,29 +184,29 @@ Inspect attributes and namespaces on start events and respect their counts when 
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `EndElementEvent.getElementName()` (development only) | — | `String` |
-| `EndElementEvent.getName()` (development only) | — | `QName` |
-| `EndElementEvent.getNamespaceCount()` (development only) | — | `int` |
-| `EndElementEvent.getNamespacePrefix(int)` (development only) | `index` | `String` |
-| `EndElementEvent.getNamespaceURI()` (development only) | — | `String` |
-| `EndElementEvent.getNamespaceURI(String)` (development only) | `prefix` | `String` |
-| `EndElementEvent.getNamespaceURI(int)` (development only) | `index` | `String` |
-| `EndElementEvent.getPrefix()` (development only) | — | `String` |
-| `EndElementEvent.isPartner(XmlStreamEvent)` (development only) | `e` | `boolean` |
-| `EndElementEvent.isPublicEvent()` (development only) | — | `boolean` |
+| `EndElementEvent.getElementName()` | — | `String` |
+| `EndElementEvent.getName()` | — | `QName` |
+| `EndElementEvent.getNamespaceCount()` | — | `int` |
+| `EndElementEvent.getNamespacePrefix(int)` | `index` | `String` |
+| `EndElementEvent.getNamespaceURI()` | — | `String` |
+| `EndElementEvent.getNamespaceURI(String)` | `prefix` | `String` |
+| `EndElementEvent.getNamespaceURI(int)` | `index` | `String` |
+| `EndElementEvent.getPrefix()` | — | `String` |
+| `EndElementEvent.isPartner(XmlStreamEvent)` | `e` | `boolean` |
+| `EndElementEvent.isPublicEvent()` | — | `boolean` |
 
 `net.hasor.cobble.io.xml.stream.AttributeEvent`
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `AttributeEvent.getElementEvent()` (development only) | — | `XmlStreamEvent` |
-| `AttributeEvent.getElementName()` (development only) | — | `String` |
-| `AttributeEvent.getName()` (development only) | — | `QName` |
-| `AttributeEvent.getNamespaceURI()` (development only) | — | `String` |
-| `AttributeEvent.getPrefix()` (development only) | — | `String` |
-| `AttributeEvent.getValue()` (development only) | — | `String` |
-| `AttributeEvent.isPartner(XmlStreamEvent)` (development only) | `e` | `boolean` |
-| `AttributeEvent.isPublicEvent()` (development only) | — | `boolean` |
+| `AttributeEvent.getElementEvent()` | — | `XmlStreamEvent` |
+| `AttributeEvent.getElementName()` | — | `String` |
+| `AttributeEvent.getName()` | — | `QName` |
+| `AttributeEvent.getNamespaceURI()` | — | `String` |
+| `AttributeEvent.getPrefix()` | — | `String` |
+| `AttributeEvent.getValue()` | — | `String` |
+| `AttributeEvent.isPartner(XmlStreamEvent)` | `e` | `boolean` |
+| `AttributeEvent.isPublicEvent()` | — | `boolean` |
 
 ### Document and text events {#api-document-and-text-events}
 
@@ -221,20 +219,20 @@ Read version and encoding on document start. Distinguish character data, whitesp
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `TextEvent.getOriginalText()` (development only) | — | `String` |
-| `TextEvent.getText()` (development only) | — | `String` |
-| `TextEvent.getTextCharacters()` (development only) | — | `char[]` |
-| `TextEvent.getTextCharacters(int, char[], int, int)` (development only) | `sourceStart, target, targetStart, length` | `int` |
-| `TextEvent.getTextLength()` (development only) | — | `int` |
-| `TextEvent.getTextStart()` (development only) | — | `int` |
-| `TextEvent.getTrimText()` (development only) | — | `String` |
-| `TextEvent.isCDATAEvent()` (development only) | — | `boolean` |
-| `TextEvent.isCharsEvent()` (development only) | — | `boolean` |
-| `TextEvent.isCommentEvent()` (development only) | — | `boolean` |
-| `TextEvent.isPartner(XmlStreamEvent)` (development only) | `e` | `boolean` |
-| `TextEvent.isPublicEvent()` (development only) | — | `boolean` |
-| `TextEvent.isSpaceEvent()` (development only) | — | `boolean` |
-| `TextEvent.isWhiteSpace()` (development only) | — | `boolean` |
+| `TextEvent.getOriginalText()` | — | `String` |
+| `TextEvent.getText()` | — | `String` |
+| `TextEvent.getTextCharacters()` | — | `char[]` |
+| `TextEvent.getTextCharacters(int, char[], int, int)` | `sourceStart, target, targetStart, length` | `int` |
+| `TextEvent.getTextLength()` | — | `int` |
+| `TextEvent.getTextStart()` | — | `int` |
+| `TextEvent.getTrimText()` | — | `String` |
+| `TextEvent.isCDATAEvent()` | — | `boolean` |
+| `TextEvent.isCharsEvent()` | — | `boolean` |
+| `TextEvent.isCommentEvent()` | — | `boolean` |
+| `TextEvent.isPartner(XmlStreamEvent)` | `e` | `boolean` |
+| `TextEvent.isPublicEvent()` | — | `boolean` |
+| `TextEvent.isSpaceEvent()` | — | `boolean` |
+| `TextEvent.isWhiteSpace()` | — | `boolean` |
 
 </details>
 
@@ -242,18 +240,18 @@ Read version and encoding on document start. Distinguish character data, whitesp
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `StartDocumentEvent.getCharacterEncoding()` (development only) | — | `String` |
-| `StartDocumentEvent.getEncoding()` (development only) | — | `String` |
-| `StartDocumentEvent.getVersion()` (development only) | — | `String` |
-| `StartDocumentEvent.isPartner(XmlStreamEvent)` (development only) | `e` | `boolean` |
-| `StartDocumentEvent.isPublicEvent()` (development only) | — | `boolean` |
+| `StartDocumentEvent.getCharacterEncoding()` | — | `String` |
+| `StartDocumentEvent.getEncoding()` | — | `String` |
+| `StartDocumentEvent.getVersion()` | — | `String` |
+| `StartDocumentEvent.isPartner(XmlStreamEvent)` | `e` | `boolean` |
+| `StartDocumentEvent.isPublicEvent()` | — | `boolean` |
 
 `net.hasor.cobble.io.xml.stream.EndDocumentEvent`
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `EndDocumentEvent.isPartner(XmlStreamEvent)` (development only) | `e` | `boolean` |
-| `EndDocumentEvent.isPublicEvent()` (development only) | — | `boolean` |
+| `EndDocumentEvent.isPartner(XmlStreamEvent)` | `e` | `boolean` |
+| `EndDocumentEvent.isPublicEvent()` | — | `boolean` |
 
 ## Related guides {#related}
 

@@ -6,9 +6,7 @@ description: "用 XmlReader 观察 XML 文档、元素和文本事件，按路�
 keywords: ["Cobble", "Java 17", "基础工具", "XML", "流式处理", "逐个读取元素", "cobble-lang", "XmlAccept", "XmlReader", "XmlStreamEvent", "reader", "跳过子树和读取叶子", "StartElementEvent", "setIgnoreComment", "setIgnoreSpace"]
 ---
 
-## 运行开发版示例 {#example}
-
-本例需要[开发版依赖](../index.md#development)。
+## 运行示例 {#example}
 
 保存为 `src/main/java/XmlStreamDemo.java`。
 
@@ -121,34 +119,34 @@ mvn -q compile exec:java -Dexec.mainClass=SkipBranch
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `XmlStreamEvent.getCurrentElement()`（仅开发版） | — | `QName` |
-| `XmlStreamEvent.getLocation()`（仅开发版） | — | `Location` |
-| `XmlStreamEvent.getNamespaceContext()`（仅开发版） | — | `NamespaceContext` |
-| `XmlStreamEvent.getReader()`（仅开发版） | — | `XMLStreamReader` |
-| `XmlStreamEvent.getXpath()`（仅开发版） | — | `String` |
-| `XmlStreamEvent.isPartner(XmlStreamEvent)`（仅开发版） | `e` | `boolean` |
-| `XmlStreamEvent.isPublicEvent()`（仅开发版） | — | `boolean` |
-| `XmlStreamEvent.isSkip()`（仅开发版） | — | `boolean` |
-| `XmlStreamEvent.skip()`（仅开发版） | — | `void` |
+| `XmlStreamEvent.getCurrentElement()` | — | `QName` |
+| `XmlStreamEvent.getLocation()` | — | `Location` |
+| `XmlStreamEvent.getNamespaceContext()` | — | `NamespaceContext` |
+| `XmlStreamEvent.getReader()` | — | `XMLStreamReader` |
+| `XmlStreamEvent.getXpath()` | — | `String` |
+| `XmlStreamEvent.isPartner(XmlStreamEvent)` | `e` | `boolean` |
+| `XmlStreamEvent.isPublicEvent()` | — | `boolean` |
+| `XmlStreamEvent.isSkip()` | — | `boolean` |
+| `XmlStreamEvent.skip()` | — | `void` |
 
 `net.hasor.cobble.io.xml.stream.XmlReader`
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `XmlReader.close()`（仅开发版） | — | `void` |
-| `XmlReader.isIgnoreComment()`（仅开发版） | — | `boolean` |
-| `XmlReader.isIgnoreSpace()`（仅开发版） | — | `boolean` |
-| `XmlReader.reader(XmlAccept, String)`（仅开发版） | `accept, ignoreXPath` | `void` |
-| `XmlReader.setIgnoreComment(boolean)`（仅开发版） | `ignoreComment` | `void` |
-| `XmlReader.setIgnoreSpace(boolean)`（仅开发版） | `ignoreSpace` | `void` |
+| `XmlReader.close()` | — | `void` |
+| `XmlReader.isIgnoreComment()` | — | `boolean` |
+| `XmlReader.isIgnoreSpace()` | — | `boolean` |
+| `XmlReader.reader(XmlAccept, String)` | `accept, ignoreXPath` | `void` |
+| `XmlReader.setIgnoreComment(boolean)` | `ignoreComment` | `void` |
+| `XmlReader.setIgnoreSpace(boolean)` | `ignoreSpace` | `void` |
 
 `net.hasor.cobble.io.xml.stream.XmlAccept`
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `XmlAccept.beginAccept()`（仅开发版） | — | `void` |
-| `XmlAccept.endAccept()`（仅开发版） | — | `void` |
-| `XmlAccept.sendEvent(XmlStreamEvent)`（仅开发版） | `e` | `void` |
+| `XmlAccept.beginAccept()` | — | `void` |
+| `XmlAccept.endAccept()` | — | `void` |
+| `XmlAccept.sendEvent(XmlStreamEvent)` | `e` | `void` |
 
 ### 元素和属性 {#api-elements-and-attributes}
 
@@ -161,23 +159,23 @@ mvn -q compile exec:java -Dexec.mainClass=SkipBranch
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `StartElementEvent.getAttributeCount()`（仅开发版） | — | `int` |
-| `StartElementEvent.getAttributeName(int)`（仅开发版） | `index` | `QName` |
-| `StartElementEvent.getAttributeType(String)`（仅开发版） | `name` | `String` |
-| `StartElementEvent.getAttributeType(int)`（仅开发版） | `index` | `String` |
-| `StartElementEvent.getAttributeValue(String)`（仅开发版） | `name` | `String` |
-| `StartElementEvent.getAttributeValue(int)`（仅开发版） | `index` | `String` |
-| `StartElementEvent.getElementName()`（仅开发版） | — | `String` |
-| `StartElementEvent.getElementText()`（仅开发版） | — | `String` |
-| `StartElementEvent.getName()`（仅开发版） | — | `QName` |
-| `StartElementEvent.getNamespaceCount()`（仅开发版） | — | `int` |
-| `StartElementEvent.getNamespacePrefix(int)`（仅开发版） | `index` | `String` |
-| `StartElementEvent.getNamespaceURI()`（仅开发版） | — | `String` |
-| `StartElementEvent.getNamespaceURI(String)`（仅开发版） | `prefix` | `String` |
-| `StartElementEvent.getNamespaceURI(int)`（仅开发版） | `index` | `String` |
-| `StartElementEvent.getPrefix()`（仅开发版） | — | `String` |
-| `StartElementEvent.isPartner(XmlStreamEvent)`（仅开发版） | `e` | `boolean` |
-| `StartElementEvent.isPublicEvent()`（仅开发版） | — | `boolean` |
+| `StartElementEvent.getAttributeCount()` | — | `int` |
+| `StartElementEvent.getAttributeName(int)` | `index` | `QName` |
+| `StartElementEvent.getAttributeType(String)` | `name` | `String` |
+| `StartElementEvent.getAttributeType(int)` | `index` | `String` |
+| `StartElementEvent.getAttributeValue(String)` | `name` | `String` |
+| `StartElementEvent.getAttributeValue(int)` | `index` | `String` |
+| `StartElementEvent.getElementName()` | — | `String` |
+| `StartElementEvent.getElementText()` | — | `String` |
+| `StartElementEvent.getName()` | — | `QName` |
+| `StartElementEvent.getNamespaceCount()` | — | `int` |
+| `StartElementEvent.getNamespacePrefix(int)` | `index` | `String` |
+| `StartElementEvent.getNamespaceURI()` | — | `String` |
+| `StartElementEvent.getNamespaceURI(String)` | `prefix` | `String` |
+| `StartElementEvent.getNamespaceURI(int)` | `index` | `String` |
+| `StartElementEvent.getPrefix()` | — | `String` |
+| `StartElementEvent.isPartner(XmlStreamEvent)` | `e` | `boolean` |
+| `StartElementEvent.isPublicEvent()` | — | `boolean` |
 
 </details>
 
@@ -185,29 +183,29 @@ mvn -q compile exec:java -Dexec.mainClass=SkipBranch
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `EndElementEvent.getElementName()`（仅开发版） | — | `String` |
-| `EndElementEvent.getName()`（仅开发版） | — | `QName` |
-| `EndElementEvent.getNamespaceCount()`（仅开发版） | — | `int` |
-| `EndElementEvent.getNamespacePrefix(int)`（仅开发版） | `index` | `String` |
-| `EndElementEvent.getNamespaceURI()`（仅开发版） | — | `String` |
-| `EndElementEvent.getNamespaceURI(String)`（仅开发版） | `prefix` | `String` |
-| `EndElementEvent.getNamespaceURI(int)`（仅开发版） | `index` | `String` |
-| `EndElementEvent.getPrefix()`（仅开发版） | — | `String` |
-| `EndElementEvent.isPartner(XmlStreamEvent)`（仅开发版） | `e` | `boolean` |
-| `EndElementEvent.isPublicEvent()`（仅开发版） | — | `boolean` |
+| `EndElementEvent.getElementName()` | — | `String` |
+| `EndElementEvent.getName()` | — | `QName` |
+| `EndElementEvent.getNamespaceCount()` | — | `int` |
+| `EndElementEvent.getNamespacePrefix(int)` | `index` | `String` |
+| `EndElementEvent.getNamespaceURI()` | — | `String` |
+| `EndElementEvent.getNamespaceURI(String)` | `prefix` | `String` |
+| `EndElementEvent.getNamespaceURI(int)` | `index` | `String` |
+| `EndElementEvent.getPrefix()` | — | `String` |
+| `EndElementEvent.isPartner(XmlStreamEvent)` | `e` | `boolean` |
+| `EndElementEvent.isPublicEvent()` | — | `boolean` |
 
 `net.hasor.cobble.io.xml.stream.AttributeEvent`
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `AttributeEvent.getElementEvent()`（仅开发版） | — | `XmlStreamEvent` |
-| `AttributeEvent.getElementName()`（仅开发版） | — | `String` |
-| `AttributeEvent.getName()`（仅开发版） | — | `QName` |
-| `AttributeEvent.getNamespaceURI()`（仅开发版） | — | `String` |
-| `AttributeEvent.getPrefix()`（仅开发版） | — | `String` |
-| `AttributeEvent.getValue()`（仅开发版） | — | `String` |
-| `AttributeEvent.isPartner(XmlStreamEvent)`（仅开发版） | `e` | `boolean` |
-| `AttributeEvent.isPublicEvent()`（仅开发版） | — | `boolean` |
+| `AttributeEvent.getElementEvent()` | — | `XmlStreamEvent` |
+| `AttributeEvent.getElementName()` | — | `String` |
+| `AttributeEvent.getName()` | — | `QName` |
+| `AttributeEvent.getNamespaceURI()` | — | `String` |
+| `AttributeEvent.getPrefix()` | — | `String` |
+| `AttributeEvent.getValue()` | — | `String` |
+| `AttributeEvent.isPartner(XmlStreamEvent)` | `e` | `boolean` |
+| `AttributeEvent.isPublicEvent()` | — | `boolean` |
 
 ### 文档和文本 {#api-document-and-text-events}
 
@@ -220,20 +218,20 @@ mvn -q compile exec:java -Dexec.mainClass=SkipBranch
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `TextEvent.getOriginalText()`（仅开发版） | — | `String` |
-| `TextEvent.getText()`（仅开发版） | — | `String` |
-| `TextEvent.getTextCharacters()`（仅开发版） | — | `char[]` |
-| `TextEvent.getTextCharacters(int, char[], int, int)`（仅开发版） | `sourceStart, target, targetStart, length` | `int` |
-| `TextEvent.getTextLength()`（仅开发版） | — | `int` |
-| `TextEvent.getTextStart()`（仅开发版） | — | `int` |
-| `TextEvent.getTrimText()`（仅开发版） | — | `String` |
-| `TextEvent.isCDATAEvent()`（仅开发版） | — | `boolean` |
-| `TextEvent.isCharsEvent()`（仅开发版） | — | `boolean` |
-| `TextEvent.isCommentEvent()`（仅开发版） | — | `boolean` |
-| `TextEvent.isPartner(XmlStreamEvent)`（仅开发版） | `e` | `boolean` |
-| `TextEvent.isPublicEvent()`（仅开发版） | — | `boolean` |
-| `TextEvent.isSpaceEvent()`（仅开发版） | — | `boolean` |
-| `TextEvent.isWhiteSpace()`（仅开发版） | — | `boolean` |
+| `TextEvent.getOriginalText()` | — | `String` |
+| `TextEvent.getText()` | — | `String` |
+| `TextEvent.getTextCharacters()` | — | `char[]` |
+| `TextEvent.getTextCharacters(int, char[], int, int)` | `sourceStart, target, targetStart, length` | `int` |
+| `TextEvent.getTextLength()` | — | `int` |
+| `TextEvent.getTextStart()` | — | `int` |
+| `TextEvent.getTrimText()` | — | `String` |
+| `TextEvent.isCDATAEvent()` | — | `boolean` |
+| `TextEvent.isCharsEvent()` | — | `boolean` |
+| `TextEvent.isCommentEvent()` | — | `boolean` |
+| `TextEvent.isPartner(XmlStreamEvent)` | `e` | `boolean` |
+| `TextEvent.isPublicEvent()` | — | `boolean` |
+| `TextEvent.isSpaceEvent()` | — | `boolean` |
+| `TextEvent.isWhiteSpace()` | — | `boolean` |
 
 </details>
 
@@ -241,18 +239,18 @@ mvn -q compile exec:java -Dexec.mainClass=SkipBranch
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `StartDocumentEvent.getCharacterEncoding()`（仅开发版） | — | `String` |
-| `StartDocumentEvent.getEncoding()`（仅开发版） | — | `String` |
-| `StartDocumentEvent.getVersion()`（仅开发版） | — | `String` |
-| `StartDocumentEvent.isPartner(XmlStreamEvent)`（仅开发版） | `e` | `boolean` |
-| `StartDocumentEvent.isPublicEvent()`（仅开发版） | — | `boolean` |
+| `StartDocumentEvent.getCharacterEncoding()` | — | `String` |
+| `StartDocumentEvent.getEncoding()` | — | `String` |
+| `StartDocumentEvent.getVersion()` | — | `String` |
+| `StartDocumentEvent.isPartner(XmlStreamEvent)` | `e` | `boolean` |
+| `StartDocumentEvent.isPublicEvent()` | — | `boolean` |
 
 `net.hasor.cobble.io.xml.stream.EndDocumentEvent`
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `EndDocumentEvent.isPartner(XmlStreamEvent)`（仅开发版） | `e` | `boolean` |
-| `EndDocumentEvent.isPublicEvent()`（仅开发版） | — | `boolean` |
+| `EndDocumentEvent.isPartner(XmlStreamEvent)` | `e` | `boolean` |
+| `EndDocumentEvent.isPublicEvent()` | — | `boolean` |
 
 ## 延伸阅读 {#related}
 

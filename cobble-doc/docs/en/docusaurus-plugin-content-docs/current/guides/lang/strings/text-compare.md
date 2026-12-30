@@ -41,7 +41,7 @@ The sixth character differs at zero-based index 5. One substitution is enough. F
 
 ## Option matching {#match-labels}
 
-This section requires the [development build](../index.md#development). Compare case, blank values and multiple candidates. Use `equalsAnyIgnoreCase` to check an input against allowed names.
+Compare case, blank values and multiple candidates. Use `equalsAnyIgnoreCase` to check an input against allowed names.
 
 Save as `src/main/java/MatchLabels.java`.
 
@@ -82,7 +82,7 @@ Case-insensitive comparison alone does not trim. equalsBlankIgnoreCase applies t
 | Signature | Parameters | Returns |
 | --- | --- | --- |
 | `StringUtils.equals(String, String)` | `str1, str2` | `boolean` |
-| `StringUtils.equalsAnyIgnoreCase(String, String...)` (development only) | `value, candidates` | `boolean` |
+| `StringUtils.equalsAnyIgnoreCase(String, String...)` | `value, candidates` | `boolean` |
 | `StringUtils.equalsBlankIgnoreCase(String, String)` | `str1, str2` | `boolean` |
 | `StringUtils.equalsIgnoreCase(String, String)` | `str1, str2` | `boolean` |
 

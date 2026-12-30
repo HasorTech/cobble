@@ -7,11 +7,11 @@ keywords: ["Cobble", "Java", "EventBus", "ConsumeStatus", "serialTopic", "Topic"
 omitLead: true
 ---
 
-EventBus 在应用内把事件分发给监听器。发布方只需发出事件，库存、通知等模块可以分别订阅。开发版的主题接口还支持串行派发和异步背压处理。
+EventBus 在应用内把事件分发给监听器。发布方只需发出事件，库存、通知等模块可以分别订阅。主题支持串行派发和异步背压处理。
 
 ## 工具类和用法 {#usage}
 
-- `EventBus` — 注册监听器并按事件名分发消息。[发布事件](event-bus.md)
+- `EventBus` — 按名称和消息类型获取主题，订阅并发布事件。[发布事件](event-bus.md)
 - `EventBus`、`Topic` — 创建普通或串行主题并控制事件派发顺序。[主题派发模式](event-topics.md)
 - `Topic`、`Subscription` — 管理普通订阅、一次性订阅和取消操作。[取消事件订阅](subscribe.md)
 - `Topic`、`ConsumeStatus` — 在消费方暂时无法接收时保留事件并恢复派发。[处理异步背压](event-backpressure.md)

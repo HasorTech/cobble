@@ -3,13 +3,11 @@ slug: /guides/xml-hooks
 sidebar_position: 3
 title: "Register element hooks · XmlParserKit"
 sidebar_label: "Register element hooks"
-description: "Preview · XmlParserKit · Register element callbacks specifically for /r/id. Entry and exit arrive as a pair. The sibling other element does not trigger these callbacks."
+description: "XmlParserKit · Register element callbacks specifically for /r/id. Entry and exit arrive as a pair. The sibling other element does not trigger these callbacks."
 keywords: ["Cobble", "Java 17", "Basic utilities", "XML", "Parser extensions", "Register element hooks", "cobble-lang", "XmlElementHook", "XmlParserKit", "XmlParserKitManager", "XmlStackDecorator", "EndElementEvent", "StartElementEvent", "XmlReader", "regeditHook", "regeditKit", "reader", "Document boundaries and attributes", "XmlAttributeHook", "XmlDocumentHook", "getVersion", "getEncoding"]
 ---
 
-## Run the preview example {#example}
-
-This example requires the [development build](../index.md#development).
+## Run the example {#example}
 
 Save the class as `src/main/java/XmlHooksDemo.java`.
 
@@ -137,16 +135,16 @@ Create state when entering a child and drop it on exit. Keep shared context sepa
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `XmlStackDecorator.clear()` (development only) | — | `void` |
-| `XmlStackDecorator.createStack()` (development only) | — | `void` |
-| `XmlStackDecorator.dropStack()` (development only) | — | `void` |
-| `XmlStackDecorator.entrySet()` (development only) | — | `Set<Entry<String, Object>>` |
-| `XmlStackDecorator.get(Object)` (development only) | `key` | `Object` |
-| `XmlStackDecorator.getContext()` (development only) | — | `T` |
-| `XmlStackDecorator.getNameSpace(String)` (development only) | `prefix` | `NameSpace` |
-| `XmlStackDecorator.put(String, Object)` (development only) | `key, value` | `Object` |
-| `XmlStackDecorator.remove(Object)` (development only) | `key` | `Object` |
-| `XmlStackDecorator.setContext(T)` (development only) | `context` | `void` |
+| `XmlStackDecorator.clear()` | — | `void` |
+| `XmlStackDecorator.createStack()` | — | `void` |
+| `XmlStackDecorator.dropStack()` | — | `void` |
+| `XmlStackDecorator.entrySet()` | — | `Set<Entry<String, Object>>` |
+| `XmlStackDecorator.get(Object)` | `key` | `Object` |
+| `XmlStackDecorator.getContext()` | — | `T` |
+| `XmlStackDecorator.getNameSpace(String)` | `prefix` | `NameSpace` |
+| `XmlStackDecorator.put(String, Object)` | `key, value` | `Object` |
+| `XmlStackDecorator.remove(Object)` | `key` | `Object` |
+| `XmlStackDecorator.setContext(T)` | `context` | `void` |
 
 ### Hook selection {#api-hook-selection}
 
@@ -156,39 +154,39 @@ Choose document, element, attribute or text hooks. Pair element start and end ha
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `XmlParserKit.beginAccept()` (development only) | — | `void` |
-| `XmlParserKit.endAccept()` (development only) | — | `void` |
-| `XmlParserKit.regeditHook(String, XmlParserHook)` (development only) | `xpath, hook` | `void` |
-| `XmlParserKit.regeditHook(String[], XmlParserHook)` (development only) | `xpath, hook` | `void` |
-| `XmlParserKit.sendEvent(XmlStackDecorator<Object>, String, XmlStreamEvent)` (development only) | `context, xpath, event` | `void` |
-| `XmlParserKit.unRegeditHook(String, XmlParserHook)` (development only) | `xpath, hook` | `void` |
-| `XmlParserKit.unRegeditHook(String[], XmlParserHook)` (development only) | `xpath, hook` | `void` |
+| `XmlParserKit.beginAccept()` | — | `void` |
+| `XmlParserKit.endAccept()` | — | `void` |
+| `XmlParserKit.regeditHook(String, XmlParserHook)` | `xpath, hook` | `void` |
+| `XmlParserKit.regeditHook(String[], XmlParserHook)` | `xpath, hook` | `void` |
+| `XmlParserKit.sendEvent(XmlStackDecorator<Object>, String, XmlStreamEvent)` | `context, xpath, event` | `void` |
+| `XmlParserKit.unRegeditHook(String, XmlParserHook)` | `xpath, hook` | `void` |
+| `XmlParserKit.unRegeditHook(String[], XmlParserHook)` | `xpath, hook` | `void` |
 
 `net.hasor.cobble.io.xml.XmlDocumentHook`
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `XmlDocumentHook.beginDocument(XmlStackDecorator<Object>, StartDocumentEvent)` (development only) | `context, event` | `void` |
-| `XmlDocumentHook.endDocument(XmlStackDecorator<Object>, EndDocumentEvent)` (development only) | `context, event` | `void` |
+| `XmlDocumentHook.beginDocument(XmlStackDecorator<Object>, StartDocumentEvent)` | `context, event` | `void` |
+| `XmlDocumentHook.endDocument(XmlStackDecorator<Object>, EndDocumentEvent)` | `context, event` | `void` |
 
 `net.hasor.cobble.io.xml.XmlElementHook`
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `XmlElementHook.beginElement(XmlStackDecorator<Object>, String, StartElementEvent)` (development only) | `context, xpath, event` | `void` |
-| `XmlElementHook.endElement(XmlStackDecorator<Object>, String, EndElementEvent)` (development only) | `context, xpath, event` | `void` |
+| `XmlElementHook.beginElement(XmlStackDecorator<Object>, String, StartElementEvent)` | `context, xpath, event` | `void` |
+| `XmlElementHook.endElement(XmlStackDecorator<Object>, String, EndElementEvent)` | `context, xpath, event` | `void` |
 
 `net.hasor.cobble.io.xml.XmlAttributeHook`
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `XmlAttributeHook.attribute(XmlStackDecorator<Object>, String, AttributeEvent)` (development only) | `context, xpath, event` | `void` |
+| `XmlAttributeHook.attribute(XmlStackDecorator<Object>, String, AttributeEvent)` | `context, xpath, event` | `void` |
 
 `net.hasor.cobble.io.xml.XmlTextHook`
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `XmlTextHook.text(XmlStackDecorator<Object>, String, TextEvent)` (development only) | `context, xpath, event` | `void` |
+| `XmlTextHook.text(XmlStackDecorator<Object>, String, TextEvent)` | `context, xpath, event` | `void` |
 
 ## Related guides {#related}
 

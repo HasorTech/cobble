@@ -2,13 +2,11 @@
 slug: /guides/event-backpressure
 sidebar_position: 4
 title: "处理异步背压"
-description: "开发版示例。Cobble ConsumeStatus · 用手动执行的队列复现背压。PENDING 保留队首，容量为一时下一次发布会被拒绝。调用 resume 重试成功后收到可写通知。"
+description: "Cobble ConsumeStatus · 用手动执行的队列复现背压。PENDING 保留队首，容量为一时下一次发布会被拒绝。调用 resume 重试成功后收到可写通知。"
 keywords: ["Cobble", "Java 17", "事件总线", "订阅控制", "处理异步背压", "cobble-lang", "ConsumeStatus", "EventBus", "topic", "subscribeAsync", "publish"]
 ---
 
-## 运行开发版示例 {#example}
-
-本例需要[开发版依赖](../index.md#development)。
+## 运行示例 {#example}
 
 保存为 `src/main/java/EventBackpressureDemo.java`。
 
@@ -61,9 +59,9 @@ PENDING 保留队首，容量为一时下一次发布会被拒绝。调用 resum
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `AsyncSubscription.isPending()`（仅开发版） | — | `boolean` |
-| `AsyncSubscription.resume()`（仅开发版） | — | `void` |
-| `AsyncSubscription.size()`（仅开发版） | — | `int` |
+| `AsyncSubscription.isPending()` | — | `boolean` |
+| `AsyncSubscription.resume()` | — | `void` |
+| `AsyncSubscription.size()` | — | `int` |
 
 ### 背压通知 {#api-backpressure-notifications}
 
@@ -73,13 +71,13 @@ PENDING 保留队首，容量为一时下一次发布会被拒绝。调用 resum
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `AsyncBusListener.onEvent(T)`（仅开发版） | `message` | `ConsumeStatus` |
+| `AsyncBusListener.onEvent(T)` | `message` | `ConsumeStatus` |
 
 `net.hasor.cobble.bus.Topic`
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `Topic.onWritable(Runnable)`（仅开发版） | `notification` | `boolean` |
+| `Topic.onWritable(Runnable)` | `notification` | `boolean` |
 
 ## 延伸阅读 {#related}
 

@@ -7,7 +7,7 @@ keywords: ["Cobble", "Java", "XML", "XmlParserKit", "Namespace", "XmlReader", "X
 omitLead: true
 ---
 
-Cobble 开发版提供流式 XML 读写工具。XmlReader 按文档顺序产生事件，应用可以逐个处理事件，交给 XmlWriter 输出，或只监听指定路径下的元素。
+Cobble 支持流式读写 XML。XmlReader 按文档顺序产生事件，应用可以逐个处理事件，交给 XmlWriter 输出，或只监听指定路径下的元素。
 
 ## 工具类和用法 {#usage}
 

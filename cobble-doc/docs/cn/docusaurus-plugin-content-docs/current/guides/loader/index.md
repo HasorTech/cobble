@@ -36,16 +36,6 @@ dependencies {
 }
 ```
 
-## 开发版示例 {#development}
-
-[服务导入](resource-loaders/visibility.md#service-imports)和[归档条目地址](resource-loaders/resource-loading.md#archive-urls)示例需要开发版。仅在运行标明开发版的示例时，从 Cobble 源码根目录执行以下命令。
-
-```bash
-./gradlew :cobble-lang:publishToMavenLocal :cobble-loader:publishToMavenLocal
-```
-
-安装到 Maven 本地仓库后，将本模块的版本改为 `@project.developmentVer@`。Gradle 工程还需要在 `repositories` 中启用 `mavenLocal()`。
-
 ## 本章内容 {#topics}
 
 <GuideTopics />

@@ -3,13 +3,11 @@ slug: /guides/event-topics
 sidebar_position: 2
 title: "Select a dispatch mode · Topic"
 sidebar_label: "Select a dispatch mode"
-description: "Preview API. Use serialTopic for ordered events. Compare its mode to a regular topic and await both publications to observe delivery order."
+description: "Use serialTopic for ordered events. Compare its mode to a regular topic and await both publications to observe delivery order."
 keywords: ["Cobble", "Java 17", "Event bus", "Dispatch", "Select a dispatch mode", "cobble-lang", "EventBus", "topic", "serialTopic", "getMode", "subscribe", "Topic", "publish", "Topic and subscription lifecycle", "BusContext", "ConsumeStatus"]
 ---
 
-## Run the preview example {#example}
-
-This example requires the [development build](../index.md#development).
+## Run the example {#example}
 
 Save the class as `src/main/java/EventTopicsDemo.java`.
 
@@ -107,38 +105,38 @@ Keep the topic name and payload type consistent on a bus. Manage subscriber life
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `BusContext.containsTopic(String)` (development only) | `name` | `boolean` |
-| `BusContext.serialTopic(String, Class<T>, int)` (development only) | `name, type, queueCapacity` | `Topic<T>` |
-| `BusContext.topic(String, Class<T>)` (development only) | `name, type` | `Topic<T>` |
-| `BusContext.topic(String, Class<T>, TopicMode)` (development only) | `name, type, mode` | `Topic<T>` |
+| `BusContext.containsTopic(String)` | `name` | `boolean` |
+| `BusContext.serialTopic(String, Class<T>, int)` | `name, type, queueCapacity` | `Topic<T>` |
+| `BusContext.topic(String, Class<T>)` | `name, type` | `Topic<T>` |
+| `BusContext.topic(String, Class<T>, TopicMode)` | `name, type, mode` | `Topic<T>` |
 
 `net.hasor.cobble.bus.EventBus`
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `EventBus.global()` (development only) | — | `EventBus` |
+| `EventBus.global()` | — | `EventBus` |
 
 ### Topic modes {#api-topic-modes}
 
-Inspect the mode, name and payload type on the topic. Choose a queue capacity when creating a serial topic.
+Inspect the mode, name and payload type on the topic. Use `serialTopic` to limit the number of queued messages. The message being dispatched does not count toward this limit.
 
 `net.hasor.cobble.bus.EventBus`
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `EventBus.containsTopic(String)` (development only) | `name` | `boolean` |
-| `EventBus.serialTopic(String, Class<T>, int)` (development only) | `name, type, queueCapacity` | `Topic<T>` |
-| `EventBus.topic(String, Class<T>)` (development only) | `name, type` | `Topic<T>` |
-| `EventBus.topic(String, Class<T>, TopicMode)` (development only) | `name, type, mode` | `Topic<T>` |
+| `EventBus.containsTopic(String)` | `name` | `boolean` |
+| `EventBus.serialTopic(String, Class<T>, int)` | `name, type, queueCapacity` | `Topic<T>` |
+| `EventBus.topic(String, Class<T>)` | `name, type` | `Topic<T>` |
+| `EventBus.topic(String, Class<T>, TopicMode)` | `name, type, mode` | `Topic<T>` |
 
 `net.hasor.cobble.bus.Topic`
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `Topic.getMode()` (development only) | — | `TopicMode` |
-| `Topic.getName()` (development only) | — | `String` |
-| `Topic.getType()` (development only) | — | `Class<T>` |
-| `Topic.publish(T)` (development only) | `message` | `Future<Void>` |
+| `Topic.getMode()` | — | `TopicMode` |
+| `Topic.getName()` | — | `String` |
+| `Topic.getType()` | — | `Class<T>` |
+| `Topic.publish(T)` | `message` | `Future<Void>` |
 
 ## Related guides {#related}
 

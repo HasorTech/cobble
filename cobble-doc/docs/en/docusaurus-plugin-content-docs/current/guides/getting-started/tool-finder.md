@@ -50,7 +50,6 @@ Use the browser find command for a class name. Choose the task when a class has 
 - `BlackHoleWriter` — [Copy streams](../lang/streams/streams.md#api-discarding-output)
 - `BooleanUtils` — [Convert booleans](../lang/conversion/bool.md), [Format boolean flags](../lang/conversion/bool-output.md#api-formatting-and-logic)
 - `BufferedIterator` — [Replay and consume elements](../lang/collections/iteration.md)
-- `BusCaller` — [Publish events](../lang/event-bus/event-bus.md#api-names-and-listeners)
 - `BusContext` — [Publish events](../lang/event-bus/event-bus.md#api-names-and-listeners), [Select a dispatch mode](../lang/event-bus/event-topics.md#api-topic-context)
 - `BusListener` — [Publish events](../lang/event-bus/event-bus.md#api-names-and-listeners)
 - `ByteArrayOutputStream` — [Reuse an in-memory stream](../lang/streams/memory-stream.md#api-in-memory-results)

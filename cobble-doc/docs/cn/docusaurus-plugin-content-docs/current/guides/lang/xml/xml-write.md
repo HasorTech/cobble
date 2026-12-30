@@ -2,13 +2,11 @@
 slug: /guides/xml-write
 sidebar_position: 2
 title: "写出文档"
-description: "开发版示例。将读取事件直接交给 XmlWriter 输出到字节流。读取结果前先结束写入，检查属性值和转义后的文本是否保留。"
+description: "将读取事件直接交给 XmlWriter 输出到字节流。读取结果前先结束写入，检查属性值和转义后的文本是否保留。"
 keywords: ["Cobble", "Java 17", "基础工具", "XML", "流式处理", "写出 XML", "cobble-lang", "XmlReader", "XmlWriter", "reader", "过滤空白和注释", "ByteArrayOutputStream", "setIgnoreComment"]
 ---
 
-## 运行开发版示例 {#example}
-
-本例需要[开发版依赖](../index.md#development)。
+## 运行示例 {#example}
 
 保存为 `src/main/java/XmlWriteDemo.java`。
 
@@ -92,14 +90,14 @@ mvn -q compile exec:java -Dexec.mainClass=WriterFilters
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `XmlWriter.beginAccept()`（仅开发版） | — | `void` |
-| `XmlWriter.close()`（仅开发版） | — | `void` |
-| `XmlWriter.endAccept()`（仅开发版） | — | `void` |
-| `XmlWriter.isIgnoreComment()`（仅开发版） | — | `boolean` |
-| `XmlWriter.isIgnoreSpace()`（仅开发版） | — | `boolean` |
-| `XmlWriter.sendEvent(XmlStreamEvent)`（仅开发版） | `event` | `void` |
-| `XmlWriter.setIgnoreComment(boolean)`（仅开发版） | `ignoreComment` | `void` |
-| `XmlWriter.setIgnoreSpace(boolean)`（仅开发版） | `ignoreSpace` | `void` |
+| `XmlWriter.beginAccept()` | — | `void` |
+| `XmlWriter.close()` | — | `void` |
+| `XmlWriter.endAccept()` | — | `void` |
+| `XmlWriter.isIgnoreComment()` | — | `boolean` |
+| `XmlWriter.isIgnoreSpace()` | — | `boolean` |
+| `XmlWriter.sendEvent(XmlStreamEvent)` | `event` | `void` |
+| `XmlWriter.setIgnoreComment(boolean)` | `ignoreComment` | `void` |
+| `XmlWriter.setIgnoreSpace(boolean)` | `ignoreSpace` | `void` |
 
 ## 延伸阅读 {#related}
 

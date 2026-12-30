@@ -3,15 +3,13 @@ slug: /guides/property-change
 sidebar_position: 3
 title: "Observe property changes · NotifyDynamicProperty"
 sidebar_label: "Observe property changes"
-description: "Observe old and new values with NotifyDynamicProperty in the Cobble development build, remove the listener and verify that later writes still update state."
+description: "Observe old and new values with NotifyDynamicProperty, remove the listener and verify that later writes still update state."
 keywords: ["Cobble", "Java 17", "Dynamic proxies", "Type extensions", "Observe property changes", "cobble-dynamic", "NotifyDynamicProperty", "addListener", "listener removal", "removeListener", "PropertyChangeListener"]
 ---
 
 Register a `PropertyChangeListener` on `NotifyDynamicProperty` to log transitions. Keep a reference so you can call `removeListener` when the subscription ends.
 
-## Run the preview example {#example}
-
-Changing the value in the release can cause `set` to recurse until a `StackOverflowError` occurs. This example requires the [development build](../index.md#development).
+## Run the example {#example}
 
 Save the class as `src/main/java/PropertyChangeDemo.java`.
 
@@ -57,7 +55,7 @@ The example operates directly on a `NotifyDynamicProperty` instance. Registering
 
 ### Listener lifecycle {#api-listeners}
 
-Register and remove the listener on the same property instance and change its value to trigger notification. Follow the development dependency note above.
+Register and remove the listener on the same property instance and change its value to trigger notification.
 
 `net.hasor.cobble.dynamic.NotifyDynamicProperty`
 

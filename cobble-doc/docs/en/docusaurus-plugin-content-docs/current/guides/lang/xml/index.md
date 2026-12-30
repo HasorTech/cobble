@@ -8,7 +8,7 @@ keywords: ["Cobble", "Java", "XML", "XmlParserKit", "Namespace", "XmlReader", "X
 omitLead: true
 ---
 
-The development build supports streaming XML. XmlReader emits events in document order. Applications can process events individually, forward them to XmlWriter or register handlers for selected paths.
+Cobble supports streaming XML. XmlReader emits events in document order. Applications can process events individually, forward them to XmlWriter or register handlers for selected paths.
 
 ## Classes and usage {#usage}
 

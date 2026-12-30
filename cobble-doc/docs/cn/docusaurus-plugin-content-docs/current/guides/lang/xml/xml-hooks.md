@@ -2,13 +2,11 @@
 slug: /guides/xml-hooks
 sidebar_position: 3
 title: "注册元素回调"
-description: "开发版示例。Cobble XmlParserKit · 把元素回调限定在 /r/id 路径。开始和结束事件成对到达，同级的 other 元素不会触发这组回调。"
+description: "Cobble XmlParserKit · 把元素回调限定在 /r/id 路径。开始和结束事件成对到达，同级的 other 元素不会触发这组回调。"
 keywords: ["Cobble", "Java 17", "基础工具", "XML", "解析扩展", "注册元素回调", "cobble-lang", "XmlElementHook", "XmlParserKit", "XmlParserKitManager", "XmlStackDecorator", "EndElementEvent", "StartElementEvent", "XmlReader", "regeditHook", "regeditKit", "reader", "文档边界和属性事件", "XmlAttributeHook", "XmlDocumentHook", "getVersion", "getEncoding"]
 ---
 
-## 运行开发版示例 {#example}
-
-本例需要[开发版依赖](../index.md#development)。
+## 运行示例 {#example}
 
 保存为 `src/main/java/XmlHooksDemo.java`。
 
@@ -136,16 +134,16 @@ mvn -q compile exec:java -Dexec.mainClass=DocumentEvents
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `XmlStackDecorator.clear()`（仅开发版） | — | `void` |
-| `XmlStackDecorator.createStack()`（仅开发版） | — | `void` |
-| `XmlStackDecorator.dropStack()`（仅开发版） | — | `void` |
-| `XmlStackDecorator.entrySet()`（仅开发版） | — | `Set<Entry<String, Object>>` |
-| `XmlStackDecorator.get(Object)`（仅开发版） | `key` | `Object` |
-| `XmlStackDecorator.getContext()`（仅开发版） | — | `T` |
-| `XmlStackDecorator.getNameSpace(String)`（仅开发版） | `prefix` | `NameSpace` |
-| `XmlStackDecorator.put(String, Object)`（仅开发版） | `key, value` | `Object` |
-| `XmlStackDecorator.remove(Object)`（仅开发版） | `key` | `Object` |
-| `XmlStackDecorator.setContext(T)`（仅开发版） | `context` | `void` |
+| `XmlStackDecorator.clear()` | — | `void` |
+| `XmlStackDecorator.createStack()` | — | `void` |
+| `XmlStackDecorator.dropStack()` | — | `void` |
+| `XmlStackDecorator.entrySet()` | — | `Set<Entry<String, Object>>` |
+| `XmlStackDecorator.get(Object)` | `key` | `Object` |
+| `XmlStackDecorator.getContext()` | — | `T` |
+| `XmlStackDecorator.getNameSpace(String)` | `prefix` | `NameSpace` |
+| `XmlStackDecorator.put(String, Object)` | `key, value` | `Object` |
+| `XmlStackDecorator.remove(Object)` | `key` | `Object` |
+| `XmlStackDecorator.setContext(T)` | `context` | `void` |
 
 ### 回调类型 {#api-hook-selection}
 
@@ -155,39 +153,39 @@ mvn -q compile exec:java -Dexec.mainClass=DocumentEvents
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `XmlParserKit.beginAccept()`（仅开发版） | — | `void` |
-| `XmlParserKit.endAccept()`（仅开发版） | — | `void` |
-| `XmlParserKit.regeditHook(String, XmlParserHook)`（仅开发版） | `xpath, hook` | `void` |
-| `XmlParserKit.regeditHook(String[], XmlParserHook)`（仅开发版） | `xpath, hook` | `void` |
-| `XmlParserKit.sendEvent(XmlStackDecorator<Object>, String, XmlStreamEvent)`（仅开发版） | `context, xpath, event` | `void` |
-| `XmlParserKit.unRegeditHook(String, XmlParserHook)`（仅开发版） | `xpath, hook` | `void` |
-| `XmlParserKit.unRegeditHook(String[], XmlParserHook)`（仅开发版） | `xpath, hook` | `void` |
+| `XmlParserKit.beginAccept()` | — | `void` |
+| `XmlParserKit.endAccept()` | — | `void` |
+| `XmlParserKit.regeditHook(String, XmlParserHook)` | `xpath, hook` | `void` |
+| `XmlParserKit.regeditHook(String[], XmlParserHook)` | `xpath, hook` | `void` |
+| `XmlParserKit.sendEvent(XmlStackDecorator<Object>, String, XmlStreamEvent)` | `context, xpath, event` | `void` |
+| `XmlParserKit.unRegeditHook(String, XmlParserHook)` | `xpath, hook` | `void` |
+| `XmlParserKit.unRegeditHook(String[], XmlParserHook)` | `xpath, hook` | `void` |
 
 `net.hasor.cobble.io.xml.XmlDocumentHook`
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `XmlDocumentHook.beginDocument(XmlStackDecorator<Object>, StartDocumentEvent)`（仅开发版） | `context, event` | `void` |
-| `XmlDocumentHook.endDocument(XmlStackDecorator<Object>, EndDocumentEvent)`（仅开发版） | `context, event` | `void` |
+| `XmlDocumentHook.beginDocument(XmlStackDecorator<Object>, StartDocumentEvent)` | `context, event` | `void` |
+| `XmlDocumentHook.endDocument(XmlStackDecorator<Object>, EndDocumentEvent)` | `context, event` | `void` |
 
 `net.hasor.cobble.io.xml.XmlElementHook`
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `XmlElementHook.beginElement(XmlStackDecorator<Object>, String, StartElementEvent)`（仅开发版） | `context, xpath, event` | `void` |
-| `XmlElementHook.endElement(XmlStackDecorator<Object>, String, EndElementEvent)`（仅开发版） | `context, xpath, event` | `void` |
+| `XmlElementHook.beginElement(XmlStackDecorator<Object>, String, StartElementEvent)` | `context, xpath, event` | `void` |
+| `XmlElementHook.endElement(XmlStackDecorator<Object>, String, EndElementEvent)` | `context, xpath, event` | `void` |
 
 `net.hasor.cobble.io.xml.XmlAttributeHook`
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `XmlAttributeHook.attribute(XmlStackDecorator<Object>, String, AttributeEvent)`（仅开发版） | `context, xpath, event` | `void` |
+| `XmlAttributeHook.attribute(XmlStackDecorator<Object>, String, AttributeEvent)` | `context, xpath, event` | `void` |
 
 `net.hasor.cobble.io.xml.XmlTextHook`
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `XmlTextHook.text(XmlStackDecorator<Object>, String, TextEvent)`（仅开发版） | `context, xpath, event` | `void` |
+| `XmlTextHook.text(XmlStackDecorator<Object>, String, TextEvent)` | `context, xpath, event` | `void` |
 
 ## 延伸阅读 {#related}
 

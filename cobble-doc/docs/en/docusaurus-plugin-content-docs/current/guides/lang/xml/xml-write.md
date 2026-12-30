@@ -3,13 +3,11 @@ slug: /guides/xml-write
 sidebar_position: 2
 title: "Write XML · XmlWriter"
 sidebar_label: "Write XML"
-description: "Preview API. Send events directly to XmlWriter backed by a byte stream. Finish the writer before inspecting the resulting attribute and escaped text."
+description: "Send events directly to XmlWriter backed by a byte stream. Finish the writer before inspecting the resulting attribute and escaped text."
 keywords: ["Cobble", "Java 17", "Basic utilities", "XML", "Streaming", "Write XML", "cobble-lang", "XmlReader", "XmlWriter", "reader", "Filtering whitespace and comments", "ByteArrayOutputStream", "setIgnoreComment"]
 ---
 
-## Run the preview example {#example}
-
-This example requires the [development build](../index.md#development).
+## Run the example {#example}
 
 Save the class as `src/main/java/XmlWriteDemo.java`.
 
@@ -93,14 +91,14 @@ Forward events in input order after starting the writer. Finish the document and
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `XmlWriter.beginAccept()` (development only) | — | `void` |
-| `XmlWriter.close()` (development only) | — | `void` |
-| `XmlWriter.endAccept()` (development only) | — | `void` |
-| `XmlWriter.isIgnoreComment()` (development only) | — | `boolean` |
-| `XmlWriter.isIgnoreSpace()` (development only) | — | `boolean` |
-| `XmlWriter.sendEvent(XmlStreamEvent)` (development only) | `event` | `void` |
-| `XmlWriter.setIgnoreComment(boolean)` (development only) | `ignoreComment` | `void` |
-| `XmlWriter.setIgnoreSpace(boolean)` (development only) | `ignoreSpace` | `void` |
+| `XmlWriter.beginAccept()` | — | `void` |
+| `XmlWriter.close()` | — | `void` |
+| `XmlWriter.endAccept()` | — | `void` |
+| `XmlWriter.isIgnoreComment()` | — | `boolean` |
+| `XmlWriter.isIgnoreSpace()` | — | `boolean` |
+| `XmlWriter.sendEvent(XmlStreamEvent)` | `event` | `void` |
+| `XmlWriter.setIgnoreComment(boolean)` | `ignoreComment` | `void` |
+| `XmlWriter.setIgnoreSpace(boolean)` | `ignoreSpace` | `void` |
 
 ## Related guides {#related}
 

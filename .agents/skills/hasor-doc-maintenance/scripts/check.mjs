@@ -43,7 +43,8 @@ if (verifyRelease) {
     assert.equal(lastReleaseTime, targetDate, 'package.json lastReleaseTime');
 }
 
-async function checkCurrentRelease(dir, overview) {
+const releasePages = {};
+async function checkCurrentRelease(dir, overview, locale) {
     if (!verifyRelease && version.endsWith('-SNAPSHOT')) return;
     const id = 'v' + version;
     const title = id + ' (' + lastReleaseTime + ')';
@@ -78,13 +79,14 @@ async function checkCurrentRelease(dir, overview) {
         if (/待发布|即将发布|开发快照|\b(?:pending release|upcoming release|snapshot)\b/i.test(text)) {
             errors.push(page + ' contains a provisional release marker');
         }
+        if (verifyRelease && page === file) releasePages[locale] = {file, text, meta};
         if (page === file && (meta.id !== id || meta.title !== title || text.match(/^# (.+)$/m)?.[1] !== title)) {
             errors.push(file + ' expected id ' + id + ' and title/H1 ' + title);
         }
     }
 }
 
-async function checkReleases(root) {
+async function checkReleases(root, locale) {
     const dir = join(root, 'releases');
     if (!existsSync(dir)) {
         if (verifyRelease || !version.endsWith('-SNAPSHOT')) errors.push('Missing ' + dir);
@@ -103,7 +105,7 @@ async function checkReleases(root) {
     for (const entry of latest) {
         const overview = join(dir, entry.name);
         checkPosition(overview, 0);
-        await checkCurrentRelease(dir, overview);
+        await checkCurrentRelease(dir, overview, locale);
     }
 
     let previous = 1000;
@@ -146,7 +148,7 @@ async function recommendations(text, locale, file) {
 let sourceCount;
 for (const locale of ['en', 'cn']) {
     const root = join('docs', locale, source);
-    if (!blog) await checkReleases(root);
+    if (!blog) await checkReleases(root, locale);
     const pages = readdirSync(root, {recursive: true}).filter(path => /\.mdx?$/.test(path));
     assert(pages.length, root);
     sourceCount = pages.length;
@@ -171,6 +173,11 @@ for (const locale of ['en', 'cn']) {
         }
     }
     console.log(product, locale, pages.length, 'source pages,', java, 'Java blocks');
+}
+if (verifyRelease && !errors.length) {
+    const {checkReleaseFormat} = await import('../../hasor-release-notes/scripts/check-format.mjs');
+    checkReleaseFormat(releasePages, process.argv.includes('--api-change'));
+    console.log(product, version, 'bilingual release format OK');
 }
 for (const file of english.keys()) errors.push('English only ' + file);
 for (const finding of review) console.warn('REVIEW', finding);

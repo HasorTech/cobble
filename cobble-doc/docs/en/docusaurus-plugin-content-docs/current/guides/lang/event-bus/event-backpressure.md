@@ -3,13 +3,11 @@ slug: /guides/event-backpressure
 sidebar_position: 4
 title: "Handle backpressure · ConsumeStatus"
 sidebar_label: "Handle backpressure"
-description: "Preview · ConsumeStatus · A manually drained queue makes backpressure reproducible. PENDING keeps the head in a one-slot subscription and the next publication is rejected."
+description: "Cobble ConsumeStatus · A manually drained queue makes backpressure reproducible. PENDING keeps the first event in a one-slot queue. The next publication is rejected. Calling resume retries delivery and frees the slot on success."
 keywords: ["Cobble", "Java 17", "Event bus", "Subscriptions", "Handle backpressure", "cobble-lang", "ConsumeStatus", "EventBus", "topic", "subscribeAsync", "publish"]
 ---
 
-## Run the preview example {#example}
-
-This example requires the [development build](../index.md#development).
+## Run the example {#example}
 
 Save the class as `src/main/java/EventBackpressureDemo.java`.
 
@@ -62,9 +60,9 @@ Check pending state and queue size. Resume after the consumer is ready instead o
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `AsyncSubscription.isPending()` (development only) | — | `boolean` |
-| `AsyncSubscription.resume()` (development only) | — | `void` |
-| `AsyncSubscription.size()` (development only) | — | `int` |
+| `AsyncSubscription.isPending()` | — | `boolean` |
+| `AsyncSubscription.resume()` | — | `void` |
+| `AsyncSubscription.size()` | — | `int` |
 
 ### Backpressure notifications {#api-backpressure-notifications}
 
@@ -74,13 +72,13 @@ The async consumer reports status. A pending event stays at the head. Use writab
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `AsyncBusListener.onEvent(T)` (development only) | `message` | `ConsumeStatus` |
+| `AsyncBusListener.onEvent(T)` | `message` | `ConsumeStatus` |
 
 `net.hasor.cobble.bus.Topic`
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `Topic.onWritable(Runnable)` (development only) | `notification` | `boolean` |
+| `Topic.onWritable(Runnable)` | `notification` | `boolean` |
 
 ## Related guides {#related}
 

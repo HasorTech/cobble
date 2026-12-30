@@ -13,7 +13,7 @@ import GuideTopics from '@site/src/components/GuideTopics';
 
 For request parameters, start with [splitting strings](strings/split.md) and [converting values](conversion/type-conversion.md). For batches of orders, combine cleanup with [list partitioning](collections/strings-collections.md). For large files, [iterate over lines](streams/line-iterator.md) to avoid reading everything at once.
 
-Start from the [class index](../getting-started/tool-finder.md) if you know the class name. Method references group related overloads and show parameter names and return types. A label marks signatures available only in the release or development build.
+Start from the [class index](../getting-started/tool-finder.md) if you know the class name. Method references group related overloads and show parameter names and return types.
 
 ## Add the dependency {#dependency}
 
@@ -38,16 +38,6 @@ dependencies {
     implementation("net.hasor:cobble-lang:@project.lastReleaseVer@")
 }
 ```
-
-## Development examples {#development}
-
-The XML, equalsAnyIgnoreCase and selected EventBus examples require a development build. For examples marked as such, run this command from the root of the Cobble checkout.
-
-```bash
-./gradlew :cobble-lang:publishToMavenLocal
-```
-
-After installation, set this module’s version to `@project.developmentVer@`. For Gradle, also enable `mavenLocal()` in `repositories`.
 
 ## Optional logging dependencies {#logging}
 

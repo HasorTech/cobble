@@ -40,7 +40,7 @@ order
 
 ## 选项匹配 {#match-labels}
 
-本段需要[开发版依赖](../index.md#development)。比较大小写、空白值和多个候选项。`equalsAnyIgnoreCase` 用于从一组允许的名称中匹配输入。
+比较大小写、空白值和多个候选项。`equalsAnyIgnoreCase` 用于从一组允许的名称中匹配输入。
 
 保存为 `src/main/java/MatchLabels.java`。
 
@@ -81,7 +81,7 @@ name
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
 | `StringUtils.equals(String, String)` | `str1, str2` | `boolean` |
-| `StringUtils.equalsAnyIgnoreCase(String, String...)`（仅开发版） | `value, candidates` | `boolean` |
+| `StringUtils.equalsAnyIgnoreCase(String, String...)` | `value, candidates` | `boolean` |
 | `StringUtils.equalsBlankIgnoreCase(String, String)` | `str1, str2` | `boolean` |
 | `StringUtils.equalsIgnoreCase(String, String)` | `str1, str2` | `boolean` |
 

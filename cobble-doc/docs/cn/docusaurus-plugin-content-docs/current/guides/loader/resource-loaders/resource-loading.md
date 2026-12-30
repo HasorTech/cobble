@@ -216,7 +216,7 @@ true
 
 ## 从条目地址定位归档 {#archive-urls}
 
-本节使用[开发版依赖](../index.md#development)。用本页生成的 app.jar 构造条目地址，再由处理器查找根归档。协议注册会改变 JVM 的全局设置，请在独立示例进程中运行。
+用本页生成的 app.jar 构造条目地址，再由处理器查找根归档。协议注册会改变 JVM 的全局设置，请在独立示例进程中运行。
 
 保存为 `src/main/java/ArchiveUrls.java`。
 
@@ -378,7 +378,7 @@ true
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
 | `JarFile.registerUrlProtocolHandler()` | `—` | `void` |
-| `JarFile.getEntryUrl(URL, ZipEntry)`（仅开发版） | `jarRoot, entry` | `URL` |
+| `JarFile.getEntryUrl(URL, ZipEntry)` | `jarRoot, entry` | `URL` |
 
 `net.hasor.cobble.loader.jar.Handler`
 

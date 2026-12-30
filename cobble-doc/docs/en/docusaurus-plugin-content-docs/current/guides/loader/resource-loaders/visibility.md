@@ -148,7 +148,7 @@ The scan returns api/id.txt. Include the exported directory in the lookup key.
 
 ## Import by SPI service name {#service-imports}
 
-This section uses the [development build](../index.md#development). Write duplicate declarations under META-INF/services and check comment removal and deduplication. Scanning returns class names. Import and export rules do not instantiate providers.
+Write duplicate declarations under META-INF/services and check comment removal and deduplication. Scanning returns class names. Import and export rules do not instantiate providers.
 
 Save as `src/main/java/ServiceImports.java`.
 
@@ -263,24 +263,24 @@ Pass a service interface name prefix. Scanning skips blank lines and comments an
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `ResourceLoader.scanServices(String)` (development only) | `servicePrefix` | `Map<String, Set<String>>` |
+| `ResourceLoader.scanServices(String)` | `servicePrefix` | `Map<String, Set<String>>` |
 
 `net.hasor.cobble.loader.AbstractResourceLoader`
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `AbstractResourceLoader.scanServices(String)` (development only) | `servicePrefix` | `Map<String, Set<String>>` |
+| `AbstractResourceLoader.scanServices(String)` | `servicePrefix` | `Map<String, Set<String>>` |
 
 `net.hasor.cobble.loader.providers.ExportResourceLoader`
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `ExportResourceLoader.exportServices(String)` (development only) | `servicePrefix` | `boolean` |
+| `ExportResourceLoader.exportServices(String)` | `servicePrefix` | `boolean` |
 
 `net.hasor.cobble.loader.providers.ImportResourceLoader`
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `ImportResourceLoader.importServices(String, ResourceLoader)` (development only) | `servicePrefix, loader` | `boolean` |
+| `ImportResourceLoader.importServices(String, ResourceLoader)` | `servicePrefix, loader` | `boolean` |
 
 **Related guides**  [Resource scanning](../scan-match.md) · [Class isolation](../class-isolation.md)

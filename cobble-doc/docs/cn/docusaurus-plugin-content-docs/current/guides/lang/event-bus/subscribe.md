@@ -2,13 +2,11 @@
 slug: /guides/subscribe
 sidebar_position: 3
 title: "取消事件订阅"
-description: "开发版示例。Cobble EventBus · subscribeOnce 只接收第一次发布。普通订阅会继续接收 B，关闭句柄后 C 不再送达该监听器。"
+description: "Cobble EventBus · subscribeOnce 只接收第一次发布。普通订阅会继续接收 B，关闭句柄后 C 不再送达该监听器。"
 keywords: ["Cobble", "Java 17", "事件总线", "订阅控制", "取消事件订阅", "cobble-lang", "EventBus", "topic", "subscribe", "subscribeOnce", "publish"]
 ---
 
-## 运行开发版示例 {#example}
-
-本例需要[开发版依赖](../index.md#development)。
+## 运行示例 {#example}
 
 保存为 `src/main/java/SubscribeDemo.java`。
 
@@ -54,22 +52,22 @@ false
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `Topic.clearListener()`（仅开发版） | — | `void` |
-| `Topic.listenerCount()`（仅开发版） | — | `int` |
-| `Topic.subscribe(BusListener<? super T>)`（仅开发版） | `listener` | `Subscription` |
-| `Topic.subscribe(Executor, BusListener<? super T>)`（仅开发版） | `executor, listener` | `Subscription` |
-| `Topic.subscribeAsync(Executor, int, AsyncBusListener<? super T>)`（仅开发版） | `executor, capacity, listener` | `AsyncSubscription` |
-| `Topic.subscribeOnce(BusListener<? super T>)`（仅开发版） | `listener` | `Subscription` |
-| `Topic.subscribeOnce(Executor, BusListener<? super T>)`（仅开发版） | `executor, listener` | `Subscription` |
+| `Topic.clearListener()` | — | `void` |
+| `Topic.listenerCount()` | — | `int` |
+| `Topic.subscribe(BusListener<? super T>)` | `listener` | `Subscription` |
+| `Topic.subscribe(Executor, BusListener<? super T>)` | `executor, listener` | `Subscription` |
+| `Topic.subscribeAsync(Executor, int, AsyncBusListener<? super T>)` | `executor, capacity, listener` | `AsyncSubscription` |
+| `Topic.subscribeOnce(BusListener<? super T>)` | `listener` | `Subscription` |
+| `Topic.subscribeOnce(Executor, BusListener<? super T>)` | `executor, listener` | `Subscription` |
 
 `net.hasor.cobble.bus.Subscription`
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
-| `Subscription.close()`（仅开发版） | — | `void` |
-| `Subscription.getTopic()`（仅开发版） | — | `Topic<?>` |
-| `Subscription.isActive()`（仅开发版） | — | `boolean` |
-| `Subscription.unsubscribe()`（仅开发版） | — | `boolean` |
+| `Subscription.close()` | — | `void` |
+| `Subscription.getTopic()` | — | `Topic<?>` |
+| `Subscription.isActive()` | — | `boolean` |
+| `Subscription.unsubscribe()` | — | `boolean` |
 
 ## 延伸阅读 {#related}
 

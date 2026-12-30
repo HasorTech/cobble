@@ -50,7 +50,6 @@ keywords: ["Cobble", "Java 17", "快速入门", "查找索引", "StringUtils", "
 - `BlackHoleWriter` — [复制流](../lang/streams/streams.md#api-discarding-output)
 - `BooleanUtils` — [转换布尔值](../lang/conversion/bool.md)、[布尔值输出](../lang/conversion/bool-output.md#api-formatting-and-logic)
 - `BufferedIterator` — [缓冲遍历](../lang/collections/iteration.md)
-- `BusCaller` — [发布事件](../lang/event-bus/event-bus.md#api-names-and-listeners)
 - `BusContext` — [发布事件](../lang/event-bus/event-bus.md#api-names-and-listeners)、[主题派发模式](../lang/event-bus/event-topics.md#api-topic-context)
 - `BusListener` — [发布事件](../lang/event-bus/event-bus.md#api-names-and-listeners)
 - `ByteArrayOutputStream` — [复用内存流](../lang/streams/memory-stream.md#api-in-memory-results)

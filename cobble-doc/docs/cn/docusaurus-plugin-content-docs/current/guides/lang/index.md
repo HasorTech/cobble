@@ -12,7 +12,7 @@ import GuideTopics from '@site/src/components/GuideTopics';
 
 处理请求参数时，先看[字符串拆分](strings/split.md)和[类型转换](conversion/type-conversion.md)。处理一批订单时，可以把清理输入和[列表分批](collections/strings-collections.md)放在一起。读大文件时从[逐行读取](streams/line-iterator.md)开始，避免一次装入全部内容。
 
-已知类名时，从[类名索引](../getting-started/tool-finder.md)进入对应专题。方法参考按用途合并重载，列出参数名和返回类型。接口仅在正式版或开发版提供时，签名旁会标明适用范围。
+已知类名时，从[类名索引](../getting-started/tool-finder.md)进入对应专题。方法参考按用途合并重载，列出参数名和返回类型。
 
 ## 引入依赖 {#dependency}
 
@@ -37,16 +37,6 @@ dependencies {
     implementation("net.hasor:cobble-lang:@project.lastReleaseVer@")
 }
 ```
-
-## 开发版示例 {#development}
-
-XML 读写、equalsAnyIgnoreCase 和部分 EventBus 示例需要开发版。仅在运行标明开发版的示例时，从 Cobble 源码根目录执行以下命令。
-
-```bash
-./gradlew :cobble-lang:publishToMavenLocal
-```
-
-安装到 Maven 本地仓库后，将本模块的版本改为 `@project.developmentVer@`。Gradle 工程还需要在 `repositories` 中启用 `mavenLocal()`。
 
 ## 日志示例的可选依赖 {#logging}
 

@@ -3,13 +3,11 @@ slug: /guides/xml-namespace
 sidebar_position: 4
 title: "Parse by namespace · XmlParserKit"
 sidebar_label: "Parse by namespace"
-description: "Preview · XmlParserKit · Dispatch two id elements by namespace URI. Prefixes declare the bindings in the input while the registered URI selects the parser for each value."
+description: "XmlParserKit · Dispatch two id elements by namespace URI. Prefixes declare the bindings in the input while the registered URI selects the parser for each value."
 keywords: ["Cobble", "Java 17", "Basic utilities", "XML", "Parser extensions", "Parse by namespace", "cobble-lang", "XmlParserKit", "XmlParserKitManager", "XmlTextHook", "XmlReader", "regeditHook", "getText", "regeditKit", "reader", "Namespace scope and element pairs", "XmlElementHook", "setContext", "Local variable scopes", "XmlStackDecorator"]
 ---
 
-## Run the preview example {#example}
-
-This example requires the [development build](../index.md#development).
+## Run the example {#example}
 
 Save the class as `src/main/java/XmlNamespaceDemo.java`.
 
@@ -168,31 +166,31 @@ Select a parser by URI and path. Multiple prefixes can represent the same URI, s
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `XmlParserKitManager.beginAccept()` (development only) | — | `void` |
-| `XmlParserKitManager.endAccept()` (development only) | — | `void` |
-| `XmlParserKitManager.getContext()` (development only) | — | `Object` |
-| `XmlParserKitManager.getNamespace()` (development only) | — | `Set<String>` |
-| `XmlParserKitManager.getXmlNamespaceParser(String)` (development only) | `namespace` | `List<XmlNamespaceParser>` |
-| `XmlParserKitManager.isRegeditKit(String, XmlNamespaceParser)` (development only) | `namespace, kit` | `boolean` |
-| `XmlParserKitManager.regeditKit(String, XmlNamespaceParser)` (development only) | `namespace, kit` | `void` |
-| `XmlParserKitManager.sendEvent(XmlStreamEvent)` (development only) | `event` | `void` |
-| `XmlParserKitManager.setContext(Object)` (development only) | `context` | `void` |
-| `XmlParserKitManager.unRegeditKit(String, XmlNamespaceParser)` (development only) | `namespace, kit` | `void` |
+| `XmlParserKitManager.beginAccept()` | — | `void` |
+| `XmlParserKitManager.endAccept()` | — | `void` |
+| `XmlParserKitManager.getContext()` | — | `Object` |
+| `XmlParserKitManager.getNamespace()` | — | `Set<String>` |
+| `XmlParserKitManager.getXmlNamespaceParser(String)` | `namespace` | `List<XmlNamespaceParser>` |
+| `XmlParserKitManager.isRegeditKit(String, XmlNamespaceParser)` | `namespace, kit` | `boolean` |
+| `XmlParserKitManager.regeditKit(String, XmlNamespaceParser)` | `namespace, kit` | `void` |
+| `XmlParserKitManager.sendEvent(XmlStreamEvent)` | `event` | `void` |
+| `XmlParserKitManager.setContext(Object)` | `context` | `void` |
+| `XmlParserKitManager.unRegeditKit(String, XmlNamespaceParser)` | `namespace, kit` | `void` |
 
 `net.hasor.cobble.io.xml.XmlNamespaceParser`
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `XmlNamespaceParser.beginAccept()` (development only) | — | `void` |
-| `XmlNamespaceParser.endAccept()` (development only) | — | `void` |
-| `XmlNamespaceParser.sendEvent(XmlStackDecorator<Object>, String, XmlStreamEvent)` (development only) | `context, xpath, event` | `void` |
+| `XmlNamespaceParser.beginAccept()` | — | `void` |
+| `XmlNamespaceParser.endAccept()` | — | `void` |
+| `XmlNamespaceParser.sendEvent(XmlStackDecorator<Object>, String, XmlStreamEvent)` | `context, xpath, event` | `void` |
 
 `net.hasor.cobble.io.xml.NameSpace`
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
-| `NameSpace.getUri()` (development only) | — | `String` |
-| `NameSpace.getXpath()` (development only) | — | `String` |
+| `NameSpace.getUri()` | — | `String` |
+| `NameSpace.getXpath()` | — | `String` |
 
 ## Related guides {#related}
 
