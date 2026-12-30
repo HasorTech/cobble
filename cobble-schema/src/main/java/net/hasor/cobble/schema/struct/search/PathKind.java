@@ -9,7 +9,7 @@ public enum PathKind {
     ELEMENT,
     MAP_KEY,
     MAP_VALUE,
-    BRANCH,
+    INDEX,
     GLOBAL_FUNCTION,
     FUNCTION,
     PARAMETER,

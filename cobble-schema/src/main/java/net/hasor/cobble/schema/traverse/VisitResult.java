@@ -6,31 +6,39 @@ package net.hasor.cobble.schema.traverse;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import net.hasor.cobble.schema.InnerJsonUtils;
+import net.hasor.cobble.schema.struct.types.AnyType;
 
 /**
  * Outcome of one traversal. Findings from every mounted processor are merged into a
  * single discovery-ordered list; what to do with them is the caller's business.
  */
 public final class VisitResult {
-    private final Object        data;
+    private final DataTree      output;
     private final List<Finding> findings;
     private final boolean       truncated;
     private final Finding       firstError;
 
+    /** Snapshot caller-supplied tree data, including nested maps and lists. */
     public VisitResult(Object data, List<Finding> findings, boolean truncated) {
-        this(data, findings, truncated, findings.stream().filter(Finding::isError).findFirst().orElse(null));
+        this(new DataTree(new AnyType(), InnerJsonUtils.freeze(data)), findings, truncated, findings.stream().filter(Finding::isError).findFirst().orElse(null));
     }
 
-    private VisitResult(Object data, List<Finding> findings, boolean truncated, Finding firstError) {
+    private VisitResult(DataTree output, List<Finding> findings, boolean truncated, Finding firstError) {
         this.firstError = firstError;
-        this.data = data;
+        this.output = output;
         this.findings = List.copyOf(findings);
         this.truncated = truncated;
     }
 
-    /** Normalized result with all edits applied. Container values are read-only. */
+    /** The completed data, independent of the visit and its reports. */
+    public DataTree output() {
+        return this.output;
+    }
+
+    /** The same read-only root as {@code output().root()}. */
     public Object data() {
-        return this.data;
+        return this.output.root();
     }
 
     /** All findings in discovery order, deduplicated by their equals contract, capped at 100. */
@@ -70,8 +78,8 @@ public final class VisitResult {
             }
         }
 
-        VisitResult finish(Object data) {
-            return new VisitResult(data, List.copyOf(findings), truncated, firstError);
+        VisitResult finish(DataTree output) {
+            return new VisitResult(output, List.copyOf(findings), truncated, firstError);
         }
     }
 }

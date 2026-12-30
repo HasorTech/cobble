@@ -137,10 +137,6 @@ class JsonWriter {
             }
             out.put("$enumElements", entries);
             out.put("enum", enumeration.getElements().stream().map(EnumElement::getValue).toList());
-        } else if (type instanceof UnionType union) {
-            alternatives(out, union.isExclusive() ? "oneOf" : "anyOf", union.getAlternatives(), path);
-        } else if (type instanceof IntersectionType intersection) {
-            alternatives(out, "allOf", intersection.getComponents(), path);
         } else if (!(type instanceof AnyType)) {
             throw new IllegalArgumentException("Unsupported " + type.getClass().getName() + " at " + path);
         }

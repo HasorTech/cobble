@@ -15,29 +15,22 @@ import net.hasor.cobble.schema.struct.Type;
 /** Only selected trials publish their errors and coverage. */
 final class Branches {
     void all(Constraint rule, ValidationContext ctx) {
-        all(rule.getKind(), (List<?>) rule.getValue(), ctx);
-    }
-
-    void all(String kind, List<?> types, ValidationContext ctx) {
         int i = 0;
-        for (Object candidate : types) {
-            ctx.include(ctx.evaluate(kind, i++, (Type) candidate));
+        for (Object candidate : (List<?>) rule.getValue()) {
+            ctx.include(ctx.evaluate(rule, i++, (Type) candidate));
         }
     }
 
     void alternatives(Constraint rule, ValidationContext ctx) {
-        alternatives(rule.getKind(), (List<?>) rule.getValue(), ctx);
-    }
-
-    void alternatives(String kind, List<?> types, ValidationContext ctx) {
         List<ValidationResult> matches = new ArrayList<>();
         int i = 0;
-        for (Object candidate : types) {
-            ValidationResult result = ctx.evaluate(kind, i++, (Type) candidate);
+        for (Object candidate : (List<?>) rule.getValue()) {
+            ValidationResult result = ctx.evaluate(rule, i++, (Type) candidate);
             if (result.isValid()) {
                 matches.add(result);
             }
         }
+        String kind = rule.getKind();
         if (matches.isEmpty() || matches.size() > 1 && "oneOf".equals(kind)) {
             ctx.reject(kind, "Matched {0} alternatives", matches.size());
         } else {

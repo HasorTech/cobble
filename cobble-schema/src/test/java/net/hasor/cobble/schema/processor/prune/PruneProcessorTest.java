@@ -92,7 +92,7 @@ class PruneProcessorTest {
     }
 
     @Test
-    void pruneNeverEvaluatesBranchConstraints() {
+    void pruneDoesNotEvaluateOneOf() {
         Schema schema = JsonSchemaProvider.read("""
                 {"oneOf":[{"properties":{"a":{"type":"integer"}}},{"properties":{"b":{}}}]}
                 """);

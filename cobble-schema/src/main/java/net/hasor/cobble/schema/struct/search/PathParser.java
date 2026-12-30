@@ -55,7 +55,7 @@ class PathParser {
             return new PathSegment(PathKind.MAP_KEY, null, -1);
         }
         if (take("<")) {
-            return indexed(PathKind.BRANCH, ">");
+            return indexed(PathKind.INDEX, ">");
         }
         expect("[\"");
         StringBuilder name = new StringBuilder();

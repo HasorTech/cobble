@@ -44,7 +44,7 @@ class StructureTest {
 
     @Test
     void explicitNullDefaultIsIndependentOfPresence() {
-        Property state = new Property("state", new UnionType(BasicType.NULL, BasicType.INTEGER));
+        Property state = new Property("state", new AnyType());
         assertFalse(state.hasDefaultValue());
         state.setDefaultValue(null);
         assertTrue(state.hasDefaultValue());

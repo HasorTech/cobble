@@ -9,6 +9,7 @@ import net.hasor.cobble.schema.processor.validate.ValidateProcessor;
 import net.hasor.cobble.schema.provider.bean.BeanProvider;
 import net.hasor.cobble.schema.provider.jsonschema.JsonSchemaProvider;
 import net.hasor.cobble.schema.struct.*;
+import net.hasor.cobble.schema.struct.types.AnyType;
 import net.hasor.cobble.schema.struct.types.ArrayType;
 import net.hasor.cobble.schema.struct.types.BasicType;
 import net.hasor.cobble.schema.traverse.TreeTraverser;
@@ -230,6 +231,39 @@ class XsdProviderTest {
         assertFalse(xml(restored, good.replace(">new<", ">bad<")));
         assertFalse(xml(restored, good.replace("<id>A1</id>", "<id>1</id>")));
         assertFalse(xml(restored, good.replace("<id>A1</id>", "")));
+    }
+
+    @Test
+    void xsdAlternativesKeepTheirOwnDeclarationsAcrossFormats() {
+        Schema original = XsdProvider.read("""
+                <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+                  <xs:element name="entry"><xs:complexType><xs:sequence>
+                    <xs:element name="id"><xs:simpleType><xs:union memberTypes="xs:integer xs:string"/></xs:simpleType></xs:element>
+                    <xs:element name="count" type="xs:integer" nillable="true"/>
+                  </xs:sequence></xs:complexType></xs:element>
+                </xs:schema>
+                """);
+        Type id = assertInstanceOf(AnyType.class, original.getProperty("id").getType());
+        assertInstanceOf(XsdComposition.class, id.getConstraints("anyOf").get(0));
+        assertTrue(xml(original, "<entry><id>ABC</id><count>7</count></entry>"));
+        Map<String, Object> input = new java.util.LinkedHashMap<>();
+        input.put("id", "ABC");
+        input.put("count", null);
+        for (Schema schema : List.of(original, JsonSchemaProvider.read(JsonSchemaProvider.write(original)), XsdProvider.read(XsdProvider.write(original)))) {
+            assertTrue(validate(schema, input).isValid());
+            assertTrue(validate(schema, Map.of("id", 1, "count", 7)).isValid());
+            assertFalse(validate(schema, Map.of("id", true, "count", 7)).isValid());
+            assertFalse(validate(schema, Map.of("id", 1, "count", false)).isValid());
+        }
+    }
+
+    @Test
+    void unsupportedAllOfCannotBecomeAnUnconstrainedXsdElement() {
+        Schema schema = JsonSchemaProvider.read("""
+                {"allOf":[{"type":"integer"},{"minimum":0},{"maximum":10}]}
+                """);
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () -> XsdProvider.write(schema));
+        assertTrue(error.getMessage().contains("allOf"));
     }
 
     @Test

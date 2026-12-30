@@ -92,7 +92,7 @@ class DirectModelTest {
     }
 
     @Test
-    void constraintsFollowTheirObjectOrArrayInsideAUnion() {
+    void constraintsFollowTheirObjectOrArrayInATypeList() {
         Schema schema = JsonSchemaProvider.read("""
                 {"type":["object","array","null"],"properties":{"id":{"type":"integer"}},
                  "additionalProperties":false,"prefixItems":[{"type":"string"}],"items":false}
@@ -127,14 +127,14 @@ class DirectModelTest {
             @Override
             public void enter(Type type, Object value, String path, VisitContext ctx) {
                 if ("/x".equals(path)) {
-                    assertEquals("<1>.x", ctx.location().toString());
+                    assertEquals("@constraint[0]<1>.x", ctx.location().toString());
                     assertSame(ctx.property(), schema.getProperty(ctx.location()));
                     assertEquals("#/properties/x", type.getResolver().location(type));
                 }
             }
         };
         TreeTraverser.of(schema).visit(Map.of("x", 2), observer, ValidateProcessor.validate());
-        var result = TreeTraverser.of(schema.getProperty("<1>.x").getType()).visit("bad", ValidateProcessor.validate());
+        var result = TreeTraverser.of(schema.getProperty("@constraint[0]<1>.x").getType()).visit("bad", ValidateProcessor.validate());
         assertEquals("#/properties/x", ((Violation) result.firstError()).schemaLocation());
     }
 

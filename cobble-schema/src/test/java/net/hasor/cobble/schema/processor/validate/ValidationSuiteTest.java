@@ -3,9 +3,7 @@
  * Licensed under the Apache License, Version 2.0.
  */
 package net.hasor.cobble.schema.processor.validate;
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,10 +25,11 @@ class ValidationSuiteTest {
     @TestFactory
     List<DynamicTest> validationSuite() throws IOException {
         List<DynamicTest> results = new ArrayList<>();
-        try (var stream = getClass().getResourceAsStream("/json-schema/validation.jsonl"); var reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                Map<String, Object> group = map(InnerJsonUtils.parse(line));
+        try (var stream = getClass().getResourceAsStream("/json-schema/validation.jsonl")) {
+            // Each group starts in column one, including in the pretty-printed fixture.
+            String groups = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+            for (String json : groups.split("\\R(?=\\{)")) {
+                Map<String, Object> group = map(InnerJsonUtils.parse(json));
                 for (Object draft : list(group.get("drafts"))) {
                     String version = draft.toString();
                     Schema schema = load(group, version);

@@ -10,13 +10,12 @@ import java.util.function.BiConsumer;
 import java.util.regex.Pattern;
 import net.hasor.cobble.MatchUtils;
 import net.hasor.cobble.schema.struct.ChildMapping;
-import net.hasor.cobble.schema.struct.Constraint;
 import net.hasor.cobble.schema.struct.Type;
 import net.hasor.cobble.schema.struct.search.PathKind;
 import net.hasor.cobble.schema.struct.search.PathSegment;
 
 /** Structural key and ordinal matches remain available to observers without a validator. */
-final class JsonMapping extends Constraint implements ChildMapping {
+final class JsonMapping extends JsonSubschema implements ChildMapping {
     private final Map<String, Pattern> patterns = new HashMap<>();
 
     JsonMapping(String keyword, Object children) {
@@ -43,7 +42,7 @@ final class JsonMapping extends Constraint implements ChildMapping {
                 }
             });
         } else if (key instanceof Integer i && getValue() instanceof List<?> items && i < items.size()) {
-            target.accept(new PathSegment(PathKind.BRANCH, null, i), (Type) items.get(i));
+            target.accept(new PathSegment(PathKind.INDEX, null, i), (Type) items.get(i));
         } else if (key instanceof String && getValue() instanceof Type type) {
             target.accept(null, type);
         }

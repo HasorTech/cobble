@@ -52,7 +52,7 @@ public class PathSegment {
             case ELEMENT -> "[]";
             case MAP_KEY -> "{key}";
             case MAP_VALUE -> "{}";
-            case BRANCH -> "<" + index + ">";
+            case INDEX -> "<" + index + ">";
             case GLOBAL_FUNCTION -> "@global[" + index + "]";
             case FUNCTION -> "@fn[" + index + "]";
             case PARAMETER -> "@arg[" + index + "]";

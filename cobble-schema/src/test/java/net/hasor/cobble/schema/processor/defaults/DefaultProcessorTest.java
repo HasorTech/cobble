@@ -8,10 +8,6 @@ import java.util.List;
 import java.util.Map;
 import net.hasor.cobble.schema.provider.jsonschema.JsonSchemaProvider;
 import net.hasor.cobble.schema.struct.Schema;
-import net.hasor.cobble.schema.struct.Structure;
-import net.hasor.cobble.schema.struct.types.BasicType;
-import net.hasor.cobble.schema.struct.types.IntersectionType;
-import net.hasor.cobble.schema.struct.types.StructureType;
 import net.hasor.cobble.schema.traverse.TreeTraverser;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -19,18 +15,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DefaultProcessorTest {
     @Test
-    void nativeIntersectionFillsBothRequiredFieldsInEitherOrder() {
-        Structure a = new Structure("A");
-        Structure b = new Structure("B");
-        var first = a.addProperty("a", BasicType.STRING);
-        first.setRequired(true);
-        first.setDefaultValue("A");
-        var second = b.addProperty("b", BasicType.STRING);
-        second.setRequired(true);
-        second.setDefaultValue("B");
-        var left = new StructureType(a);
-        var right = new StructureType(b);
-        for (var model : List.of(new IntersectionType(left, right), new IntersectionType(right, left))) {
+    void allOfFillsBothRequiredFieldsInEitherOrder() {
+        String first = """
+                {"required":["a"],"properties":{"a":{"default":"A"}}}
+                """;
+        String second = """
+                {"required":["b"],"properties":{"b":{"default":"B"}}}
+                """;
+        for (String pair : List.of(first + "," + second, second + "," + first)) {
+            Schema model = JsonSchemaProvider.read("{\"allOf\":[" + pair + "]}");
             var result = TreeTraverser.of(model).visit(Map.of(), new DefaultProcessor());
             assertEquals(Map.of("a", "A", "b", "B"), result.data());
             assertTrue(result.isValid());

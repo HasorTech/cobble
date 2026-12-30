@@ -18,9 +18,10 @@
 
 | 使用场景       | 示例源码                                                                                        | 可以看到的结果                                                                                                   |
 |----------------|-------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|
-| 手工定义结构   | [ModelExampleTest](src/test/java/net/hasor/cobble/schema/example/ModelExampleTest.java)         | 地址字段的所有引用路径、金额和枚举约束、属性隔离、递归关系、函数与存储过程签名                                   |
+| 手工定义结构   | [ModelExampleTest](src/test/java/net/hasor/cobble/schema/example/ModelExampleTest.java)         | 地址字段的所有引用路径、金额和枚举约束、属性袋读写、递归关系、函数与存储过程签名                                 |
 | 读取和输出规范 | [ProviderExampleTest](src/test/java/net/hasor/cobble/schema/example/ProviderExampleTest.java)   | 从 Bean 得到类型，写出三种文件，在 JSON Schema、OpenAPI、XSD 间转换，按名称选择目录入口                          |
 | 遍历数据       | [TraversalExampleTest](src/test/java/net/hasor/cobble/schema/example/TraversalExampleTest.java) | 同一结构读取 Java 集合、JSON、XML、YAML 和 Bean，比较两种遍历模式，取得同一位置的多个声明                        |
+| 输出数据       | [OutputExampleTest](src/test/java/net/hasor/cobble/schema/example/OutputExampleTest.java) | 按 JSON Schema 读取 XML，生成 Java Bean、集合、数组和 JSON、XML、YAML 文本 |
 | 校验和修改数据 | [ProcessorExampleTest](src/test/java/net/hasor/cobble/schema/example/ProcessorExampleTest.java) | 错误位置、默认值和裁剪结果、写入时的只读检查、自定义多条错误、按属性去除首尾空白、独立组合裁剪、默认值填充和校验 |
 
 `writeSchemaFiles` 使用 JUnit 临时目录。应用中可将 `dir` 换成已有的输出目录，例如 `Path.of(".")`。函数和存储过程示例只描述签名。
@@ -96,12 +97,38 @@ true
 | `Structure`  | 按声明顺序保存成员。属性名唯一，函数支持重载                                                            |
 | `Member`     | 属性和函数的抽象基类。成员只能挂载一次，成员指向的类型可以共享                                          |
 | `Property`   | 字段类型、必填、默认值和约束。`hasDefaultValue()` 区分没有默认值和显式 null                             |
-| `Type`       | 基本类型、任意值、结构引用、数组、映射、联合、交集、枚举和函数签名                                      |
+| `Type`       | 基本类型、任意值、结构类型、数组、映射、引用类型、枚举和函数签名                                        |
 | `Constraint` | 约束类别、可选名称和参数。同一类别可多次声明，读写权限可用 `readOnly` 和 `writeOnly` 约束表达           |
 
 结构引用通过 `StructureType` 直接指向目标。把结构传给 `addProperty` 会创建新的引用，传入已有的 `Type` 会共享该类型。内置的 `BasicType` 常量只读。可用 `new BasicType("Money", BasicType.DECIMAL)` 声明派生类型。浮点值可使用 `BasicType.FLOAT`，具名枚举项用 `EnumType` 和 `EnumElement` 描述。
 
 目录、结构、成员、类型、参数、枚举项和约束分别持有自己的属性袋。用 `setAttribute` 保存扩展信息。`getAttributes()` 返回只读的 `Map<String, Object>` 视图，后续修改会反映在视图中。`hasAttribute` 可以判断键是否存在，包括显式设为 `null` 的键。`removeAttribute` 删除键，`target.mergeAttributes(source)` 复制来源属性并覆盖目标的同名键。属性袋、默认值和约束参数会复制嵌套容器。自定义对象应使用不可变值。构建完成后调用 `schema.freeze()`，全部可达节点和已登记定义一同冻结，包括未被根使用的定义。共用的对象随第一次冻结一起只读。
+
+### 组合约束
+
+订单编号允许整数或字符串时，可用 JSON Schema 声明这两种选择。`JsonSchemaProvider` 将下面的定义读成带 `anyOf` 约束的 `AnyType`。直接声明 `type` 时，组合约束可以附加在已有类型或结构上。
+
+```java
+import net.hasor.cobble.schema.processor.validate.ValidateProcessor;
+import net.hasor.cobble.schema.provider.jsonschema.JsonSchemaProvider;
+import net.hasor.cobble.schema.struct.Schema;
+import net.hasor.cobble.schema.traverse.TreeTraverser;
+
+public class OrderIdExample {
+    static void main(String[] args) {
+        Schema id = JsonSchemaProvider.read("""
+                {"anyOf":[{"type":"integer"},{"type":"string"}]}
+                """);
+        TreeTraverser reader = TreeTraverser.of(id);
+        ValidateProcessor check = ValidateProcessor.validate();
+        System.out.println(reader.visit(42, check).isValid());    // true
+        System.out.println(reader.visit("A7", check).isValid());  // true
+        System.out.println(reader.visit(false, check).isValid()); // false
+    }
+}
+```
+
+`anyOf` 要求至少匹配一项，`oneOf` 要求恰好匹配一项，`allOf` 要求全部匹配。各规范的 Provider 定义约束，`ValidateProcessor` 负责检查匹配结果。
 
 ## 查找路径
 
@@ -112,7 +139,6 @@ true
 | `home.city`                            | 嵌套字段                                       |
 | `history[].city`、`byCode{}.city`      | 数组元素、映射值中的字段                       |
 | `["a.b"]`                              | 名称含点号的字段                               |
-| `contact<0>.id`                        | 联合或交集的第一个分支                         |
 | `@global[0].@arg[1]`、`@fn[0].@return` | 独立函数的第二个参数、结构方法的返回类型       |
 | `id.@constraint[0]`                    | 当前位置的第一个约束                           |
 | `items.@constraint[0]<0>.id`           | 第一个约束的列表参数中，第一个子类型的 id 字段 |
@@ -286,6 +312,14 @@ Processor observer = new Processor() {
 
 `enter` 和 `transform` 收到当前层容器或标准化标量。`leave` 和 `processed` 可以读取保留节点的标准化结果。删除节点跳过子项和 `processed`，其 `leave` 收到尚未展开的输入。替换节点跳过子项和 `leave`，其 `processed` 收到替换结果。`visit` 始终返回完整的只读容器结果，因此 `SCHEMA_ONLY` 跳过回调的子树也可能被读取。
 
+`VisitResult.output()` 返回只读数据树 `DataTree`。`tree.root()` 与 `result.data()` 共享同一份结果。`tree.type()` 引用 `visit` 或 `visitAt` 选中的模型入口。遍历结束后可以多次转换同一棵树。
+
+- `tree.to(new JavaTarget<>(User.class).bind("@id", "id"))` 将 XML 属性映射到 Bean。对元素目标调用 `list()` 或 `map()` 可得到列表或以字符串为键的 Map。数组使用 `new JavaTarget<>(User[].class)`。
+- `tree.to(new JsonTarget())`、`tree.to(new XmlTarget("user"))` 和 `tree.to(new YmlTarget())` 分别返回 JSON、XML 和 YAML 字符串。
+- `DataTarget<T>` 定义自选的返回类型。映射失败时，`DataMappingException.path()` 和 `targetType()` 标明数据位置和目标类型。
+
+`tree.writeTo(writer)` 依次将对象、字段名、数组和标量交给 `DataWriter`。容器大小以处理后的内容为准。写出时完整数据树仍在内存中。
+
 Provider 把源文档或 Bean 注解中的约束写入模型。遍历器负责定位声明和派发事件。仅挂载普通观察器时，遍历器不会执行校验规则。
 
 | 接口              | 接收的事件                                                                                                                             |
@@ -294,7 +328,7 @@ Provider 把源文档或 Bean 注解中的约束写入模型。遍历器负责�
 | `Transformer`     | 在 `transform` 回调中通过 `Edits` 替换当前值、删除字段或数组项、补充缺失字段。回调返回后修改权限失效                                   |
 | `ResultProcessor` | 只接收一次 `finish(type, value, reference, ctx)`，取得本次选中的类型、转换后的完整数据、入口位置和根上下文。即使根值被替换也会触发     |
 
-条件和联合类型可能为一个位置提供多个候选定义。遍历器通过 `ctx.declarations()` 提供全部候选，每个数据位置只触发一次 `enter`。`ChildMapping` 按键名或下标定位子类型，`BranchConstraint` 描述同一位置的候选类型。即使挂载了校验和裁剪处理器，观察器仍能访问未命中条件的候选声明。删除和替换操作会跳过原值的子节点。
+组合和条件约束可以为一个位置提供多个候选定义。遍历器通过 `ctx.declarations()` 提供全部候选，每个数据位置只触发一次 `enter`。`ChildMapping` 按键名或下标定位子类型，约束通过 `TypeLinks` 显式提供关联类型，普通约束参数不参与结构查找和冻结。即使挂载了校验和裁剪处理器，观察器仍能访问未命中条件的候选声明。删除和替换操作会跳过原值的子节点。
 
 普通观察器可以通过 `ctx.report(...)` 报告消息。需要修改数据时实现 `Transformer`。例如，以下处理器去掉字符串首尾的空白。
 
@@ -315,8 +349,12 @@ Transformer trim = (type, value, path, ctx, edits) -> {
 ```java
 Structure order = new Structure("Order");
 Property currency = order.addProperty("currency", BasicType.STRING);
-currency.setDefaultValue("CNY");
-currency.addConstraint(new Constraint("order:currency", List.of("CNY", "USD")));
+currency.
+
+setDefaultValue("CNY");
+currency.
+
+addConstraint(new Constraint("order:currency", List.of("CNY", "USD")));
 
 ValidateProcessor validate = new ValidateProcessor().with("order:currency", (rule, ctx) -> {
     if (!((List<?>) rule.getValue()).contains(ctx.value())) {
@@ -325,9 +363,16 @@ ValidateProcessor validate = new ValidateProcessor().with("order:currency", (rul
 });
 TreeTraverser visitor = TreeTraverser.of(new StructureType(order));
 VisitResult result = visitor.visit(Map.of("internalId", 7), new PruneProcessor(), new DefaultProcessor(), validate);
+
 assertTrue(result.isValid());
-assertEquals(Map.of("currency", "CNY"), result.data());
-assertFalse(visitor.visit(Map.of("currency", "EUR"), validate).isValid());
+
+assertEquals(Map.of("currency", "CNY"),result.
+
+data());
+
+assertFalse(visitor.visit(Map.of("currency", "EUR"),validate).
+
+isValid());
 ```
 
 可运行示例见 [ProcessorExampleTest.processOrder](src/test/java/net/hasor/cobble/schema/example/ProcessorExampleTest.java)。
@@ -344,7 +389,7 @@ assertFalse(visitor.visit(Map.of("currency", "EUR"), validate).isValid());
 
 **每个处理器独立使用遍历器提供的声明。** 例如 `then` 声明了 `companyName`，`else` 声明了 `personName`。如果输入同时包含两个字段，裁剪器会保留两者，校验器自行判断应执行哪个分支的约束。只有当前生效的约束禁止某个字段时，它才会因此产生校验错误。
 
-默认值处理器会合并交集和 `allOf` 中的默认值。它跳过需要判断条件的分支、联合类型的各个候选及其子字段，避免在数据中写入未经确认的默认值。业务已经选定具体类型时，可以直接使用 `TreeTraverser.of(type).visit(input, new DefaultProcessor())`。示例见 [DefaultProcessorTest](src/test/java/net/hasor/cobble/schema/processor/defaults/DefaultProcessorTest.java)。
+默认值处理器会合并 `allOf` 中的默认值。它跳过条件分支、`anyOf` 和 `oneOf` 的候选及其子字段，避免在数据中写入未经确认的默认值。业务已经选定具体类型时，可以直接使用 `TreeTraverser.of(type).visit(input, new DefaultProcessor())`。示例见 [DefaultProcessorTest](src/test/java/net/hasor/cobble/schema/processor/defaults/DefaultProcessorTest.java)。
 
 ### 自定义校验
 
@@ -352,7 +397,9 @@ assertFalse(visitor.visit(Map.of("currency", "EUR"), validate).isValid());
 
 ```java
 BasicType sku = new BasicType("SKU", BasicType.STRING);
-sku.addConstraint(new Constraint("x-sku", "SKU-"));
+sku.
+
+addConstraint(new Constraint("x-sku", "SKU-"));
 Validator check = (rule, ctx) -> {
     if (!(ctx.value() instanceof String text)) {
         return;
@@ -366,9 +413,21 @@ Validator check = (rule, ctx) -> {
 };
 var validate = new ValidateProcessor(Map.of("x-sku", check));
 var visitor = TreeTraverser.of(sku);
-assertTrue(visitor.visit("SKU-123", validate).isValid());
+
+assertTrue(visitor.visit("SKU-123", validate).
+
+isValid());
 var result = visitor.visit("A 1", validate);
-assertEquals(List.of("编码必须以 SKU- 开头", "编码不能包含空格"), result.findings().stream().map(Finding::text).toList());
+
+assertEquals(List.of("编码必须以 SKU- 开头", "编码不能包含空格"),result.
+
+findings().
+
+stream().
+
+map(Finding::text).
+
+toList());
 ```
 
 `ValidateProcessor.with(kind, validator)` 返回配置了新规则的处理器，原实例保持原样。也可以通过构造方法批量传入规则。同名规则覆盖内置校验，重复声明逐条执行，未识别的约束留在模型中。
@@ -423,6 +482,9 @@ class User {
 只需校验 Java 对象时，直接调用 `jsr.validate(bean)` 取得 `List<Violation>`。这个入口跳过标准化，适用于循环引用。JSON 文本需要先绑定成 Bean 才能校验 Bean 注解。根集合中的元素也不会自动级联，级联关系应声明在 Bean 的关联属性上。参见 [Jsr380ProcessorTest](src/test/java/net/hasor/cobble/schema/processor/validate/jsr380/Jsr380ProcessorTest.java)。
 
 ### 迁移已有调用
+
+- 原来直接构造联合或交集类型的代码，改为读取规范定义，见[组合约束](#组合约束)。自定义约束需要让模型看见引用的类型时，实现 `TypeLinks`。
+- 候选类型的模型路径现在包含所属约束。如 `contact.@constraint[0]<1>.id` 表示第一条约束的第二个候选中的 `id`。按序号读取引用使用 `PathKind.INDEX`。数据路径仍为 `/contact/id`。
 
 - 进入节点时判断对象或数组请使用 `ctx.dataKind()`。需要完整结果的逻辑移至 `processed` 或 `finish`。
 - 自定义遍历器用 `decode` 解码根输入，用 `read`、`kind`、`properties` 和 `items` 按层读取，原 `canonicalize` 已移除。

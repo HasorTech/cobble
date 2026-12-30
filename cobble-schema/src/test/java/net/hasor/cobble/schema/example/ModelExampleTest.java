@@ -4,9 +4,11 @@
  */
 package net.hasor.cobble.schema.example;
 import java.math.BigDecimal;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.hasor.cobble.schema.processor.validate.ValidateProcessor;
+import net.hasor.cobble.schema.provider.jsonschema.JsonSchemaProvider;
 import net.hasor.cobble.schema.provider.openapi.OpenApiAttribute;
 import net.hasor.cobble.schema.provider.xsd.XsdAttribute;
 import net.hasor.cobble.schema.struct.*;
@@ -59,18 +61,28 @@ class ModelExampleTest {
         order.addProperty("price", money).setRequired(true);
         order.addProperty("discount", money);
         order.addProperty("status", status).setRequired(true);
-        order.addProperty("remark", new UnionType(BasicType.STRING, BasicType.NULL));
+        Schema remark = JsonSchemaProvider.read("""
+                {"type":["string","null"]}
+                """);
+        order.addProperty("remark", remark.getRootType());
 
         var visitor = TreeTraverser.of(new StructureType(order));
         var validate = ValidateProcessor.validate();
         assertTrue(visitor.visit(Map.of("price", new BigDecimal("19.90"), "status", "Y"), validate).isValid());
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("price", 1);
+        data.put("status", "Y");
+        data.put("remark", null);
+        assertTrue(visitor.visit(data, validate).isValid());
+        data.put("remark", 1);
+        assertFalse(visitor.visit(data, validate).isValid());
         var bad = visitor.visit(Map.of("price", -1, "discount", new BigDecimal("0.001"), "status", "X"), validate);
         assertEquals(List.of("/discount", "/price", "/status"), bad.findings().stream().map(f -> f.path()).sorted().toList());
     }
 
     /** 同一个字段同时存放数据库列名和两套规范各自的扩展信息。 */
     @Test
-    void isolateAttributesByFormat() {
+    void readFieldAttributes() {
         Structure user = new Structure("User");
         Property id = user.addProperty("id", BasicType.INTEGER);
         id.setAttribute("db:column", "user_id");

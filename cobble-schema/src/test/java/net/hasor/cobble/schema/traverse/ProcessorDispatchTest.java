@@ -8,13 +8,12 @@ import java.util.List;
 import java.util.Map;
 import net.hasor.cobble.schema.processor.validate.ValidateProcessor;
 import net.hasor.cobble.schema.processor.validate.Violation;
-import net.hasor.cobble.schema.struct.Constraint;
+import net.hasor.cobble.schema.provider.jsonschema.JsonSchemaProvider;
 import net.hasor.cobble.schema.struct.Schema;
 import net.hasor.cobble.schema.struct.Structure;
 import net.hasor.cobble.schema.struct.Type;
 import net.hasor.cobble.schema.struct.types.BasicType;
 import net.hasor.cobble.schema.struct.types.StructureType;
-import net.hasor.cobble.schema.struct.types.UnionType;
 import net.hasor.cobble.schema.traverse.json.JsonTraverser;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -23,11 +22,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class ProcessorDispatchTest {
     @Test
     void observationNeverExecutesDeclaredRules() {
-        BasicType text = new BasicType("Code", BasicType.STRING);
-        text.addConstraint(new Constraint("pattern", "["));
-        Structure variant = new Structure("Variant");
-        variant.addProperty("code", text);
-        Type root = new UnionType(new StructureType(variant), BasicType.INTEGER);
+        Schema root = JsonSchemaProvider.read("""
+                {"anyOf":[{"properties":{"code":{"type":"string","pattern":"["}}},{"type":"integer"}]}
+                """);
+        Type text = root.getProperty("@constraint[0]<0>.code").getType();
         List<String> events = new ArrayList<>();
         Processor observer = new Processor() {
             @Override
@@ -46,12 +44,9 @@ class ProcessorDispatchTest {
 
     @Test
     void allCandidatesRemainVisibleWithoutReplayingEvents() {
-        Structure a = new Structure("A");
-        a.addProperty("first", BasicType.INTEGER);
-        Structure b = new Structure("B");
-        b.addProperty("second", BasicType.INTEGER);
-        Type selected = new StructureType(b);
-        Type root = new UnionType(new StructureType(a), selected);
+        Schema root = JsonSchemaProvider.read("""
+                {"anyOf":[{"properties":{"first":{"type":"integer"}}},{"properties":{"second":{"type":"integer"}}}]}
+                """);
         List<String> events = new ArrayList<>();
         Processor observer = new Processor() {
             @Override

@@ -89,7 +89,7 @@ class FormatTraversersTest {
     }
 
     @Test
-    void notificationsAndPruneOnlyVisitsDoNotChangeUnionSelection() {
+    void notificationsAndPruneOnlyVisitsDoNotChangeOneOfValidation() {
         Schema schema = JsonSchemaProvider.read("""
                 {"oneOf":[{"type":"integer"},{"type":"string"}]}
                 """);

@@ -4,10 +4,9 @@
  */
 package net.hasor.cobble.schema.processor.defaults;
 import java.util.*;
-import net.hasor.cobble.schema.struct.BranchConstraint;
 import net.hasor.cobble.schema.struct.Property;
 import net.hasor.cobble.schema.struct.Type;
-import net.hasor.cobble.schema.struct.types.UnionType;
+import net.hasor.cobble.schema.struct.TypeLinks;
 import net.hasor.cobble.schema.traverse.DataKind;
 import net.hasor.cobble.schema.traverse.Declaration;
 import net.hasor.cobble.schema.traverse.Transformer;
@@ -51,10 +50,7 @@ public final class DefaultProcessor implements Transformer {
     // A field nested under an alternative remains conditional even if it is the only declaration here.
     private boolean conditional(Declaration at) {
         for (Declaration current = at; current.parent() != null; current = current.parent()) {
-            if (current.parent().type() instanceof UnionType) {
-                return true;
-            }
-            if (current.origin() instanceof BranchConstraint branch && !"allOf".equals(branch.getKind())) {
+            if (current.origin() instanceof TypeLinks links && links.position() == TypeLinks.Position.CONDITIONAL) {
                 return true;
             }
         }

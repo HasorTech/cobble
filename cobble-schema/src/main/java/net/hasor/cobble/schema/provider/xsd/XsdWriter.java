@@ -147,8 +147,27 @@ class XsdWriter {
         return type instanceof BasicType basic && basic.getPrimitive() == BasicType.NULL;
     }
 
+    private List<Type> components(Constrained owner, Set<String> keywords) {
+        for (Constraint rule : owner.getConstraints()) {
+            if (rule instanceof TypeLinks links && keywords.contains(rule.getKind())) {
+                List<Type> types = new ArrayList<>();
+                links.linkedTypes((path, type) -> types.add(type));
+                return types;
+            }
+        }
+        return List.of();
+    }
+
+    private List<Type> alternatives(Type type) {
+        return type instanceof AnyType ? components(type, Set.of("anyOf", "oneOf")) : List.of();
+    }
+
     private boolean simple(Type type) {
-        return type instanceof BasicType || type instanceof EnumType || type instanceof ArrayType && Boolean.TRUE.equals(XsdAttribute.LIST.get(type)) || type instanceof UnionType union && union.getAlternatives().stream().allMatch(this::simple);
+        if (type instanceof AnyType) {
+            List<Type> options = alternatives(type);
+            return !options.isEmpty() && options.stream().allMatch(this::simple);
+        }
+        return type instanceof BasicType || type instanceof EnumType || type instanceof ArrayType && Boolean.TRUE.equals(XsdAttribute.LIST.get(type));
     }
 
     private void describe(Element node, Type type, List<Constraint> constraints, String path, boolean global) {
@@ -175,8 +194,9 @@ class XsdWriter {
         if ((registered == null || definitions.get(registered) != type) && !(type instanceof ArrayType && !simple(type) && !global)) {
             metadata.write(node, "type", type);
         }
-        if (type instanceof UnionType union && union.getAlternatives().stream().anyMatch(this::isNull)) {
-            List<Type> values = union.getAlternatives().stream().filter(t -> !isNull(t)).toList();
+        List<Type> options = alternatives(type);
+        if (options.stream().anyMatch(this::isNull)) {
+            List<Type> values = options.stream().filter(t -> !isNull(t)).toList();
             if (values.size() != 1 || !"element".equals(node.getLocalName())) {
                 throw unsupported(path, "nullable alternatives");
             }
@@ -223,7 +243,7 @@ class XsdWriter {
             node.setAttribute("type", scalar(basic, path));
         } else if (simple(type)) {
             simpleContent(child(node, "simpleType"), type, values, path);
-        } else if (type instanceof AnyType) {
+        } else if (type instanceof AnyType && options.isEmpty() && components(type, Set.of("allOf")).isEmpty()) {
             node.setAttribute("type", "xs:anyType");
         } else {
             complexContent(child(node, "complexType"), type, path);
@@ -231,21 +251,19 @@ class XsdWriter {
     }
 
     private void complexContent(Element host, Type type, String path) {
-        if (type instanceof IntersectionType intersection && intersection.getComponents().size() == 2) {
-            Type base = intersection.getComponents().get(0);
-            String name = names.get(identity(base));
-            if (name == null) {
-                throw unsupported(path, "unnamed extension base");
-            }
-            host = child(child(host, "complexContent"), "extension");
-            host.setAttribute("base", prefix + name);
-            type = intersection.getComponents().get(1);
-        }
+        List<Type> options = alternatives(type);
         if (type instanceof StructureType object) {
+            List<Type> bases = components(object.getStructure(), Set.of("allOf"));
+            if (!bases.isEmpty()) {
+                if (bases.size() != 1 || !(bases.get(0) instanceof StructureType)) {
+                    throw unsupported(path, "extension requires one complex base");
+                }
+                host = extension(host, bases.get(0), path);
+            }
             members(host, object.getStructure(), path);
-        } else if (type instanceof UnionType union) {
+        } else if (!options.isEmpty()) {
             Element choice = child(host, "choice");
-            for (Type branch : union.getAlternatives()) {
+            for (Type branch : options) {
                 if (!(branch instanceof StructureType object) || object.getStructure().getProperties().size() != 1) {
                     throw unsupported(path, "union without distinct element alternatives");
                 }
@@ -257,9 +275,27 @@ class XsdWriter {
             child(host, "sequence").appendChild(item);
             item.setAttribute("minOccurs", "0");
             describe(item, array, List.of(), path, false);
-        } else if (!(type instanceof AnyType)) {
+        } else if (type instanceof AnyType) {
+            List<Type> parts = components(type, Set.of("allOf"));
+            if (!parts.isEmpty()) {
+                if (parts.size() != 2 || !(parts.get(0) instanceof StructureType) || !(parts.get(1) instanceof StructureType extra)) {
+                    throw unsupported(path, "allOf requires a base and an object extension");
+                }
+                members(extension(host, parts.get(0), path), extra.getStructure(), path);
+            }
+        } else {
             throw unsupported(path, type.getClass().getSimpleName());
         }
+    }
+
+    private Element extension(Element host, Type base, String path) {
+        String name = names.get(identity(base));
+        if (name == null) {
+            throw unsupported(path, "unnamed extension base");
+        }
+        Element extension = child(child(host, "complexContent"), "extension");
+        extension.setAttribute("base", prefix + name);
+        return extension;
     }
 
     private void members(Element host, Structure structure, String path) {
@@ -355,6 +391,9 @@ class XsdWriter {
         Set<String> lost = new LinkedHashSet<>();
         for (Constraint rule : constraints) {
             String key = rule.getKind();
+            if (rule instanceof TypeLinks && Set.of("allOf", "anyOf", "oneOf").contains(key)) {
+                continue;
+            }
             if ("never".equals(key) || "unresolvedReference".equals(key)) {
                 throw unsupported(path, key);
             }
@@ -392,14 +431,15 @@ class XsdWriter {
             facets.put("enum", enumeration.getElements().stream().map(EnumElement::getValue).toList());
             type = enumeration.getUnderlyingType();
         }
+        List<Type> options = alternatives(type);
         if (type instanceof BasicType basic) {
             String base = names.get(basic.getBaseType());
             restriction(host, base == null ? scalar(basic, path) : prefix + base, facets);
-        } else if (type instanceof AnyType && facets.get("enum") instanceof List<?> options) {
-            restriction(host, options.stream().allMatch(Number.class::isInstance) ? "xs:decimal" : "xs:string", facets);
-        } else if (type instanceof UnionType union) {
+        } else if (type instanceof AnyType && facets.get("enum") instanceof List<?> values) {
+            restriction(host, values.stream().allMatch(Number.class::isInstance) ? "xs:decimal" : "xs:string", facets);
+        } else if (!options.isEmpty()) {
             var members = new StringJoiner(" ");
-            for (Type branch : union.getAlternatives()) {
+            for (Type branch : options) {
                 if (!(branch instanceof BasicType basic) || !branch.getConstraints().isEmpty()) {
                     throw unsupported(path, "non-scalar union member");
                 }

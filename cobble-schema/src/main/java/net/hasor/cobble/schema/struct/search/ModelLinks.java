@@ -51,23 +51,8 @@ public final class ModelLinks {
                 next.accept(new PathSegment(CONSTRAINT, null, offset++), rule);
             }
         }
-        if (node instanceof Constraint constraint) {
-            Object argument = constraint.getValue();
-            if (argument instanceof Type type) {
-                next.accept(null, type);
-            } else if (argument instanceof List<?> values) {
-                for (int i = 0; i < values.size(); i++) {
-                    if (values.get(i) instanceof Type type) {
-                        next.accept(new PathSegment(BRANCH, null, i), type);
-                    }
-                }
-            } else if (argument instanceof Map<?, ?> values) {
-                values.forEach((key, value) -> {
-                    if (value instanceof Type type) {
-                        next.accept(new PathSegment(PROPERTY, key.toString(), -1), type);
-                    }
-                });
-            }
+        if (node instanceof TypeLinks links) {
+            links.linkedTypes(next::accept);
         } else if (node instanceof Schema schema) {
             if (schema.getRootType() != null) {
                 next.accept(null, schema.getRootType());
@@ -92,10 +77,6 @@ public final class ModelLinks {
         } else if (node instanceof MapType type) {
             next.accept(new PathSegment(MAP_KEY, null, -1), type.getKeyType());
             next.accept(new PathSegment(MAP_VALUE, null, -1), type.getValueType());
-        } else if (node instanceof UnionType type) {
-            indexed(BRANCH, type.getAlternatives(), next);
-        } else if (node instanceof IntersectionType type) {
-            indexed(BRANCH, type.getComponents(), next);
         } else if (node instanceof FunctionType type) {
             indexed(PARAMETER, type.getParameters(), next);
             next.accept(new PathSegment(RETURN, null, -1), type.getReturnType());

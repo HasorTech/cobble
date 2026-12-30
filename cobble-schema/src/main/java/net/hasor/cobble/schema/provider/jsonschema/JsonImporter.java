@@ -91,13 +91,13 @@ final class JsonImporter {
                 return bind(node, type(all.get(0)));
             }
             Type model;
-            String composition = null;
+            boolean handledAllOf = false;
             if (expected instanceof List<?> kinds) {
-                Type[] options = new Type[kinds.size()];
-                for (int i = 0; i < kinds.size(); i++) {
-                    options[i] = kind((String) kinds.get(i), fields, object, array);
+                List<Type> options = new ArrayList<>();
+                for (Object kind : kinds) {
+                    options.add(kind((String) kind, fields, object, array));
                 }
-                model = new UnionType(options);
+                model = composed("anyOf", options);
             } else if (expected instanceof String kind) {
                 model = kind(kind, fields, object, array);
             } else if (object != null) {
@@ -105,31 +105,25 @@ final class JsonImporter {
                 model.setInferred(true);
                 if (array != null) {
                     array.setInferred(true);
-                    model = new IntersectionType(model, array);
+                    model = composed("allOf", List.of(model, array));
                 }
             } else if (array != null) {
                 model = array;
                 model.setInferred(true);
-            } else if (fields.containsKey("anyOf") || fields.containsKey("oneOf")) {
-                composition = fields.containsKey("anyOf") ? "anyOf" : "oneOf";
-                UnionType union = new UnionType(types(fields.get(composition)));
-                union.setExclusive("oneOf".equals(composition));
-                model = union;
-            } else if (!all.isEmpty()) {
-                composition = "allOf";
-                Type[] components = types(all);
-                model = singleReference && components[0] instanceof StructureType parent ? new StructureType(parent.getStructure()) : new IntersectionType(components);
             } else {
                 model = new AnyType();
             }
             if (singleReference) {
                 Type parent = type(all.get(0));
-                if (model instanceof StructureType && object != null && parent instanceof StructureType) {
-                    model = new IntersectionType(parent, model);
-                    composition = "allOf";
+                if (model instanceof StructureType local && parent instanceof StructureType) {
+                    local.getStructure().addConstraint(new JsonSubschema("allOf", List.of(parent)));
+                    handledAllOf = true;
+                } else if (model instanceof AnyType && expected == null && parent instanceof StructureType reference && !fields.containsKey("anyOf") && !fields.containsKey("oneOf")) {
+                    model = new StructureType(reference.getStructure());
+                    handledAllOf = true;
                 } else if (parent instanceof BasicType base && (expected == null || model instanceof BasicType basic && basic.getPrimitive() == base.getPrimitive())) {
                     model = new BasicType(base.getName(), base);
-                    composition = "allOf";
+                    handledAllOf = true;
                 }
             }
             model = enumeration(model, fields);
@@ -143,11 +137,17 @@ final class JsonImporter {
             if (object != null) {
                 members(object, fields);
             }
-            constraints(model, object, array, fields, node, composition);
+            constraints(model, object, array, fields, node, handledAllOf);
             return model;
         } finally {
             building.remove(node);
         }
+    }
+
+    private Type composed(String kind, List<Type> types) {
+        Type model = new AnyType();
+        model.addConstraint(new JsonSubschema(kind, types));
+        return model;
     }
 
     private Type bind(Object node, Type type) {
@@ -156,8 +156,8 @@ final class JsonImporter {
         return type;
     }
 
-    private Type[] types(Object value) {
-        return list(value).stream().map(this::type).toArray(Type[]::new);
+    private List<Type> types(Object value) {
+        return list(value).stream().map(this::type).toList();
     }
 
     private Map<String, Type> group(Object value) {
@@ -264,7 +264,7 @@ final class JsonImporter {
         return new BasicType((String) fields.getOrDefault("$basic", base.getName()), base);
     }
 
-    private void constraints(Type model, Structure object, ArrayType array, Map<String, Object> fields, Object node, String composition) {
+    private void constraints(Type model, Structure object, ArrayType array, Map<String, Object> fields, Object node, boolean handledAllOf) {
         // Rules on a structure must survive use through another StructureType.
         Constrained shape = model instanceof StructureType && object != null ? object : model;
         List<String> special = new ArrayList<>();
@@ -278,7 +278,7 @@ final class JsonImporter {
             } else if (ELEMENTS.contains(key) && !"unevaluatedItems".equals(key)) {
                 owner = array;
             }
-            if (key.equals(composition)) {
+            if (handledAllOf && "allOf".equals(key)) {
                 continue;
             }
             if (SOURCE_ONLY.contains(key)) {
@@ -292,7 +292,7 @@ final class JsonImporter {
                     }
                 }
                 case "patternProperties" -> owner.addConstraint(new JsonMapping(key, group(value)));
-                case "prefixItems" -> owner.addConstraint(new JsonMapping(key, List.of(types(value))));
+                case "prefixItems" -> owner.addConstraint(new JsonMapping(key, types(value)));
                 case "additionalProperties" -> {
                     if (!(model instanceof MapType)) {
                         if (value instanceof Boolean) {
@@ -313,20 +313,22 @@ final class JsonImporter {
                         owner.addConstraint(new Constraint(key, value));
                     }
                 }
-                case "dependentSchemas" -> owner.addConstraint(new BranchConstraint(key, group(value)));
-                case "if", "then", "else" -> owner.addConstraint(new BranchConstraint(key, type(value)));
+                case "dependentSchemas" -> owner.addConstraint(new JsonSubschema(key, group(value)));
+                case "if", "then", "else" -> owner.addConstraint(new JsonSubschema(key, type(value)));
                 case "propertyNames", "not", "contains", "unevaluatedProperties", "unevaluatedItems" -> {
                     if (!key.equals("propertyNames") || !(model instanceof MapType)) {
-                        owner.addConstraint(new Constraint(key, type(value)));
+                        owner.addConstraint(new JsonSubschema(key, type(value)));
                     }
                 }
                 case "allOf", "anyOf", "oneOf" -> {
                     if (!"allOf".equals(key) || !fields.containsKey("$rules")) {
-                        special.add(key);
-                        owner.addConstraint(new BranchConstraint(key, List.of(types(value))));
+                        if (!(model instanceof AnyType) || model.getConstraints().stream().anyMatch(JsonSubschema.class::isInstance)) {
+                            special.add(key);
+                        }
+                        owner.addConstraint(new JsonSubschema(key, types(value)));
                     }
                 }
-                case "$dynamicRef", "$recursiveRef" -> owner.addConstraint(new BranchConstraint(key, index.reference(node, (String) value)));
+                case "$dynamicRef", "$recursiveRef" -> owner.addConstraint(new JsonSubschema(key, index.reference(node, (String) value)));
                 default -> {
                     if (!GROUPS.contains(key) && !SINGLES.contains(key) && !SEQUENCES.contains(key) && !IDENTITY.contains(key) && !METADATA.contains(key) && !EXTENSIONS.contains(key) && !fields.containsKey("$rules") && !(key.equals("enum") && model instanceof EnumType)) {
                         Constraint rule = new Constraint(key, value);

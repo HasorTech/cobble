@@ -53,7 +53,7 @@ final class Engine {
         for (ResultProcessor completion : completions) {
             completion.finish(start, result, reference, root);
         }
-        return findings.finish(result);
+        return findings.finish(new DataTree(start, result));
     }
 
     /** A null context copies an unobserved subtree without resolving declarations or emitting events. */

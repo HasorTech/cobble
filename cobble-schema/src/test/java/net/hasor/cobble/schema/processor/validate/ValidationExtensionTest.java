@@ -97,7 +97,7 @@ class ValidationExtensionTest {
         Structure delivery = new Structure("Delivery");
         delivery.addProperty("address", new StructureType(address));
         Structure order = new Structure("Order");
-        order.addConstraint(new BranchConstraint("order:delivery", new StructureType(delivery)));
+        order.addConstraint(new Constraint("order:delivery", new StructureType(delivery)));
         ValidateProcessor validate = new ValidateProcessor().with("order:delivery", (rule, ctx) -> {
             if (ctx.value() instanceof Map<?, ?> data && Boolean.TRUE.equals(data.get("deliver"))) {
                 ctx.apply(rule, null, (Type) rule.getValue());
@@ -108,6 +108,20 @@ class ValidationExtensionTest {
         assertFalse(visitor.visit(Map.of("deliver", true, "address", Map.of()), validate).isValid());
         assertFalse(visitor.visit(Map.of("deliver", true, "address", Map.of("code", 1)), validate).isValid());
         assertTrue(visitor.visit(Map.of("deliver", true, "address", Map.of("code", "ok")), validate).isValid());
+    }
+
+    @Test
+    void compositionOverridesReceiveTheActualConstraintExactlyOnce() {
+        Schema schema = JsonSchemaProvider.read("""
+                {"oneOf":[{"type":"integer"},{"type":"number"}]}
+                """);
+        Constraint oneOf = schema.getRootType().getConstraints("oneOf").get(0);
+        List<Constraint> seen = new ArrayList<>();
+        ValidateProcessor replace = new ValidateProcessor().with("oneOf", (rule, ctx) -> seen.add(rule));
+        TreeTraverser reader = TreeTraverser.of(schema);
+        assertFalse(reader.visit(7, ValidateProcessor.validate()).isValid());
+        assertTrue(reader.visit(7, replace).isValid());
+        assertEquals(List.of(oneOf), seen);
     }
 
     @Test
@@ -130,7 +144,7 @@ class ValidationExtensionTest {
         Structure trial = new Structure("Trial");
         trial.addConstraint(new Constraint("test:reject", true));
         Structure order = new Structure("Order");
-        order.addConstraint(new BranchConstraint("test:probe", new StructureType(trial)));
+        order.addConstraint(new Constraint("test:probe", new StructureType(trial)));
         ValidateProcessor validate = new ValidateProcessor();
         validate = validate.with("test:reject", (rule, ctx) -> {
             ctx.cover("local");

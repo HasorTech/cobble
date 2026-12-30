@@ -28,11 +28,10 @@ final class Validation {
     // Branches are evaluated together on the final parent value. A replaced mapping owns its children.
     boolean handledByParent(Declaration at) {
         for (Declaration current = at; current.parent() != null; current = current.parent()) {
-            if (current.origin() instanceof BranchConstraint || JSON.overriddenMapping(current, overrides.keySet())) {
+            if (current.origin() instanceof TypeLinks links && links.position() != TypeLinks.Position.REFERENCE) {
                 return true;
             }
-            Type parent = current.parent().type();
-            if (current.origin() == null && (parent instanceof UnionType || parent instanceof IntersectionType || parent instanceof EnumType)) {
+            if (JSON.overriddenMapping(current, overrides.keySet()) || (current.origin() == null && current.parent().type() instanceof EnumType)) {
                 return true;
             }
         }

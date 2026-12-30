@@ -64,6 +64,46 @@ class ModelRoundTripTest {
     }
 
     @Test
+    void onlyTheProviderDeclaresCompositionAndItsLinkedTypes() {
+        Schema schema = JsonSchemaProvider.read("""
+                {"oneOf":[{"properties":{"id":{"type":"integer"}}},{"properties":{"id":{"type":"string"}}}]}
+                """);
+        Type root = assertInstanceOf(AnyType.class, schema.getRootType());
+        Constraint rule = root.getConstraints("oneOf").get(0);
+        assertInstanceOf(JsonSubschema.class, rule);
+        List<?> types = (List<?>) rule.getValue();
+        assertEquals(2, types.size());
+        assertEquals(2, schema.findProperty("id").size());
+        for (int i = 0; i < types.size(); i++) {
+            StructureType type = assertInstanceOf(StructureType.class, types.get(i));
+            String path = "@constraint[0]<" + i + ">.id";
+            assertSame(type.getStructure().getProperty("id"), schema.getProperty(path));
+            assertTrue(schema.getProperty(path).isFrozen());
+        }
+        assertEquals(1, schema.findConstraint("oneOf").size());
+    }
+
+    @Test
+    void concreteTypesRetainTheirOwnShapeAlongsideComposition() {
+        Schema schema = JsonSchemaProvider.read("""
+                {"type":"object","properties":{"id":{"type":"string","anyOf":[{"const":"A"},{"const":"B"}]}},
+                 "allOf":[{"$ref":"#/$defs/Base"}],
+                 "$defs":{"Base":{"type":"object","properties":{"name":{"type":"string"}},"required":["name"]}}}
+                """);
+        StructureType root = assertInstanceOf(StructureType.class, schema.getRootType());
+        assertEquals(1, root.getStructure().getConstraints("allOf").size());
+        assertNotNull(schema.getProperty("@constraint[0]<0>.name"));
+        Type id = schema.getProperty("id").getType();
+        assertInstanceOf(BasicType.class, id);
+        assertEquals(1, id.getConstraints("anyOf").size());
+        TreeTraverser reader = TreeTraverser.of(schema);
+        ValidateProcessor check = ValidateProcessor.validate();
+        assertTrue(reader.visit(Map.of("name", "user", "id", "A"), check).isValid());
+        assertFalse(reader.visit(Map.of("name", "user", "id", "C"), check).isValid());
+        assertFalse(reader.visit(Map.of("id", "B"), check).isValid());
+    }
+
+    @Test
     void explicitNullAndEnumsKeepTheirMeaning() {
         Schema schema = new Schema("sample");
         EnumType colors = new EnumType(BasicType.INTEGER);
@@ -71,12 +111,18 @@ class ModelRoundTripTest {
         red.setAttribute("hex", "ff0000");
         colors.addElement(red);
         Structure item = new Structure("Item");
-        item.addProperty("color", new UnionType(colors, BasicType.NULL)).setDefaultValue(null);
+        Type color = new AnyType();
+        color.addConstraint(new JsonSubschema("anyOf", List.of(colors, BasicType.NULL)));
+        item.addProperty("color", color).setDefaultValue(null);
         schema.setRootType(item);
         Schema result = JsonSchemaProvider.read(JsonSchemaProvider.write(schema));
         assertTrue(result.getProperty("color").hasDefaultValue());
         assertNull(result.getProperty("color").getDefaultValue());
-        EnumType restored = (EnumType) ((UnionType) result.getProperty("color").getType()).getAlternatives().get(0);
+        Type restoredType = result.getProperty("color").getType();
+        assertInstanceOf(AnyType.class, restoredType);
+        Constraint rule = restoredType.getConstraints("anyOf").get(0);
+        EnumType restored = assertInstanceOf(EnumType.class, ((List<?>) rule.getValue()).get(0));
+        assertTrue(restored.isFrozen());
         assertEquals("ff0000", restored.getElement("RED").getAttribute("hex"));
         assertFalse(TreeTraverser.of(result).visit(Map.of("color", 2), ValidateProcessor.validate()).isValid());
     }

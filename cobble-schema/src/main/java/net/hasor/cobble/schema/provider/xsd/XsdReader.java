@@ -81,6 +81,12 @@ class XsdReader {
         }
     }
 
+    private Type alternatives(List<Type> members) {
+        Type model = new AnyType();
+        model.addConstraint(new XsdComposition("anyOf", members));
+        return model;
+    }
+
     private Type declaration(Element node) {
         Type known = resolved.get(node);
         if (known != null) {
@@ -199,8 +205,8 @@ class XsdReader {
                         if (!"extension".equals(part.getLocalName())) {
                             throw unsupported(part);
                         }
-                        result = new IntersectionType(resolve(part, part.getAttribute("base")), result);
-                        resolved.put(owner, result);
+                        Type base = resolve(part, part.getAttribute("base"));
+                        structure.addConstraint(new XsdComposition("allOf", List.of(base)));
                         members(part, structure, false);
                     }
                 }
@@ -253,7 +259,7 @@ class XsdReader {
                 }
                 Type scalar = restoreType(node, declaredType(node, null));
                 boolean nullable = Set.of("true", "1").contains(node.getAttribute("nillable"));
-                Type type = nullable ? new UnionType(scalar, BasicType.NULL) : scalar;
+                Type type = nullable ? alternatives(List.of(scalar, BasicType.NULL)) : scalar;
                 long min = bound(node, "minOccurs");
                 long max = bound(node, "maxOccurs");
                 Object collection = metadata.read(node, "repeated").get("collection");
@@ -311,7 +317,7 @@ class XsdReader {
                             types.add(simple(local));
                         }
                     }
-                    return new UnionType(types.toArray(Type[]::new));
+                    return alternatives(types);
                 }
                 case "simpleType" -> {
                     return simple(child);

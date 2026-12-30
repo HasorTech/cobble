@@ -10,7 +10,10 @@ import java.util.function.BiConsumer;
 import net.hasor.cobble.schema.struct.*;
 import net.hasor.cobble.schema.struct.search.PathSegment;
 import net.hasor.cobble.schema.struct.search.SchemaPath;
-import net.hasor.cobble.schema.struct.types.*;
+import net.hasor.cobble.schema.struct.types.ArrayType;
+import net.hasor.cobble.schema.struct.types.EnumType;
+import net.hasor.cobble.schema.struct.types.MapType;
+import net.hasor.cobble.schema.struct.types.ReferenceType;
 import static net.hasor.cobble.schema.struct.search.PathKind.*;
 
 /** Follows model links for a data position. Values and processor decisions never select declarations. */
@@ -83,7 +86,7 @@ final class SchemaCursor {
             if (ancestor.type() == type) {
                 // A candidate can link back to its owner at the same data position.
                 // The processor checks progress only when that branch actually applies.
-                if (current.origin() instanceof BranchConstraint) {
+                if (current.origin() instanceof TypeLinks) {
                     return;
                 }
                 throw new IllegalArgumentException("Non-progressing reference at " + path);
@@ -103,24 +106,13 @@ final class SchemaCursor {
             return;
         }
         bindings.add(current);
-        if (type instanceof IntersectionType intersection) {
-            components(current, intersection.getComponents(), depth);
-        } else if (type instanceof UnionType union) {
-            components(current, union.getAlternatives(), depth);
-        } else if (type instanceof EnumType enumeration) {
+        if (type instanceof EnumType enumeration) {
             bind(new Declaration(enumeration.getUnderlyingType(), path.append(new PathSegment(UNDERLYING, null, -1)), current, null, null), depth + 1);
         }
         for (int i = 0; i < current.constraints().size(); i++) {
-            if (current.constraints().get(i) instanceof BranchConstraint branch) {
-                branch.candidates(target(current, i, depth + 1));
+            if (current.constraints().get(i) instanceof TypeLinks links && links.position() != TypeLinks.Position.REFERENCE) {
+                links.linkedTypes(target(current, i, depth + 1));
             }
-        }
-    }
-
-    private void components(Declaration parent, List<Type> types, int depth) {
-        for (int i = 0; i < types.size(); i++) {
-            SchemaPath path = parent.location().append(new PathSegment(BRANCH, null, i));
-            bind(new Declaration(types.get(i), path, parent, null, null), depth + 1);
         }
     }
 

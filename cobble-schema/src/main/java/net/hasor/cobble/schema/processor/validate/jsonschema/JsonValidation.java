@@ -10,8 +10,6 @@ import net.hasor.cobble.schema.processor.validate.ValidationContext;
 import net.hasor.cobble.schema.struct.ChildMapping;
 import net.hasor.cobble.schema.struct.Constraint;
 import net.hasor.cobble.schema.struct.Type;
-import net.hasor.cobble.schema.struct.types.IntersectionType;
-import net.hasor.cobble.schema.struct.types.UnionType;
 import net.hasor.cobble.schema.traverse.Declaration;
 
 /** JSON Schema applicators share coverage only within one validation attempt. */
@@ -38,14 +36,6 @@ public final class JsonValidation {
     }
 
     public void check(ValidationContext ctx, List<Constraint> rules) {
-        if (ctx.type() instanceof UnionType union) {
-            String kind = union.isExclusive() ? "oneOf" : "anyOf";
-            if (!ctx.override(kind, union.getAlternatives())) {
-                branches.alternatives(kind, union.getAlternatives(), ctx);
-            }
-        } else if (ctx.type() instanceof IntersectionType intersection && !ctx.override("allOf", intersection.getComponents())) {
-            branches.all("allOf", intersection.getComponents(), ctx);
-        }
         boolean conditional = false;
         boolean count = false;
         for (Constraint rule : rules) {

@@ -22,17 +22,32 @@ class TypeTest {
     }
 
     @Test
-    void arraysAndUnionsKeepTheirOwnPositions() {
+    void arraysKeepTheirOwnPositions() {
         Structure element = new Structure("Row");
         Property id = element.addProperty("id", BasicType.INTEGER);
         Schema schema = new Schema("sample");
         ArrayType grid = new ArrayType(new ArrayType("LIST", new StructureType(element)));
-        schema.setRootType(new UnionType(grid, BasicType.NULL));
+        schema.setRootType(grid);
         assertEquals(2, grid.getDimensions());
-        assertSame(id, schema.getProperty("<0>[][].id"));
-        assertThrows(IllegalArgumentException.class, UnionType::new);
-        assertThrows(IllegalArgumentException.class, IntersectionType::new);
+        assertSame(id, schema.getProperty("[][].id"));
         assertThrows(NullPointerException.class, () -> new ArrayType(null));
+    }
+
+    @Test
+    void opaqueArgumentsDoNotDeclareTypes() {
+        Type root = new AnyType();
+        Structure hidden = new Structure("Hidden");
+        hidden.addProperty("id", BasicType.INTEGER);
+        Type argument = new StructureType(hidden);
+        root.addConstraint(new Constraint("oneOf", List.of(argument)));
+        root.addConstraint(new Constraint("metadata", Map.of("data", argument)));
+        root.addConstraint(new Constraint("example", argument));
+        Schema schema = new Schema("sample");
+        schema.setRootType(root);
+        schema.freeze();
+        assertTrue(schema.findProperty("id").isEmpty());
+        assertFalse(argument.isFrozen());
+        assertTrue(root.getConstraints().get(0).isFrozen());
     }
 
     @Test

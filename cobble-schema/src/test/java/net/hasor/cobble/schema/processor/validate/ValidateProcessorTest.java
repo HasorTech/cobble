@@ -88,10 +88,10 @@ class ValidateProcessorTest {
     }
 
     @Test
-    void observingAUnionDoesNotInvokeCustomValidatorsTwice() {
-        Type code = new BasicType("Code", BasicType.STRING);
-        code.addConstraint(new Constraint("x-code", true));
-        var visitor = TreeTraverser.of(new UnionType(code, BasicType.INTEGER));
+    void observingAnyOfDoesNotInvokeCustomValidatorsTwice() {
+        var visitor = TreeTraverser.of(JsonSchemaProvider.read("""
+                {"anyOf":[{"type":"string","x-code":true},{"type":"integer"}]}
+                """));
         var calls = new AtomicInteger();
         ValidateProcessor validator = ValidateProcessor.validate(Map.of("x-code", (rule, ctx) -> calls.incrementAndGet()));
         assertTrue(visitor.visit("foo", validator).isValid());
@@ -196,9 +196,10 @@ class ValidateProcessorTest {
     }
 
     @Test
-    void replacingAnIntersectionExecutesItsRulesOnce() {
-        BasicType code = new BasicType("Code", BasicType.STRING);
-        code.addConstraint(new Constraint("x-code", true));
+    void replacingAllOfExecutesItsRulesOnce() {
+        var schema = JsonSchemaProvider.read("""
+                {"allOf":[{"type":"string","x-code":true},{"type":"string"}]}
+                """);
         var calls = new AtomicInteger();
         var validator = ValidateProcessor.validate(Map.of("x-code", (rule, ctx) -> calls.incrementAndGet()));
         Transformer replace = new Transformer() {
@@ -207,7 +208,7 @@ class ValidateProcessorTest {
                 edits.replace("valid");
             }
         };
-        var result = TreeTraverser.of(new IntersectionType(code, BasicType.STRING)).visit(1, validator, replace);
+        var result = TreeTraverser.of(schema).visit(1, validator, replace);
         assertTrue(result.isValid());
         assertEquals(1, calls.get());
     }

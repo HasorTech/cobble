@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiConsumer;
 import net.hasor.cobble.schema.processor.defaults.DefaultProcessor;
 import net.hasor.cobble.schema.processor.defaults.Defaulted;
 import net.hasor.cobble.schema.processor.prune.PruneProcessor;
@@ -14,6 +15,7 @@ import net.hasor.cobble.schema.processor.prune.Pruned;
 import net.hasor.cobble.schema.processor.validate.ValidateProcessor;
 import net.hasor.cobble.schema.provider.jsonschema.JsonSchemaProvider;
 import net.hasor.cobble.schema.struct.*;
+import net.hasor.cobble.schema.struct.search.PathSegment;
 import net.hasor.cobble.schema.struct.types.BasicType;
 import net.hasor.cobble.schema.struct.types.StructureType;
 import net.hasor.cobble.schema.traverse.Processor;
@@ -23,6 +25,22 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ProcessorCompositionTest {
+    private static final class ConditionalRule extends Constraint implements TypeLinks {
+        ConditionalRule(String kind, Type type) {
+            super(kind, type);
+        }
+
+        @Override
+        public Position position() {
+            return Position.CONDITIONAL;
+        }
+
+        @Override
+        public void linkedTypes(BiConsumer<PathSegment, Type> target) {
+            target.accept(null, (Type) getValue());
+        }
+    }
+
     private VisitResult defaults(Schema schema, Object input) {
         return TreeTraverser.of(schema).visit(input, new DefaultProcessor(), new ValidateProcessor());
     }
@@ -218,7 +236,12 @@ class ProcessorCompositionTest {
         special.addConstraint(new Constraint("additionalProperties", false));
         Structure base = new Structure("Base");
         base.addProperty("normal", BasicType.STRING);
-        base.addConstraint(new BranchConstraint("order:when", new StructureType(special)));
+        base.addConstraint(new ConditionalRule("order:when", new StructureType(special)));
+        Schema schema = new Schema("orders");
+        schema.setRootType(base);
+        schema.freeze();
+        assertSame(special.getProperty("must"), schema.getProperty("@constraint[0].must"));
+        assertTrue(special.isFrozen());
         var data = Map.of("normal", "keep");
         var result = TreeTraverser.of(new StructureType(base)).visit(data, PruneProcessor.prune(), ValidateProcessor.validate());
         assertEquals(data, result.data());

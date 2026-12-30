@@ -101,7 +101,7 @@ class TraversalExampleTest {
             }
         };
         var result = TreeTraverser.of(schema).visit(Map.of("age", 12), observer);
-        assertEquals(List.of("<0>.age", "<1>.age"), locations);
+        assertEquals(List.of("@constraint[0]<0>.age", "@constraint[0]<1>.age"), locations);
         assertTrue(result.findings().isEmpty());
     }
 }
