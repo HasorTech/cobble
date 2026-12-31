@@ -219,6 +219,10 @@ public class ResolvableType implements Serializable {
 
         // Deal with array by delegating to the component type
         if (isArray()) {
+            // Scalar boxing and widening do not apply to array components.
+            if (this.resolved != null && other.resolved != null && !this.resolved.isAssignableFrom(other.resolved)) {
+                return false;
+            }
             return (other.isArray() && getComponentType().isAssignableFrom(other.getComponentType()));
         }
 
@@ -274,7 +278,7 @@ public class ResolvableType implements Serializable {
 
         // We need an exact type match for generics
         // List<CharSequence> is not assignable from List<String>
-        if (exactMatch ? !ourResolved.equals(otherResolved) : !ClassUtils.isAssignable(ourResolved, otherResolved)) {
+        if (exactMatch ? !ourResolved.equals(otherResolved) : !ClassUtils.isAssignable(otherResolved, ourResolved, true)) {
             return false;
         }
 
@@ -832,13 +836,13 @@ public class ResolvableType implements Serializable {
 
             @Override
             public boolean isAssignableFrom(Class<?> other) {
-                return (clazz == null || ClassUtils.isAssignable(clazz, other));
+                return (clazz == null || ClassUtils.isAssignable(other, clazz, true));
             }
 
             @Override
             public boolean isAssignableFrom(ResolvableType other) {
                 Class<?> otherClass = other.resolve();
-                return (otherClass != null && (clazz == null || ClassUtils.isAssignable(clazz, otherClass)));
+                return (otherClass != null && isAssignableFrom(otherClass));
             }
         };
     }
