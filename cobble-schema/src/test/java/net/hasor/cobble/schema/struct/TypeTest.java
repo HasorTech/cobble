@@ -80,6 +80,8 @@ class TypeTest {
         assertTrue(copy.removeAttribute("nullable"));
         assertFalse(copy.removeAttribute("nullable"));
         assertEquals(rule.getAttribute("source"), copy.getAttribute("source"));
+        assertTrue(copy.removeAttribute("source"));
+        assertFalse(copy.hasAttribute("source"));
         assertTrue(rule.hasAttribute("nullable"));
         assertThrows(UnsupportedOperationException.class, () -> ((List<?>) rule.getValue()).clear());
         List<Object> cycle = new ArrayList<>();

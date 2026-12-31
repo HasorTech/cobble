@@ -34,7 +34,12 @@ public abstract class AttributeBag {
 
     public boolean removeAttribute(String key) {
         checkMutable();
-        return attributes.remove(key);
+        if (!attributes.containsKey(key)) {
+            return false;
+        }
+
+        attributes.remove(key);
+        return true;
     }
 
     /** Copy extension data only. Nested containers were already snapshotted on insertion. */
