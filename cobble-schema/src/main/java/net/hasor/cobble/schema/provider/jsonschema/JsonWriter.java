@@ -8,10 +8,28 @@ import net.hasor.cobble.schema.InnerJsonUtils;
 import net.hasor.cobble.schema.struct.*;
 import net.hasor.cobble.schema.struct.types.*;
 
-/** One export scope. References follow declaration identity, including anonymous recursive structures. */
-class JsonWriter {
+/** One export scope. References follow declaration identity, including anonymous recursive structures.
+ * @hidden
+ */
+public final class JsonWriter {
+    private final boolean inferred;
+
     private final Map<Object, String> positions   = new IdentityHashMap<>();
     private final Map<String, Object> definitions = new LinkedHashMap<>();
+
+    JsonWriter() {
+        this(false);
+    }
+
+    private JsonWriter(boolean inferred) {
+        this.inferred = inferred;
+    }
+
+    /** Inferred data models use standard schema keywords for names, descriptions and assertions. */
+    public static Type compileInferred(Schema schema) {
+        Object value = new JsonWriter(true).write(schema);
+        return JsonSchemaProvider.compile(value, SchemaDraft.D2020, Map.of()).getRootType();
+    }
 
     Object write(Schema schema) {
         if (!schema.getFunctions().isEmpty()) {
@@ -53,6 +71,10 @@ class JsonWriter {
     }
 
     private Map<String, Object> type(Type type, String path) {
+        return type(type, path, false);
+    }
+
+    private Map<String, Object> type(Type type, String path, boolean memberRules) {
         Map<String, Object> out = new LinkedHashMap<>();
         String address = positions.get(type);
         if (address != null && !path.equals(address)) {
@@ -112,7 +134,9 @@ class JsonWriter {
             if (array.hasElementType()) {
                 out.put("items", type(array.getElementType(), path + "/items"));
             }
-            out.put("$collection", array.getCollectionType());
+            if (!inferred) {
+                out.put("$collection", array.getCollectionType());
+            }
             if ("SET".equalsIgnoreCase(array.getCollectionType())) {
                 out.put("uniqueItems", true);
             }
@@ -121,8 +145,13 @@ class JsonWriter {
                 throw new IllegalArgumentException("JSON object keys must be strings at " + path);
             }
             out.put("type", "object");
-            out.put("$mapKey", true);
-            out.put("propertyNames", type(map.getKeyType(), path + "/propertyNames"));
+            if (!inferred) {
+                out.put("$mapKey", true);
+            }
+            var keys = type(map.getKeyType(), path + "/propertyNames");
+            if (!inferred || !keys.equals(Map.of("type", "string"))) {
+                out.put("propertyNames", keys);
+            }
             out.put("additionalProperties", type(map.getValueType(), path + "/additionalProperties"));
         } else if (type instanceof EnumType enumeration) {
             out.putAll(type(enumeration.getUnderlyingType(), path));
@@ -135,7 +164,9 @@ class JsonWriter {
                 attributes(entry, "attributes", element);
                 entries.add(entry);
             }
-            out.put("$enumElements", entries);
+            if (!inferred || entries.stream().anyMatch(e -> e.size() > 2 || !e.get("name").equals(e.get("value")))) {
+                out.put("$enumElements", entries);
+            }
             out.put("enum", enumeration.getElements().stream().map(EnumElement::getValue).toList());
         } else if (!(type instanceof AnyType)) {
             throw new IllegalArgumentException("Unsupported " + type.getClass().getName() + " at " + path);
@@ -146,9 +177,24 @@ class JsonWriter {
         put(out, "$id", JsonSchemaAttribute.ID.get(type));
         put(out, "$anchor", JsonSchemaAttribute.ANCHOR.get(type));
         put(out, "description", type.getDescription());
-        attributes(out, "$attributes", type);
-        rules(out, "type", type, path);
+        if (!inferred || type.getAttributes().keySet().stream().anyMatch(key -> !key.startsWith("jsonschema:") || !out.containsKey(key.substring("jsonschema:".length())))) {
+            attributes(out, "$attributes", type);
+        }
+        // The importer restores all owners from $rules as soon as one owner needs it.
+        boolean compact = inferred && !memberRules && !out.containsKey("$ref") && !out.containsKey("$rules") && simpleRules(type);
+        rules(out, "type", type, path, compact);
         return out;
+    }
+
+    private boolean simpleRules(Type type) {
+        // Several resolvers can constrain the same keyword. A single key would discard earlier rules.
+        Set<String> seen = new HashSet<>();
+        for (Constraint rule : type.getConstraints()) {
+            if (rule.getName() != null || !rule.getAttributes().isEmpty() || !seen.add(rule.getKind())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private void alternatives(Map<String, Object> out, String key, List<Type> types, String path) {
@@ -165,7 +211,9 @@ class JsonWriter {
         }
         var out = new LinkedHashMap<String, Object>();
         out.put("type", "object");
-        put(out, "title", structure.getName());
+        if (!inferred) {
+            put(out, "title", structure.getName());
+        }
         put(out, "$structureDescription", structure.getDescription());
         attributes(out, "$structure", structure);
         rules(out, "structure", structure, path);
@@ -174,7 +222,7 @@ class JsonWriter {
         for (Property property : structure.getProperties()) {
             String name = property.getName();
             String childPath = path + "/properties/" + escape(name);
-            Map<String, Object> child = type(property.getType(), childPath);
+            Map<String, Object> child = type(property.getType(), childPath, !property.getConstraints().isEmpty());
             if (property.isRequired()) {
                 required.add(name);
             }
@@ -184,7 +232,7 @@ class JsonWriter {
                 }
                 child.put("default", property.getDefaultValue());
             }
-            put(child, "$memberDescription", property.getDescription());
+            put(child, inferred && !child.containsKey("description") ? "description" : "$memberDescription", property.getDescription());
             attributes(child, "$member", property);
             rules(child, "property", property, childPath);
             fields.put(name, child);
@@ -210,6 +258,10 @@ class JsonWriter {
 
     // Standard assertions are emitted alongside ordered declarations for lossless ownership.
     private void rules(Map<String, Object> out, String position, Constrained owner, String path) {
+        rules(out, position, owner, path, false);
+    }
+
+    private void rules(Map<String, Object> out, String position, Constrained owner, String path, boolean compact) {
         for (Constraint rule : owner.getConstraints()) {
             String key = rule.getKind();
             Object value = rule.getValue();
@@ -234,6 +286,10 @@ class JsonWriter {
             }
             boolean allowance = ("items".equals(key) || "additionalProperties".equals(key)) && value instanceof Boolean;
             if ("required".equals(key) || allowance && rule.getName() == null && rule.getAttributes().isEmpty()) {
+                out.put(key, value);
+                continue;
+            }
+            if (compact || inferred && "type".equals(key)) {
                 out.put(key, value);
                 continue;
             }

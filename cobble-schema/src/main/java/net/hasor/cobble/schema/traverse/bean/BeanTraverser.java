@@ -8,8 +8,8 @@ import java.lang.reflect.Method;
 import java.time.ZonedDateTime;
 import java.time.temporal.TemporalAccessor;
 import java.util.*;
-import net.hasor.cobble.BeanUtils;
-import net.hasor.cobble.function.Property;
+import net.hasor.cobble.schema.provider.bean.BeanProperty;
+import net.hasor.cobble.schema.provider.bean.BeanSemantics;
 import net.hasor.cobble.schema.struct.Schema;
 import net.hasor.cobble.schema.struct.Type;
 import net.hasor.cobble.schema.traverse.AbstractTraverser;
@@ -17,16 +17,16 @@ import net.hasor.cobble.schema.traverse.DataKind;
 
 /** Reads one level of a live Java object graph at a time. */
 public final class BeanTraverser extends AbstractTraverser {
-    private final boolean fieldsOnly;
+    private final BeanSemantics.Options options;
 
-    private BeanTraverser(Schema document, boolean fieldsOnly) {
+    private BeanTraverser(Schema document, BeanSemantics.Options options) {
         super(document);
-        this.fieldsOnly = fieldsOnly;
+        this.options = Objects.requireNonNull(options, "options");
     }
 
-    private BeanTraverser(Type type, boolean fieldsOnly) {
+    private BeanTraverser(Type type, BeanSemantics.Options options) {
         super(type);
-        this.fieldsOnly = fieldsOnly;
+        this.options = Objects.requireNonNull(options, "options");
     }
 
     public static BeanTraverser of(Schema document) {
@@ -34,7 +34,11 @@ public final class BeanTraverser extends AbstractTraverser {
     }
 
     public static BeanTraverser of(Schema document, boolean fieldsOnly) {
-        return new BeanTraverser(document, fieldsOnly);
+        return of(document, accessors(fieldsOnly));
+    }
+
+    public static BeanTraverser of(Schema document, BeanSemantics.Options options) {
+        return new BeanTraverser(document, options);
     }
 
     public static BeanTraverser of(Type type) {
@@ -42,7 +46,15 @@ public final class BeanTraverser extends AbstractTraverser {
     }
 
     public static BeanTraverser of(Type type, boolean fieldsOnly) {
-        return new BeanTraverser(type, fieldsOnly);
+        return of(type, accessors(fieldsOnly));
+    }
+
+    public static BeanTraverser of(Type type, BeanSemantics.Options options) {
+        return new BeanTraverser(type, options);
+    }
+
+    private static BeanSemantics.Options accessors(boolean fieldsOnly) {
+        return fieldsOnly ? new BeanSemantics.Options(BeanSemantics.AccessorPolicy.FIELDS_ONLY, false) : BeanSemantics.Options.defaults();
     }
 
     @Override
@@ -51,7 +63,7 @@ public final class BeanTraverser extends AbstractTraverser {
             value = optional.orElse(null);
         }
         if (value instanceof Enum<?> item) {
-            return item.name();
+            return super.read(options.enumValue(item));
         }
         if (value instanceof Date date) {
             return date.toInstant().toString();
@@ -81,21 +93,19 @@ public final class BeanTraverser extends AbstractTraverser {
         if (value instanceof Map<?, ?> map) {
             return map.entrySet();
         }
-        Map<String, Property> accessors = new LinkedHashMap<>();
-        for (Class<?> owner = value.getClass(); owner != null && owner != Object.class; owner = owner.getSuperclass()) {
-            BeanUtils.getDeclaredReadableProperties(owner, fieldsOnly).forEach(accessors::putIfAbsent);
-        }
-        Iterable<Map.Entry<String, Object>> fields = () -> accessors.entrySet().stream().map(entry -> readMember(value, entry.getKey(), entry.getValue())).filter(Objects::nonNull).iterator();
+        Collection<BeanProperty> accessors = options.properties(value.getClass()).values();
+        Iterable<Map.Entry<String, Object>> fields = () -> accessors.stream().filter(BeanProperty::isReadable).map(property -> readMember(value, property)).filter(Objects::nonNull).iterator();
         return fields;
     }
 
-    private Map.Entry<String, Object> readMember(Object bean, String name, Property property) {
+    private Map.Entry<String, Object> readMember(Object bean, BeanProperty property) {
         try {
-            Object value = property.getReaderHandler() instanceof Method getter ? getter.invoke(bean) : property.getField().get(bean);
+            Method getter = property.getGetter();
+            Object value = getter != null ? getter.invoke(bean) : property.getField().get(bean);
             // A null Java property is absent. Explicit null map entries are retained.
-            return value == null ? null : Map.entry(name, value);
+            return value == null ? null : Map.entry(property.getName(), value);
         } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Cannot read property " + name + " of " + bean.getClass(), e);
+            throw new IllegalStateException("Cannot read property " + property.getJavaName() + " of " + bean.getClass(), e);
         }
     }
 

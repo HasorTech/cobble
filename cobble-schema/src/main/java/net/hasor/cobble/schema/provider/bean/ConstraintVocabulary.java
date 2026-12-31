@@ -4,151 +4,181 @@
  */
 package net.hasor.cobble.schema.provider.bean;
 import java.lang.annotation.Annotation;
+import java.lang.reflect.AnnotatedElement;
 import java.math.BigDecimal;
-import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
+import net.hasor.cobble.schema.struct.Constraint;
+import net.hasor.cobble.schema.struct.Type;
+import net.hasor.cobble.schema.struct.types.AnyType;
+import net.hasor.cobble.schema.struct.types.ArrayType;
+import net.hasor.cobble.schema.struct.types.MapType;
+import net.hasor.cobble.schema.struct.types.StructureType;
 
-/**
- * Maps Bean annotations to declarations during model construction.
- * Annotation names are resolved without loading a validation implementation.
- */
+/** Accumulates validation rules for one use of a type without loading a validation provider. */
 final class ConstraintVocabulary {
-    private ConstraintVocabulary() {
+    private final Type                target;
+    private final Map<String, Object> rules    = new LinkedHashMap<>();
+    private final Set<String>         patterns = new LinkedHashSet<>();
+    private       boolean             required;
+
+    ConstraintVocabulary(Type target) {
+        this.target = target;
     }
 
-    /**
-     * Apply one annotation to a schema node. {@code requiredSink} collects property names
-     * for the enclosing {@code required} list. Returns false when the annotation is not
-     * part of the vocabulary.
-     */
-    static boolean apply(Map<String, Object> property, Annotation annotation, List<String> requiredSink, String memberName) {
+    boolean apply(AnnotatedElement... sources) {
+        for (AnnotatedElement source : sources) {
+            if (source != null) {
+                for (Annotation annotation : source.getAnnotations()) {
+                    apply(annotation);
+                }
+            }
+        }
+        if (!patterns.isEmpty()) {
+            rules.put("pattern", patterns.iterator().next());
+            if (patterns.size() > 1) {
+                rules.put("allOf", patterns.stream().skip(1).map(pattern -> Map.of("pattern", pattern)).toList());
+            }
+        }
+        rules.forEach((key, value) -> target.addConstraint(new Constraint(key, value)));
+        return required;
+    }
+
+    private void apply(Annotation annotation) {
         String namespace = annotation.annotationType().getPackageName();
         if (!"javax.validation.constraints".equals(namespace) && !"jakarta.validation.constraints".equals(namespace)) {
-            return false;
+            return;
         }
         String name = annotation.annotationType().getSimpleName();
         if ("NotNull".equals(name) || "NotBlank".equals(name) || "NotEmpty".equals(name)) {
-            requiredSink.add(memberName);
-            if (!property.containsKey("type") && !property.containsKey("$ref")) {
-                property.put("not", Map.of("type", "null"));
+            required = true;
+            if (target instanceof AnyType) {
+                rules.put("not", Map.of("type", "null"));
             }
         }
-        String unit = "object".equals(property.get("type")) ? "Properties" : "array".equals(property.get("type")) ? "Items" : "Length";
+        String unit = target instanceof MapType || target instanceof StructureType ? "Properties" : target instanceof ArrayType ? "Items" : "Length";
         switch (name) {
+            case "List":
+                // Repeated constraints are wrapped in the annotation's nested List.
+                for (Annotation item : invoke(annotation, "value", Annotation[].class, new Annotation[0])) {
+                    apply(item);
+                }
+                return;
             case "Null":
-                property.remove("$ref");
-                property.put("type", "null");
-                return true;
+                rules.put("type", "null");
+                return;
             case "NotNull":
-                return true;
+                return;
             case "NotBlank":
-                property.put("notBlank", Boolean.TRUE);
-                return true;
+                rules.put("notBlank", Boolean.TRUE);
+                return;
             case "NotEmpty":
-                lower(property, "min" + unit, 1);
-                return true;
+                lower("min" + unit, 1);
+                return;
             case "Size":
                 int min = invoke(annotation, "min", Integer.class, 0);
                 int max = invoke(annotation, "max", Integer.class, Integer.MAX_VALUE);
                 if (min > 0) {
-                    lower(property, "min" + unit, min);
+                    lower("min" + unit, min);
                 }
                 if (max != Integer.MAX_VALUE) {
-                    upper(property, "max" + unit, max);
+                    upper("max" + unit, max);
                 }
-                return true;
+                return;
             case "Min":
-                lower(property, "minimum", new BigDecimal(String.valueOf(invoke(annotation, "value", Number.class, null))));
-                return true;
+                lower("minimum", new BigDecimal(String.valueOf(invoke(annotation, "value", Number.class, null))));
+                return;
             case "Max":
-                upper(property, "maximum", new BigDecimal(String.valueOf(invoke(annotation, "value", Number.class, null))));
-                return true;
+                upper("maximum", new BigDecimal(String.valueOf(invoke(annotation, "value", Number.class, null))));
+                return;
             case "DecimalMin": {
                 BigDecimal bound = new BigDecimal(invoke(annotation, "value", String.class, null));
                 boolean inclusive = invoke(annotation, "inclusive", Boolean.class, true);
-                lower(property, inclusive ? "minimum" : "exclusiveMinimum", bound);
-                return true;
+                lower(inclusive ? "minimum" : "exclusiveMinimum", bound);
+                return;
             }
             case "DecimalMax": {
                 BigDecimal bound = new BigDecimal(invoke(annotation, "value", String.class, null));
                 boolean inclusive = invoke(annotation, "inclusive", Boolean.class, true);
-                upper(property, inclusive ? "maximum" : "exclusiveMaximum", bound);
-                return true;
+                upper(inclusive ? "maximum" : "exclusiveMaximum", bound);
+                return;
             }
             case "Pattern":
                 // A bare $ also matches before a final line terminator in Java.
-                String expression = "^(?:" + invoke(annotation, "regexp", String.class, null) + ")(?![\\s\\S])";
-                if (property.putIfAbsent("pattern", expression) != null && !expression.equals(property.get("pattern"))) {
-                    property.put("allOf", List.of(Map.of("pattern", expression)));
-                }
-                return true;
+                patterns.add("^(?:" + invoke(annotation, "regexp", String.class, null) + ")(?![\\s\\S])");
+                return;
             case "Email":
                 // "format" stays a pure annotation; the assertion rides a dedicated keyword.
-                property.putIfAbsent("email", Boolean.TRUE);
-                return true;
+                rules.putIfAbsent("email", Boolean.TRUE);
+                return;
             case "Digits": {
                 int integral = invoke(annotation, "integer", Integer.class, 0);
                 int fraction = invoke(annotation, "fraction", Integer.class, 0);
                 if (integral < 0 || fraction < 0) {
-                    throw new IllegalArgumentException("Negative @Digits limit for " + memberName);
+                    throw new IllegalArgumentException("Negative @Digits limit");
                 }
-                if (property.get("digits") instanceof Map<?, ?> previous) {
+                if (rules.get("digits") instanceof Map<?, ?> previous) {
                     integral = Math.min(integral, (int) previous.get("integer"));
                     fraction = Math.min(fraction, (int) previous.get("fraction"));
                 }
-                property.put("digits", Map.of("integer", integral, "fraction", fraction));
-                return true;
+                rules.put("digits", Map.of("integer", integral, "fraction", fraction));
+                return;
             }
             case "Positive":
-                lower(property, "exclusiveMinimum", BigDecimal.ZERO);
-                return true;
+                lower("exclusiveMinimum", BigDecimal.ZERO);
+                return;
             case "PositiveOrZero":
-                lower(property, "minimum", BigDecimal.ZERO);
-                return true;
+                lower("minimum", BigDecimal.ZERO);
+                return;
             case "Negative":
-                upper(property, "exclusiveMaximum", BigDecimal.ZERO);
-                return true;
+                upper("exclusiveMaximum", BigDecimal.ZERO);
+                return;
             case "NegativeOrZero":
-                upper(property, "maximum", BigDecimal.ZERO);
-                return true;
+                upper("maximum", BigDecimal.ZERO);
+                return;
             case "Past":
-                property.putIfAbsent("past", Boolean.TRUE);
-                return true;
+                rules.putIfAbsent("past", Boolean.TRUE);
+                return;
             case "PastOrPresent":
-                property.putIfAbsent("pastOrPresent", Boolean.TRUE);
-                return true;
+                rules.putIfAbsent("pastOrPresent", Boolean.TRUE);
+                return;
             case "Future":
-                property.putIfAbsent("future", Boolean.TRUE);
-                return true;
+                rules.putIfAbsent("future", Boolean.TRUE);
+                return;
             case "FutureOrPresent":
-                property.putIfAbsent("futureOrPresent", Boolean.TRUE);
-                return true;
+                rules.putIfAbsent("futureOrPresent", Boolean.TRUE);
+                return;
             case "AssertTrue":
-                property.putIfAbsent("const", Boolean.TRUE);
-                return true;
+                rules.putIfAbsent("const", Boolean.TRUE);
+                return;
             case "AssertFalse":
-                property.putIfAbsent("const", Boolean.FALSE);
-                return true;
+                rules.putIfAbsent("const", Boolean.FALSE);
+                return;
             default:
-                return false;
         }
     }
 
-    // Derived Java bounds and every field/getter annotation apply simultaneously.
-    private static void lower(Map<String, Object> schema, String key, Number bound) {
-        schema.merge(key, bound, (a, b) -> compare(a, b) >= 0 ? a : b);
+    // Never loosen a derived Java range or a bound declared on the other accessor.
+    private void lower(String key, Number bound) {
+        if (target.getConstraints(key).stream().noneMatch(rule -> compare(rule.getValue(), bound) >= 0)) {
+            rules.merge(key, bound, (a, b) -> compare(a, b) >= 0 ? a : b);
+        }
     }
 
-    private static void upper(Map<String, Object> schema, String key, Number bound) {
-        schema.merge(key, bound, (a, b) -> compare(a, b) <= 0 ? a : b);
+    private void upper(String key, Number bound) {
+        if (target.getConstraints(key).stream().noneMatch(rule -> compare(rule.getValue(), bound) <= 0)) {
+            rules.merge(key, bound, (a, b) -> compare(a, b) <= 0 ? a : b);
+        }
     }
 
-    private static int compare(Object a, Object b) {
+    private int compare(Object a, Object b) {
         return new BigDecimal(a.toString()).compareTo(new BigDecimal(b.toString()));
     }
 
     /** Read an annotation attribute by name, tolerating Jakarta types that are absent at compile time. */
-    private static <T> T invoke(Annotation annotation, String attribute, Class<T> type, T fallback) {
+    private <T> T invoke(Annotation annotation, String attribute, Class<T> type, T fallback) {
         try {
             Object value = annotation.annotationType().getMethod(attribute).invoke(annotation);
             return value == null ? fallback : type.cast(value);

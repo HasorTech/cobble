@@ -3,15 +3,21 @@
  * Licensed under the Apache License, Version 2.0.
  */
 package net.hasor.cobble.schema.traverse;
+import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.IntStream;
+import net.hasor.cobble.schema.provider.bean.BeanProperty;
+import net.hasor.cobble.schema.provider.bean.BeanSemantics;
+import net.hasor.cobble.schema.provider.bean.TestMetadataResolver;
+import net.hasor.cobble.schema.provider.bean.TestMetadataResolver.SchemaIgnore;
 import net.hasor.cobble.schema.struct.Schema;
 import net.hasor.cobble.schema.struct.types.AnyType;
 import net.hasor.cobble.schema.struct.types.ArrayType;
 import net.hasor.cobble.schema.struct.types.BasicType;
+import net.hasor.cobble.schema.struct.types.EnumElement;
 import net.hasor.cobble.schema.traverse.bean.BeanTraverser;
 import net.hasor.cobble.schema.traverse.json.JsonTraverser;
 import org.junit.jupiter.api.Test;
@@ -34,6 +40,108 @@ class JavaTargetTest {
         public void setInvalid(String name) {
             throw new IllegalArgumentException("property rejected");
         }
+    }
+
+    private enum State {
+        PAID,
+        PENDING
+    }
+
+    private static class Order {
+        public    State  state;
+        private   String label;
+        private   String internal;
+        protected String hidden;
+        @SchemaIgnore
+        public    String secret;
+
+        private Order() {
+        }
+
+        public void setLabel(String label) {
+            this.label = label;
+        }
+
+        private void setInternal(String internal) {
+            this.internal = internal;
+        }
+
+        @SchemaIgnore
+        public String getToken() {
+            return internal;
+        }
+
+        public void setToken(String token) {
+            this.internal = token;
+        }
+
+        @SchemaIgnore
+        public void setCredential(String credential) {
+            this.internal = credential;
+        }
+    }
+
+    @Test
+    void nonPublicBeansAcceptOnlyPublicWritableMembers() {
+        JavaTarget<Order> target = new JavaTarget<>(Order.class, TestMetadataResolver.options());
+        Order order = reader.visit("""
+                {"state":"PAID","label":"paid"}
+                """).output().to(target);
+        assertEquals(State.PAID, order.state);
+        assertEquals("paid", order.label);
+        for (String name : List.of("internal", "hidden", "secret", "token", "Token", "credential")) {
+            DataTree input = reader.visit(Map.of(name, "x")).output();
+            assertEquals("/" + name, assertThrows(DataMappingException.class, () -> input.to(target)).path());
+        }
+    }
+
+    @Test
+    void bindingsCannotOverrideIgnoredProperties() {
+        var target = new JavaTarget<>(Order.class, TestMetadataResolver.options()).bind("key/id", "token").list();
+        DataTree input = reader.visit(List.of(Map.of("key/id", "x"))).output();
+        DataMappingException failure = assertThrows(DataMappingException.class, () -> input.to(target));
+        assertEquals("/0/key~1id", failure.path());
+        assertEquals(Order.class, failure.targetType());
+    }
+
+    @Test
+    void explicitBindingsUseJavaNamesAndRespectReadOnlyAccess() {
+        var options = BeanSemantics.Options.defaults().addResolver(new TestMetadataResolver() {
+            @Override
+            public void resolveAccess(BeanProperty property) {
+                if ("id".equals(property.getJavaName())) {
+                    property.setAccess(BeanProperty.Access.READ_ONLY);
+                } else if ("name".equals(property.getJavaName())) {
+                    property.setName("display");
+                }
+            }
+        });
+        var target = new JavaTarget<>(User.class, options).bind("alias", "name").bind("key", "id");
+        assertEquals("Ada", reader.visit(Map.of("display", "Ada")).output().to(target).name);
+        assertEquals("Ada", reader.visit(Map.of("alias", "Ada")).output().to(target).name);
+        for (String name : List.of("id", "key", "name")) {
+            DataTree input = reader.visit(Map.of(name, name.equals("name") ? "Ada" : 1)).output();
+            assertEquals("/" + name, assertThrows(DataMappingException.class, () -> input.to(target)).path());
+        }
+    }
+
+    private static class Counts extends Owner<Object> {
+        public List<Integer> totals;
+    }
+
+    @Test
+    void metadataCanNarrowTheWriteTypeButCannotBreakGenericAssignments() throws NoSuchFieldException {
+        var strings = User.class.getField("roles").getGenericType();
+        var options = BeanSemantics.Options.defaults().addResolver(new TestMetadataResolver() {
+            @Override
+            public void resolveAccess(BeanProperty property) {
+                property.setType(property.getJavaName().equals("value") ? Integer.class : strings);
+            }
+        });
+        var target = new JavaTarget<>(Counts.class, options);
+        assertEquals(3, reader.visit(Map.of("value", 3)).output().to(target).getValue());
+        DataTree invalid = reader.visit(Map.of("totals", List.of("text"))).output();
+        assertEquals("/totals", assertThrows(DataMappingException.class, () -> invalid.to(target)).path());
     }
 
     @Test
@@ -98,6 +206,29 @@ class JavaTargetTest {
         public Owner<User>                   nested;
         public int[]                         ages;
         public Set<String>                   names;
+    }
+
+    private void receive(Owner<Map<String, List<Order[]>>> orders) {
+    }
+
+    @Test
+    void parameterTargetAppliesMetadataThroughGenericPropertiesAndContainers() throws NoSuchMethodException {
+        var parameter = JavaTargetTest.class.getDeclaredMethod("receive", Owner.class).getParameters()[0];
+        var target = JavaTarget.forParameter(parameter, TestMetadataResolver.options());
+        DataTree data = reader.visit("""
+                {"value":{"orders":[[{"state":"PAID"}]]}}
+                """).output();
+        Owner<?> owner = assertInstanceOf(Owner.class, data.to(target));
+        List<?> orders = (List<?>) ((Map<?, ?>) owner.getValue()).get("orders");
+        assertEquals(State.PAID, assertInstanceOf(Order[].class, orders.get(0))[0].state);
+        DataTree hidden = reader.visit("""
+                {"value":{"orders":[[{"secret":"private"}]]}}
+                """).output();
+        assertEquals("/value/orders/0/0/secret", assertThrows(DataMappingException.class, () -> hidden.to(target)).path());
+        DataTree invalid = reader.visit("""
+                {"value":{"orders":[[{"state":"UNKNOWN"}]]}}
+                """).output();
+        assertEquals("/value/orders/0/0/state", assertThrows(DataMappingException.class, () -> invalid.to(target)).path());
     }
 
     @Test
@@ -170,6 +301,22 @@ class JavaTargetTest {
         assertTrue(reader.visit("true").output().to(new JavaTarget<>(boolean.class)));
         assertThrows(DataMappingException.class, () -> reader.visit("{}").output().to(new JavaTarget<>(Date.class)));
         assertThrows(DataMappingException.class, () -> reader.visit("\"not-a-day\"").output().to(new JavaTarget<>(java.time.DayOfWeek.class)));
+    }
+
+    @Test
+    void numericEnumValuesRoundTripWithoutFallingBackToTheJavaName() {
+        var options = BeanSemantics.Options.defaults().addResolver(new TestMetadataResolver() {
+            @Override
+            public EnumElement resolveEnum(Field source, EnumElement target) {
+                return new EnumElement(target.getName(), source.getName().equals("PAID") ? 1 : 0);
+            }
+        });
+        JavaTarget<State> target = new JavaTarget<>(State.class, options);
+        DataTree data = BeanTraverser.of(new AnyType(), options).visit(State.PAID).output();
+        assertEquals(BigDecimal.ONE, data.root());
+        assertEquals(State.PAID, data.to(target));
+        assertEquals(State.PENDING, reader.visit("0").output().to(target));
+        assertThrows(DataMappingException.class, () -> reader.visit("\"PAID\"").output().to(target));
     }
 
     @Test
