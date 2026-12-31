@@ -59,7 +59,7 @@ Inspect the URLs returned by `getResources("key")` and check loader order. To me
 
 ## Relative paths over combined resources {#prefixed-sources}
 
-Resolve a source with a multi-loader and shorten its path with a prefix. With this directory source the prefixed lookup works but scans return null and an empty list. Scan conf on the underlying multi-loader to enumerate files.
+Scanning the composite loader with the prefix `conf` finds `conf/item.txt`. Wrap it in a `PrefixResourceLoader` rooted at `conf/` to use relative paths for both lookups and scans. Now a scan with the prefix `item` passes `item.txt` to the callback.
 
 Save as `src/main/java/PrefixedSources.java`.
 
@@ -128,8 +128,8 @@ conf/item.txt
 [1, false]
 a
 true
-null
-[]
+item.txt
+[item.txt]
 ```
 
 ## Method reference {#api}

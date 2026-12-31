@@ -60,6 +60,73 @@ In an object-level rule, use `ctx.require("name")` to require a field or `ctx.fo
 
 `result.findings()` holds up to 100 distinct findings. `truncated()` signals omitted reports. `firstError()` still exposes the first error.
 
+<details>
+<summary>Check a field against another field and locate the error</summary>
+
+A product SKU must start with the brand code followed by a hyphen. The transformer trims only fields with a `prefix` constraint. The validator reads the original brand code from `rootInput()` and checks the trimmed SKU.
+
+Save as `src/main/java/CheckProductCode.java`.
+
+```java
+import java.util.Map;
+import net.hasor.cobble.schema.processor.validate.ValidateProcessor;
+import net.hasor.cobble.schema.processor.validate.Violation;
+import net.hasor.cobble.schema.struct.Constraint;
+import net.hasor.cobble.schema.struct.Structure;
+import net.hasor.cobble.schema.struct.types.BasicType;
+import net.hasor.cobble.schema.struct.types.StructureType;
+import net.hasor.cobble.schema.traverse.Transformer;
+import net.hasor.cobble.schema.traverse.TreeTraverser;
+
+public class CheckProductCode {
+    public static void main(String[] args) {
+        Structure product = new Structure("Product");
+        product.addProperty("brand", BasicType.STRING).setRequired(true);
+        product.addProperty("sku", BasicType.STRING).addConstraint(new Constraint("prefix", "brand"));
+        Transformer trim = (type, value, path, ctx, edits) -> {
+            if (value instanceof String s && ctx.constraints().stream()
+                    .anyMatch(c -> c.getKind().equals("prefix"))) {
+                edits.replace(s.strip());
+            }
+        };
+        var check = ValidateProcessor.validate().with("prefix", (rule, ctx) -> {
+            if (ctx.rootInput() instanceof Map<?, ?> input
+                    && input.get(rule.getValue()) instanceof String brand
+                    && ctx.value() instanceof String sku && !sku.startsWith(brand + "-")
+                    && ctx.scope().get(0) instanceof StructureType root) {
+                System.out.printf("%s -> %s, '%s' -> '%s'%n", ctx.path(), ctx.location(),
+                        ctx.hasSource() ? ctx.source() : "", sku);
+                ctx.reject(rule.getKind(), "{0}.{1} must start with {2}-",
+                        root.getStructure().getName(), ctx.property().getName(), brand);
+            }
+        });
+        var data = Map.of("brand", "AC", "sku", " AX-7 ");
+        var result = TreeTraverser.of(new StructureType(product)).visit(data, trim, check);
+        for (var finding : result.findings()) {
+            if (finding instanceof Violation error) {
+                System.out.println(error.kind() + " " + error);
+            }
+        }
+        if (result.truncated()) {
+            System.out.println("More findings omitted");
+        }
+    }
+}
+```
+
+```bash
+mvn -q compile exec:java -Dexec.mainClass=CheckProductCode
+```
+
+```text
+/sku -> sku, ' AX-7 ' -> 'AX-7'
+violation #/sku [prefix] Product.sku must start with AC-
+```
+
+The first line shows the data path, model path, original value and trimmed value. The second shows the finding kind, failed rule and rendered message. The model name comes from the first type in `scope()` and the field name from `property()`.
+
+</details>
+
 Continue with [Validate alternative shapes](branches.md).
 
 ## Method reference {#api}

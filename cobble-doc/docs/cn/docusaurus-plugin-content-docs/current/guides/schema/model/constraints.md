@@ -186,3 +186,12 @@ order_id.@constraint[0] fk_order -> orders.id
 | `Constraint.getKind()` | `—` | `String` |
 | `Constraint.getName()` | `—` | `String` |
 | `Constraint.getValue()` | `—` | `Object` |
+
+### TypeLinks {#api-type-links-methods}
+
+`net.hasor.cobble.schema.struct.TypeLinks`
+
+| 方法签名 | 参数名 | 返回类型 |
+| --- | --- | --- |
+| `TypeLinks.linkedTypes(BiConsumer<PathSegment, Type>)` | `target` | `void` |
+| `TypeLinks.position()` | `—` | `Position` |

@@ -19,7 +19,8 @@ JSON Schema / OpenAPI / XSD         -- decode -------> Schema
 ## Modeling options {#usage}
 
 - `Schema` — [Modeling in code](build.md). Declare fields, nested objects and arrays, and share one address structure.
-- `BeanProvider` — [Modeling from Java types](bean.md). Derive a type from a class, field or parameter and retain generic type arguments.
+- `BeanProvider` — [Modeling from Java types](bean.md). Derive a model from a Java type or method and retain type arguments and validation constraints.
+- `BeanMetadataResolver` — [Metadata resolution](bean.md#annotations). Customize property names, access, descriptions and enum values.
 - `JsonSchemaProvider` — [Modeling from JSON Schema](jsonschema.md). Read fields, constraints and references from the root definition and export JSON Schema.
 - `OpenApiProvider` — [Modeling from OpenAPI](openapi.md). Select a root component and export one component or a complete document.
 - `XsdProvider` — [Modeling from XSD](xsd.md). Map child elements and XML attributes from a global element and export XSD.

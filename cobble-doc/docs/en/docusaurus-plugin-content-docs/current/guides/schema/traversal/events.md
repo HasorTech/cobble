@@ -114,6 +114,30 @@ Use a [ResultProcessor](../processing/transform.md#api-result-processor) to hand
 
 An array element can have a type without a named field, so `property()` may be null. Each processor receives one `enter` per position even when several declarations apply. Use `declarations()` to examine them all.
 
+A field can match both a name and a regular expression. `Declaration.property()` returns the named field. `origin()` identifies the constraint that contributed another declaration.
+
+```java
+Schema prices = JsonSchemaProvider.read("""
+        {"type":"object","properties":{"cost":{"type":"number"}},
+         "patternProperties":{"^co":{"minimum":0}}}
+        """);
+JsonTraverser.of(prices).visit("{\"cost\":5}", new Processor() {
+    @Override
+    public void enter(Type at, Object value, String path, VisitContext ctx) {
+        if ("cost".equals(ctx.key())) {
+            for (Declaration d : ctx.declarations()) {
+                System.out.println(d.property() != null ? d.property().getName() : d.origin().getKind());
+            }
+        }
+    }
+});
+```
+
+```text
+cost
+patternProperties
+```
+
 ## Original and processed values {#source}
 
 In `processed`, the `value` parameter holds the result for the current node. `ctx.source()` returns the original value, and `ctx.hasSource()` indicates whether the input supplied the field.

@@ -114,6 +114,30 @@ enter("")          -> object
 
 数组元素可以有类型但没有具名字段，因此 `property()` 可能为空。同一位置有多条候选声明时，每个节点处理器只收到一次 `enter`，可通过 `declarations()` 逐条读取。
 
+同一个字段可以同时匹配名称和正则表达式。`Declaration.property()` 返回具名字段，`origin()` 标识引入其他声明的约束。
+
+```java
+Schema prices = JsonSchemaProvider.read("""
+        {"type":"object","properties":{"cost":{"type":"number"}},
+         "patternProperties":{"^co":{"minimum":0}}}
+        """);
+JsonTraverser.of(prices).visit("{\"cost\":5}", new Processor() {
+    @Override
+    public void enter(Type at, Object value, String path, VisitContext ctx) {
+        if ("cost".equals(ctx.key())) {
+            for (Declaration d : ctx.declarations()) {
+                System.out.println(d.property() != null ? d.property().getName() : d.origin().getKind());
+            }
+        }
+    }
+});
+```
+
+```text
+cost
+patternProperties
+```
+
 ## 原始值与处理结果 {#source}
 
 `processed` 的参数 `value` 是当前节点的处理结果。`ctx.source()` 返回处理前的原始值，`ctx.hasSource()` 表示输入中是否有这个字段。

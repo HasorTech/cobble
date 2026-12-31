@@ -81,6 +81,7 @@ Inspect rate, peak and window together. A successful check spends capacity. Do n
 | `QoSBucket.getRate()` | — | `int` |
 | `QoSBucket.getTimeWindow()` | — | `int` |
 | `QoSBucket.toString()` | — | `String` |
+| `QoSBucket.tryAcquire()` | — | `long` |
 | `QoSBucket.validate()` | — | `boolean` |
 
 ## Related guides {#related}

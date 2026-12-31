@@ -51,6 +51,18 @@ true
 
 支持 draft-03、04、06、07、2019-09 和 2020-12。`SchemaDraft.detect` 优先使用文档中可识别的 `$schema`。未声明或无法识别版本时，`JsonSchemaProvider` 默认使用 2020-12，`new JsonSchemaProvider(SchemaDraft.D07)` 可以把回退版本改为 draft-07。这个参数只影响读取，导出使用 2020-12 的写法。
 
+对已解析的 `Map`，用 `detect` 读取草案。下面的文档声明了 draft-07，配置的 2020-12 只作后备。
+
+```java
+var header = Map.of("$schema", "http://json-schema.org/draft-07/schema#");
+SchemaDraft fallback = SchemaDraft.ofVersion("2020");
+System.out.println(SchemaDraft.detect(header, fallback).uri());
+```
+
+```text
+http://json-schema.org/draft-07/schema#
+```
+
 ## 声明映射 {#mapping}
 
 | 来源 | 模型中的位置 |
@@ -128,6 +140,18 @@ System.out.println(JsonSchemaAttribute.TITLE.get(order.getRootType()));
 
 ```text
 Order
+```
+
+导出到其他工具时，`isModelExtension` 可以区分 Cobble 的模型扩展和标准关键字。
+
+```java
+System.out.println(JsonSchemaProvider.isModelExtension("$attributes"));
+System.out.println(JsonSchemaProvider.isModelExtension("title"));
+```
+
+```text
+true
+false
 ```
 
 ## 导出文档 {#output}

@@ -55,7 +55,7 @@ false
 
 ### 相对路径视图 {#api-prefix-view}
 
-按前缀缩短业务侧的资源路径。通过目录加载器组合时，直接读取和扫描可能产生不同结果，可对照[组合扫描](resource-composition.md#prefixed-sources)。
+读取时，加载器自动补上前缀。扫描时，匹配规则和回调都使用去掉前缀后的相对路径，见[组合扫描](resource-composition.md#prefixed-sources)。
 
 <details>
 <summary>PrefixResourceLoader 的 10 个方法签名</summary>

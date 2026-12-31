@@ -3,17 +3,28 @@ import assert from 'node:assert/strict';
 
 export function guideMethods(manifest, read, artifacts) {
     const methods = new Map();
-    const compareChannels = manifest.versions.length > 0;
-    for (const api of [manifest.api, ...manifest.versions]) {
-        const rows = JSON.parse(read((api.directory ?? '') + 'api.json'))
-            .filter(entry => artifacts.has(entry.module) && entry.kind === 'method');
+    // Current builds publish one local index. Older builds also listed versioned indexes.
+    const {api: primary, versions = []} = manifest;
+    assert(primary && Array.isArray(versions), 'Expected a Java API manifest');
+    const compareChannels = versions.length > 0;
+    for (const api of [primary, ...versions]) {
+        const file = (api.directory ?? '') + 'api.json';
+        const index = JSON.parse(read(file));
+        assert(Array.isArray(index) && index.length > 0, 'Empty Java API index: ' + file);
+        assert.equal(index.length, api.count, 'Java API count mismatch: ' + file);
+        assert.deepEqual([...new Set(index.map(row => row.module))].sort(), api.modules, 'Java API modules: ' + file);
+        const rows = index.filter(entry => artifacts.has(entry.module) && entry.kind === 'method');
         for (const artifact of artifacts) {
-            assert(rows.some(row => row.module === artifact), 'Missing ' + artifact + ' index for ' + api.version);
+            assert(rows.some(row => row.module === artifact), 'Missing ' + artifact + ' methods in ' + file);
         }
+        const signatures = new Set();
         for (const row of rows) {
             const key = row.type + '.' + row.signature;
+            assert(!signatures.has(key), 'Duplicate declaration in ' + file + ': ' + key);
+            signatures.add(key);
             const parameters = row.parameters.map(param => param.name).join(', ') || '—';
             const item = methods.get(key) ?? {module: row.module, returns: row.returns, parameters, channels: new Set(), compareChannels};
+            assert.equal(item.module, row.module, key);
             assert.equal(item.parameters, parameters, key);
             assert.equal(item.returns, row.returns, key);
             item.channels.add(api === manifest.api ? 'release' : 'development');
@@ -30,8 +41,8 @@ export function inspectMethods($, doc, methods, coverage, artifact) {
         const owner = $(table).prev('p').find('code').text();
         assert(owner.startsWith('net.hasor.cobble.'), doc.url + ' missing declaring type');
         const simpleName = owner.replace(/^(?:[a-z]\w*\.)+/, '');
-        const section = $(table).prevAll('h3').first().attr('id') ??
-            $(table).closest('details').prevAll('h3').first().attr('id');
+        const section = $(table).prevAll('h2,h3').first().attr('id') ??
+            $(table).closest('details').prevAll('h2,h3').first().attr('id');
         assert(section?.startsWith('api-'), doc.url + ' missing reference anchor');
         const part = doc.sections.find(s => s.id === section);
         assert(part, doc.url + '#' + section);
@@ -51,7 +62,7 @@ export function inspectMethods($, doc, methods, coverage, artifact) {
                 const badge = doc.language === 'zh' ? (release ? '仅正式版' : '仅开发版')
                     : (release ? 'release only' : 'development only');
                 assert(cells.first().text().includes(badge), key + ' missing ' + badge);
-            } else if (expected.compareChannels) {
+            } else {
                 assert.equal(cells.first().text(), signature, key + ' unexpected version qualifier');
             }
             assert(markdown.includes('`' + signature + '`'), 'Missing in MCP section ' + doc.id + '#' + section + ' ' + key);

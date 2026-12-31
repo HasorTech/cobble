@@ -41,13 +41,19 @@ for (const [folder, language, locale] of [['cn', 'zh', 'zh-cn'], ['en', 'en', 'e
     assert.deepEqual(tree, guides, 'Different guide structures');
     for (const [id, file] of files) assert.equal(file.path, original.get(id).path, id);
     const label = category => files.get(category.link.id).label;
-    const base = existsSync(resolve(output, folder, 'cobble/knowledge')) ? folder + '/cobble' : folder;
+    const base = [folder + '/cobble', folder].find(dir => existsSync(resolve(output, dir, 'knowledge/manifest.json')));
+    assert(base, 'Missing portal or standalone build in ' + resolve(output, folder));
     const manifest = JSON.parse(read(base, 'knowledge/manifest.json'));
+    assert.equal(manifest.site, 'cobble', base);
+    assert.equal(manifest.language, language, base);
     const locales = manifest.sources.find(x => x.id === 'cobble');
+    assert(locales?.[language], 'Missing Cobble mount in ' + base);
     const artifacts = new Set(guides.map(chapter => chapter.customProps?.artifact).filter(Boolean));
     const methods = guideMethods(manifest, file => read(base, 'knowledge', file), artifacts);
     const coverage = new Map();
-    const docs = JSON.parse(read(base, 'knowledge/documents.json')).filter(d => d.category === 'docs');
+    const documents = JSON.parse(read(base, 'knowledge/documents.json'));
+    assert.equal(documents.length, manifest.documents, 'Document count mismatch in ' + base);
+    const docs = documents.filter(d => d.category === 'docs');
     const sitemap = read(base, 'sitemap.xml');
     const titles = new Set(), descriptions = new Set();
     const categories = guides.flatMap(group => [group, ...group.items.filter(item => item.type === 'category')]);
@@ -139,13 +145,11 @@ for (const [folder, language, locale] of [['cn', 'zh', 'zh-cn'], ['en', 'en', 'e
         const sourceText = readFileSync(join(root, file.path), 'utf8');
         const {group, item} = positions.get(id);
         if (group.customProps?.artifact) inspectMethods($, doc, methods, coverage, group.customProps.artifact);
-        const links = $('.menu__link--active').toArray().map(el => $(el).text());
+        const links = $('aside .menu__link--active').toArray().map(el => [$(el).text(), $(el).attr('href')]);
         const pageLabel = file.label;
         assert.equal($('h1').text(), pageLabel, id);
-        assert.equal(links[0], label(group), id);
-        assert.equal(links[1], direct.has(id) ? pageLabel : label(item), id);
-        if (!direct.has(id)) assert.equal(links[2], pageLabel, id);
-        assert.equal($('aside .menu__link--active').first().attr('href'), href(group), id);
+        const parents = direct.has(id) ? [group] : [group, item];
+        assert.deepEqual(links, [...parents.map(parent => [label(parent), href(parent)]), [pageLabel, href(id)]], id);
         assert(!/net\.hasor:cobble-|<dependency>|publishToMavenLocal|pom\.xml/.test(sourceText), id);
         if (sourceText.includes('#development)')) {
             const target = relative(dirname(file.path), files.get(group.link.id).path).replaceAll('\\', '/');

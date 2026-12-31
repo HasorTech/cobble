@@ -70,6 +70,11 @@ public class OrderAttributes {
         id.setAttribute("width", 160);
         System.out.println(id.getAttribute("width"));
         System.out.println(attributes);
+
+        Property exported = new Structure("OrderExport").addProperty("orderId", BasicType.INTEGER);
+        exported.mergeAttributes(id);
+        exported.removeAttribute("width");
+        System.out.println(exported.getAttributes());
     }
 }
 ```
@@ -82,9 +87,12 @@ mvn -q compile exec:java -Dexec.mainClass=OrderAttributes
 {label=Order ID, width=120}
 160
 {label=Order ID, width=160}
+{label=Order ID}
 ```
 
 两次打印的是同一个 `attributes` 视图。这个视图只读，修改属性要通过字段自身的方法。修改后，已有视图也会显示新的列宽。
+
+导出订单时，`mergeAttributes(id)` 复制列标题和列宽。`removeAttribute("width")` 让导出文件沿用默认列宽，原字段仍保留 160 像素的设置。
 
 ## 管理属性 {#operations}
 

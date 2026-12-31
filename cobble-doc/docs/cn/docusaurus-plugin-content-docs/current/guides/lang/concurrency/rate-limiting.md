@@ -80,6 +80,7 @@ mvn -q compile exec:java -Dexec.mainClass=BucketSettings
 | `QoSBucket.getRate()` | — | `int` |
 | `QoSBucket.getTimeWindow()` | — | `int` |
 | `QoSBucket.toString()` | — | `String` |
+| `QoSBucket.tryAcquire()` | — | `long` |
 | `QoSBucket.validate()` | — | `boolean` |
 
 ## 延伸阅读 {#related}

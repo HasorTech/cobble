@@ -49,6 +49,9 @@ public class WildRules {
     public static void main(String[] args) throws Exception {
         String pattern = MatchUtils.wildToRegex("*.java");
         System.out.println(Arrays.asList("Demo.java".matches(pattern), "Demo.txt".matches(pattern)));
+        var letters = MatchUtils.compileUnicodePattern("\\p{Letter}+\\.java");
+        System.out.println(letters.matcher("订单.java").matches());
+        System.out.println(letters.matcher("Demo2.java").matches());
     }
 }
 ```
@@ -59,7 +62,11 @@ mvn -q compile exec:java -Dexec.mainClass=WildRules
 
 ```text
 [true, false]
+true
+false
 ```
+
+`*.java` checks the extension. With `compileUnicodePattern`, `\p{Letter}` restricts the base name to Unicode letters. Chinese characters qualify and digits do not.
 
 ## Method reference {#api}
 
@@ -71,6 +78,7 @@ Pass the pattern first to matchWild. Use wildToRegex when another API needs a re
 
 | Signature | Parameters | Returns |
 | --- | --- | --- |
+| `MatchUtils.compileUnicodePattern(String)` | `expression` | `Pattern` |
 | `MatchUtils.matchWild(String, String)` | `pattern, str` | `boolean` |
 | `MatchUtils.wildToRegex(String)` | `wild` | `String` |
 | `MatchUtils.wildToRegex(String, String, MatchTypeEnum)` | `pattern, str, matchType` | `boolean` |

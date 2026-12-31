@@ -91,3 +91,185 @@ Each `Parameter` has a type and direction. It may also have a name, default, des
 | `INOUT` | Receives input and supplies an updated value. |
 
 A function can have both output parameters and a return value. A function with no return value uses `BasicType.VOID`. A variable-argument signature must end with an input parameter.
+
+## Containers and references {#history}
+
+<details>
+<summary>Track status changes by order ID</summary>
+
+The map uses order IDs as keys and chronological arrays of statuses as values. The example marks the map shape as inferred with `setInferred(true)`. The array references `Status` before the catalog registers its enum definition.
+
+Save as `src/main/java/StatusHistory.java`.
+
+```java
+import java.util.List;
+import net.hasor.cobble.schema.struct.Schema;
+import net.hasor.cobble.schema.struct.TypeResolver;
+import net.hasor.cobble.schema.struct.types.ArrayType;
+import net.hasor.cobble.schema.struct.types.BasicType;
+import net.hasor.cobble.schema.struct.types.EnumElement;
+import net.hasor.cobble.schema.struct.types.EnumType;
+import net.hasor.cobble.schema.struct.types.MapType;
+import net.hasor.cobble.schema.struct.types.ReferenceType;
+
+public class StatusHistory {
+    public static void main(String[] args) {
+        Schema schema = new Schema("Shop");
+        TypeResolver catalog = schema::findType;
+        String name = "Status";
+        ReferenceType state = new ReferenceType(name, scope -> catalog.resolve(name));
+        ArrayType history = new ArrayType(state);
+        MapType byOrder = new MapType(BasicType.STRING, history);
+        byOrder.setInferred(true);
+        schema.setRootType(byOrder);
+
+        EnumType status = new EnumType(BasicType.INTEGER);
+        status.addElement(new EnumElement("NEW", 0));
+        status.addElement(new EnumElement("PAID", 1));
+        status.getElement("NEW").setDescription("Created");
+        status.getElement("PAID").setDescription("Payment received");
+        schema.addType(name, status);
+
+        EnumType target = (EnumType) state.resolve(List.of(byOrder, history));
+        System.out.println("Order ID = " + ((BasicType) byOrder.getKeyType()).getName());
+        System.out.println(state.getReference() + "[]".repeat(history.getDimensions())
+                + " / " + ((BasicType) target.getUnderlyingType()).getName());
+        for (EnumElement item : target.getElements()) {
+            System.out.println(item.getValue() + " " + item.getName() + " / " + item.getDescription());
+        }
+    }
+}
+```
+
+```bash
+mvn -q compile exec:java -Dexec.mainClass=StatusHistory
+```
+
+```text
+Order ID = STRING
+Status[] / INTEGER
+0 NEW / Created
+1 PAID / Payment received
+```
+
+`getReference()` reads the reference name. Calling `resolve()` runs the lookup rule defined on the reference, which finds the named type in the catalog. Here `Status[]` is a one-dimensional array with integer status values.
+
+</details>
+
+## Method reference {#api}
+
+### Type base class and scalar types {#api-type}
+
+<details>
+<summary>Type, BasicType · 11 signatures</summary>
+
+`net.hasor.cobble.schema.struct.Type`
+
+| Signature | Parameters | Returns |
+| --- | --- | --- |
+| `Type.getResolver()` | `—` | `TypeResolver` |
+| `Type.setResolver(TypeResolver)` | `resolver` | `void` |
+| `Type.isInferred()` | `—` | `boolean` |
+| `Type.setInferred(boolean)` | `inferred` | `void` |
+| `Type.getDescription()` | `—` | `String` |
+| `Type.setDescription(String)` | `description` | `void` |
+| `Type.getConstraints()` | `—` | `List<Constraint>` |
+| `Type.addConstraint(Constraint)` | `constraint` | `void` |
+
+`net.hasor.cobble.schema.struct.types.BasicType`
+
+| Signature | Parameters | Returns |
+| --- | --- | --- |
+| `BasicType.getName()` | `—` | `String` |
+| `BasicType.getBaseType()` | `—` | `BasicType` |
+| `BasicType.getPrimitive()` | `—` | `BasicType` |
+
+</details>
+
+### Enumerations and elements {#api-enum}
+
+<details>
+<summary>EnumType, EnumElement · 8 signatures</summary>
+
+`net.hasor.cobble.schema.struct.types.EnumType`
+
+| Signature | Parameters | Returns |
+| --- | --- | --- |
+| `EnumType.getUnderlyingType()` | `—` | `Type` |
+| `EnumType.addElement(EnumElement)` | `element` | `void` |
+| `EnumType.getElements()` | `—` | `List<EnumElement>` |
+| `EnumType.getElement(String)` | `name` | `EnumElement` |
+
+`net.hasor.cobble.schema.struct.types.EnumElement`
+
+| Signature | Parameters | Returns |
+| --- | --- | --- |
+| `EnumElement.getName()` | `—` | `String` |
+| `EnumElement.getValue()` | `—` | `Object` |
+| `EnumElement.getDescription()` | `—` | `String` |
+| `EnumElement.setDescription(String)` | `description` | `void` |
+
+</details>
+
+### Object and container types {#api-structure-and-containers}
+
+<details>
+<summary>StructureType, ArrayType, MapType · 7 signatures</summary>
+
+`net.hasor.cobble.schema.struct.types.StructureType`
+
+| Signature | Parameters | Returns |
+| --- | --- | --- |
+| `StructureType.getStructure()` | `—` | `Structure` |
+
+`net.hasor.cobble.schema.struct.types.ArrayType`
+
+| Signature | Parameters | Returns |
+| --- | --- | --- |
+| `ArrayType.hasElementType()` | `—` | `boolean` |
+| `ArrayType.getElementType()` | `—` | `Type` |
+| `ArrayType.getCollectionType()` | `—` | `String` |
+| `ArrayType.getDimensions()` | `—` | `int` |
+
+`net.hasor.cobble.schema.struct.types.MapType`
+
+| Signature | Parameters | Returns |
+| --- | --- | --- |
+| `MapType.getKeyType()` | `—` | `Type` |
+| `MapType.getValueType()` | `—` | `Type` |
+
+</details>
+
+### Function signatures and parameters {#api-function-type}
+
+<details>
+<summary>FunctionType, Parameter · 17 signatures</summary>
+
+`net.hasor.cobble.schema.struct.types.FunctionType`
+
+| Signature | Parameters | Returns |
+| --- | --- | --- |
+| `FunctionType.getReturnType()` | `—` | `Type` |
+| `FunctionType.addParameter(Parameter)` | `parameter` | `void` |
+| `FunctionType.getParameters()` | `—` | `List<Parameter>` |
+| `FunctionType.isVariableArguments()` | `—` | `boolean` |
+| `FunctionType.setVariableArguments(boolean)` | `variableArguments` | `void` |
+
+`net.hasor.cobble.schema.struct.types.Parameter`
+
+| Signature | Parameters | Returns |
+| --- | --- | --- |
+| `Parameter.getIndex()` | `—` | `int` |
+| `Parameter.getName()` | `—` | `String` |
+| `Parameter.getType()` | `—` | `Type` |
+| `Parameter.getMode()` | `—` | `ParameterMode` |
+| `Parameter.getDescription()` | `—` | `String` |
+| `Parameter.setDescription(String)` | `description` | `void` |
+| `Parameter.hasDefaultValue()` | `—` | `boolean` |
+| `Parameter.getDefaultValue()` | `—` | `Object` |
+| `Parameter.setDefaultValue(Object)` | `value` | `void` |
+| `Parameter.clearDefaultValue()` | `—` | `void` |
+| `Parameter.getConstraints()` | `—` | `List<Constraint>` |
+| `Parameter.addConstraint(Constraint)` | `constraint` | `void` |
+
+</details>

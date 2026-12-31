@@ -37,6 +37,8 @@ Use the browser find command for a class name. Choose the task when a class has 
 - `BasicFuture` — [Await a result](../lang/concurrency/concurrency.md), [Register completion callbacks](../lang/concurrency/future-callbacks.md)
 - `BasicType` — [Type system](../schema/model/types.md#basic)
 - `BeanMap` — [Expose a bean as a map](../lang/objects/bean-map.md)
+- `BeanMetadataResolver` — [Modeling from Java types](../schema/construction/bean.md#api-bean-metadata-resolver)
+- `BeanProperty` — [Modeling from Java types](../schema/construction/bean.md#api-bean-property)
 - `BeanProvider` — [Modeling from Java types](../schema/construction/bean.md#api-bean-provider)
 - `BeanSemantics` — [Modeling from Java types](../schema/construction/bean.md)
 - `BeanSemantics.Options` — [Modeling from Java types](../schema/construction/bean.md#api-bean-semantics-options)

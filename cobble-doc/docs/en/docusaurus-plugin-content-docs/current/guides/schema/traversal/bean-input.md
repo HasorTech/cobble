@@ -12,6 +12,8 @@ keywords: ["Cobble", "Java 17", "cobble-schema", "Traverse a Java Bean", "BeanTr
 
 The order stores a count of boxes, each containing 10 units. The `qty` field holds the box count and `getQty()` returns the unit count.
 
+When using a [metadata resolver](../construction/bean.md#annotations), pass the same `BeanSemantics.Options` to modeling and traversal. The traverser emits external names and skips properties marked `IGNORE` or `WRITE_ONLY`.
+
 ```java
 public static class Order {
     public int qty = 3;
@@ -43,7 +45,7 @@ To read the number of boxes, select field access for both modeling and traversal
 BeanSemantics.Options options = new BeanSemantics.Options(
         BeanSemantics.AccessorPolicy.FIELDS_ONLY, false);
 Type stored = BeanProvider.of(Order.class, options);
-BeanTraverser fields = BeanTraverser.of(stored, options.fieldsOnly());
+BeanTraverser fields = BeanTraverser.of(stored, options);
 System.out.println(fields.visit(order).data());
 ```
 
@@ -84,5 +86,7 @@ A bean property that reads as `null` is treated as absent and skipped. An explic
 | --- | --- | --- |
 | `BeanTraverser.of(Schema)` | `document` | `BeanTraverser` |
 | `BeanTraverser.of(Schema, boolean)` | `document, fieldsOnly` | `BeanTraverser` |
+| `BeanTraverser.of(Schema, BeanSemantics.Options)` | `document, options` | `BeanTraverser` |
 | `BeanTraverser.of(Type)` | `type` | `BeanTraverser` |
 | `BeanTraverser.of(Type, boolean)` | `type, fieldsOnly` | `BeanTraverser` |
+| `BeanTraverser.of(Type, BeanSemantics.Options)` | `type, options` | `BeanTraverser` |

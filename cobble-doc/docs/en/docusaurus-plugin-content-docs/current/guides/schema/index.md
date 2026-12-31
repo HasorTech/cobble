@@ -60,7 +60,7 @@ Add SnakeYAML to parse YAML text with `YmlTraverser`. You can omit it when using
 
 ### Bean Validation 2.0 {#jsr380}
 
-The [JSR 380 example](validation/jsr380.md) uses these dependencies. Applications with an existing `javax.validation.Validator` can reuse it. Ordinary schema validation requires only `cobble-schema`.
+[Bean modeling](construction/bean.md#return-type) includes a JSR constraint resolver. Reading annotations requires only the corresponding `javax.validation` or `jakarta.validation` API. The dependencies below include both the `javax.validation` API and a validator for [JSR 380 object validation](validation/jsr380.md). Ordinary schema validation requires only `cobble-schema`.
 
 ```xml
 <dependency>

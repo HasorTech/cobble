@@ -162,13 +162,13 @@ true
 db/app.properties
 [db/app.properties]
 [true, true, false]
-[1, false]
+[1, true]
 true
 db/app.properties
 [db/app.properties]
 ```
 
-After checking the class loader reference and the archive manifest, the blocks cover the directory, classpath and JAR in order.
+After checking the class loader reference and the archive manifest, the blocks cover the directory, classpath and JAR in order. For an entry in the JAR, `getManifest(key)` returns the manifest of its archive.
 
 ## Directory entries and nested views {#archive-layout}
 

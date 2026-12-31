@@ -82,7 +82,7 @@ mvn -q compile exec:java -Dexec.mainClass=TypeViews
 
 ## Resolving member types {#member-types}
 
-Resolve field, constructor, method parameter and return types separately. Build an array from its component and clear the cache last.
+Resolve field, constructor, method parameter and return types separately. The receiver of `isAssignableFrom` is the destination type. Its argument is the source type. An `ArrayList` can be assigned to a `List` variable, so the method returns `true`.
 
 Save as `src/main/java/MemberTypes.java`.
 
@@ -127,7 +127,7 @@ mvn -q compile exec:java -Dexec.mainClass=MemberTypes
 [class java.lang.String, class java.lang.String]
 [class java.lang.Long, int]
 [class java.lang.String, true]
-false
+true
 [true, true]
 true
 ```

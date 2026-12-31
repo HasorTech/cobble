@@ -161,13 +161,13 @@ true
 db/app.properties
 [db/app.properties]
 [true, true, false]
-[1, false]
+[1, true]
 true
 db/app.properties
 [db/app.properties]
 ```
 
-每组依次对应目录、类路径和 JAR。第一行单独检查类加载器引用和归档自身的清单。
+每组依次对应目录、类路径和 JAR。第一行单独检查类加载器引用和归档自身的清单。JAR 中存在该条目，`getManifest(key)` 返回所属归档的清单。
 
 ## 目录条目和嵌套视图 {#archive-layout}
 

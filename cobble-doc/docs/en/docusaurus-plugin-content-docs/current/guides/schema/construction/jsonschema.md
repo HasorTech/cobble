@@ -52,6 +52,18 @@ true
 
 Supported drafts are draft-03, 04, 06, 07, 2019-09 and 2020-12. `SchemaDraft.detect` gives a recognized `$schema` precedence. If the draft is missing or unknown, `JsonSchemaProvider` defaults to 2020-12. Use `new JsonSchemaProvider(SchemaDraft.D07)` to fall back to draft-07. This setting affects reading only. The writer uses 2020-12 syntax.
 
+For a parsed `Map`, `detect` reads the declared draft. This document selects draft-07 and uses 2020-12 only as a fallback.
+
+```java
+var header = Map.of("$schema", "http://json-schema.org/draft-07/schema#");
+SchemaDraft fallback = SchemaDraft.ofVersion("2020");
+System.out.println(SchemaDraft.detect(header, fallback).uri());
+```
+
+```text
+http://json-schema.org/draft-07/schema#
+```
+
 ## Declaration mapping {#mapping}
 
 | Source | Model access |
@@ -129,6 +141,18 @@ System.out.println(JsonSchemaAttribute.TITLE.get(order.getRootType()));
 
 ```text
 Order
+```
+
+When exporting to another tool, use `isModelExtension` to identify Cobble model extensions among the keywords.
+
+```java
+System.out.println(JsonSchemaProvider.isModelExtension("$attributes"));
+System.out.println(JsonSchemaProvider.isModelExtension("title"));
+```
+
+```text
+true
+false
 ```
 
 ## Exporting a document {#output}

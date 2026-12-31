@@ -71,6 +71,11 @@ public class OrderAttributes {
         id.setAttribute("width", 160);
         System.out.println(id.getAttribute("width"));
         System.out.println(attributes);
+
+        Property exported = new Structure("OrderExport").addProperty("orderId", BasicType.INTEGER);
+        exported.mergeAttributes(id);
+        exported.removeAttribute("width");
+        System.out.println(exported.getAttributes());
     }
 }
 ```
@@ -83,9 +88,12 @@ mvn -q compile exec:java -Dexec.mainClass=OrderAttributes
 {label=Order ID, width=120}
 160
 {label=Order ID, width=160}
+{label=Order ID}
 ```
 
-Both print statements use the same read-only `attributes` view. Update the field through its own methods and the view will reflect the new width.
+The same read-only `attributes` view reflects changes to the column width.
+
+For an order export, `mergeAttributes(id)` copies the label and width. Calling `removeAttribute("width")` on the export field restores the default width for the export. The original field keeps its 160-pixel width.
 
 ## Managing attributes {#operations}
 

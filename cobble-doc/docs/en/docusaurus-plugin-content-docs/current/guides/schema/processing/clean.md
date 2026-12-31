@@ -62,7 +62,7 @@ public class CleanUser {
         System.out.println("output = " + result.data());
         System.out.println("valid = " + result.isValid());
         for (var finding : result.findings()) {
-            System.out.println(finding.kind() + " " + finding.path());
+            System.out.println(finding);
         }
     }
 }
@@ -75,11 +75,13 @@ mvn -q compile exec:java -Dexec.mainClass=CleanUser
 ```text
 output = {name=Ada, role=guest}
 valid = true
-prune.drop /debug
-default.fill /role
+#/debug [prune.drop] No matching declaration
+#/role [default.fill] Default guest applied
 ```
 
 In this example, `result.data()` returns a read-only `Map`. `result.output()` exposes the same data for [custom output](/docs/guides/schema-output/). `result.findings()` includes changes and validation findings. `result.isValid()` indicates whether validation passed.
+
+Each change record prints the field path, operation code and explanation. `Finding.text()` formats the explanation by replacing the placeholders in `message()` with values from `args()`.
 
 Without `new DefaultProcessor()`, the output contains only `name`. The required field `role` is missing, so `result.isValid()` returns `false`.
 

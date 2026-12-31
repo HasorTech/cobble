@@ -97,6 +97,17 @@ true
 
 `xs:union` 允许值匹配任一成员类型。多个成员类型同时匹配也能通过，因此它无法表达“恰好匹配一个”的约束。
 
+模型已记录全局元素名时，`XsdProvider.write` 可直接沿用该名称。
+
+```java
+String exported = XsdProvider.write(order);
+System.out.println(XsdAttribute.ELEMENT.get(XsdProvider.read(exported)));
+```
+
+```text
+Order
+```
+
 ## 方法参考 {#api}
 
 ### XsdProvider {#api-xsd-provider}

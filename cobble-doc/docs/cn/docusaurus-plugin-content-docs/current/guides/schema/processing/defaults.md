@@ -51,7 +51,7 @@ public class ApplyDefaults {
         // 输出 · 读取完整数据和补值记录
         System.out.println("output = " + result.data());
         for (var finding : result.findings()) {
-            if (finding instanceof Defaulted change) {
+            if (Defaulted.FILLED.equals(finding.kind()) && finding instanceof Defaulted change) {
                 System.out.println(change.kind() + " " + change.path() + " = " + change.applied());
             }
         }

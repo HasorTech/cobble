@@ -82,3 +82,167 @@ AttributeBag           属性袋
 每个 `Parameter` 都有自己的类型和输入输出方向，还可以带有名称、默认值和约束。无参函数的参数列表为空，没有返回值的函数用 `BasicType.VOID` 表示返回类型。
 
 其他类型的内部结构见[类型体系](types.md)。
+
+## 字段与方法示例 {#dispatch}
+
+<details>
+<summary>订单发货时指定仓库</summary>
+
+订单的 `warehouse` 字段和 `dispatch(from, items...)` 方法的首个参数各有一份默认仓库。启用自定义规则 `explicitWarehouse` 后，示例分别清除这两处默认值。
+
+保存为 `src/main/java/OrderDispatch.java`。
+
+```java
+import net.hasor.cobble.schema.struct.Constraint;
+import net.hasor.cobble.schema.struct.Function;
+import net.hasor.cobble.schema.struct.Property;
+import net.hasor.cobble.schema.struct.Schema;
+import net.hasor.cobble.schema.struct.Structure;
+import net.hasor.cobble.schema.struct.types.BasicType;
+import net.hasor.cobble.schema.struct.types.FunctionType;
+import net.hasor.cobble.schema.struct.types.Parameter;
+
+public class OrderDispatch {
+    public static void main(String[] args) {
+        Schema schema = new Schema("Shop");
+        schema.setDescription("Order service");
+        Structure order = new Structure("Order");
+        order.setDescription("Purchase order");
+        schema.addStructure(order);
+        Property warehouse = order.addProperty("warehouse", BasicType.STRING);
+        warehouse.setDefaultValue("A");
+
+        FunctionType dispatch = new FunctionType(BasicType.VOID);
+        Parameter from = new Parameter("from", BasicType.STRING);
+        from.setDescription("Source warehouse");
+        from.setDefaultValue(warehouse.getDefaultValue());
+        from.addConstraint(new Constraint("minLength", 1));
+        dispatch.addParameter(from);
+        dispatch.addParameter(new Parameter("items", BasicType.STRING));
+        dispatch.setVariableArguments(true);
+        order.addFunction(new Function("dispatch", dispatch));
+
+        System.out.println(schema.getName() + " / " + schema.getDescription());
+        System.out.println(warehouse.getDeclaringStructure().getDescription() + " / " + warehouse.getName());
+        System.out.println(order.getFunctions().get(0).getName() + "[" + from.getIndex() + "] "
+                + from.getMode() + " " + from.getDescription() + " = " + from.getDefaultValue());
+
+        schema.addConstraint(new Constraint("explicitWarehouse", true));
+        if (schema.getConstraints("explicitWarehouse").stream().anyMatch(c -> Boolean.TRUE.equals(c.getValue()))) {
+            warehouse.clearDefaultValue();
+            from.clearDefaultValue();
+        }
+        schema.freeze();
+        System.out.println("Defaults remaining = " + (warehouse.hasDefaultValue() || from.hasDefaultValue()));
+    }
+}
+```
+
+```bash
+mvn -q compile exec:java -Dexec.mainClass=OrderDispatch
+```
+
+```text
+Shop / Order service
+Purchase order / warehouse
+dispatch[0] IN Source warehouse = A
+Defaults remaining = false
+```
+
+字段通过 `getDeclaringStructure()` 找到所属订单。参数加入签名时获得从 0 开始的序号。`from` 复制了字段的默认值，清除字段的默认值后，参数仍保留原值，直到调用 `from.clearDefaultValue()`。
+
+</details>
+
+## 方法参考 {#api}
+
+### 定义目录与对象结构 {#api-definitions}
+
+<details>
+<summary>Schema 的 19 个方法签名</summary>
+
+`net.hasor.cobble.schema.struct.Schema`
+
+| 方法签名 | 参数名 | 返回类型 |
+| --- | --- | --- |
+| `Schema.getName()` | `—` | `String` |
+| `Schema.getRootType()` | `—` | `Type` |
+| `Schema.setRootType(Type)` | `type` | `void` |
+| `Schema.setRootType(Structure)` | `structure` | `void` |
+| `Schema.addStructure(Structure)` | `structure` | `void` |
+| `Schema.findStructure(String)` | `name` | `Structure` |
+| `Schema.getStructures()` | `—` | `List<Structure>` |
+| `Schema.addType(String, Type)` | `name, type` | `void` |
+| `Schema.findType(String)` | `name` | `Type` |
+| `Schema.getTypes()` | `—` | `Map<String, Type>` |
+| `Schema.addFunction(Function)` | `function` | `void` |
+| `Schema.getFunctions()` | `—` | `List<Function>` |
+| `Schema.getFunctions(String)` | `name` | `List<Function>` |
+| `Schema.getProperty(String)` | `path` | `Property` |
+| `Schema.freeze()` | `—` | `Schema` |
+| `Schema.getDescription()` | `—` | `String` |
+| `Schema.setDescription(String)` | `description` | `void` |
+| `Schema.getConstraints()` | `—` | `List<Constraint>` |
+| `Schema.addConstraint(Constraint)` | `constraint` | `void` |
+
+</details>
+
+<details>
+<summary>Structure 的 14 个方法签名</summary>
+
+`net.hasor.cobble.schema.struct.Structure`
+
+| 方法签名 | 参数名 | 返回类型 |
+| --- | --- | --- |
+| `Structure.getName()` | `—` | `String` |
+| `Structure.getMembers()` | `—` | `List<Member>` |
+| `Structure.getProperties()` | `—` | `List<Property>` |
+| `Structure.getProperty(String)` | `name` | `Property` |
+| `Structure.addProperty(String, Type)` | `name, type` | `Property` |
+| `Structure.addProperty(String, Structure)` | `name, structure` | `Property` |
+| `Structure.addProperty(Property)` | `property` | `void` |
+| `Structure.addFunction(Function)` | `function` | `void` |
+| `Structure.getFunctions()` | `—` | `List<Function>` |
+| `Structure.getFunctions(String)` | `name` | `List<Function>` |
+| `Structure.getDescription()` | `—` | `String` |
+| `Structure.setDescription(String)` | `description` | `void` |
+| `Structure.getConstraints()` | `—` | `List<Constraint>` |
+| `Structure.addConstraint(Constraint)` | `constraint` | `void` |
+
+</details>
+
+### 字段与函数声明 {#api-members}
+
+<details>
+<summary>Member、Property、Function 的 15 个方法签名</summary>
+
+`net.hasor.cobble.schema.struct.Member`
+
+| 方法签名 | 参数名 | 返回类型 |
+| --- | --- | --- |
+| `Member.getName()` | `—` | `String` |
+| `Member.getType()` | `—` | `Type` |
+| `Member.getDeclaringStructure()` | `—` | `Structure` |
+| `Member.getDescription()` | `—` | `String` |
+| `Member.setDescription(String)` | `description` | `void` |
+| `Member.getConstraints()` | `—` | `List<Constraint>` |
+| `Member.addConstraint(Constraint)` | `constraint` | `void` |
+
+`net.hasor.cobble.schema.struct.Property`
+
+| 方法签名 | 参数名 | 返回类型 |
+| --- | --- | --- |
+| `Property.getType()` | `—` | `Type` |
+| `Property.isRequired()` | `—` | `boolean` |
+| `Property.setRequired(boolean)` | `required` | `void` |
+| `Property.hasDefaultValue()` | `—` | `boolean` |
+| `Property.getDefaultValue()` | `—` | `Object` |
+| `Property.setDefaultValue(Object)` | `value` | `void` |
+| `Property.clearDefaultValue()` | `—` | `void` |
+
+`net.hasor.cobble.schema.struct.Function`
+
+| 方法签名 | 参数名 | 返回类型 |
+| --- | --- | --- |
+| `Function.getType()` | `—` | `FunctionType` |
+
+</details>

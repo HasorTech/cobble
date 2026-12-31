@@ -56,7 +56,7 @@ Keep callers on relative names. If the underlying `PathResourceLoader` already p
 
 ### Relative path view {#api-prefix-view}
 
-Shorten application paths using a prefix. Directory lookup and traversal can differ. Compare the [combined scan](resource-composition.md#prefixed-sources).
+The loader adds the prefix on lookup. During a scan, both the matching rule and the callback use the relative path with the prefix removed. See the [combined scan](resource-composition.md#prefixed-sources).
 
 <details>
 <summary>PrefixResourceLoader · 10 signatures</summary>

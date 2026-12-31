@@ -56,7 +56,7 @@ With `/etc/orders` as the root, `db/app.txt` resolves to `/etc/orders/db/app.txt
 
 ### Directory search {#api-directory}
 
-Paths resolve relative to added roots. When scanning nested files, allow the parent directories through the scan filter.
+Each directory you add becomes a resource root. The loader scans subdirectories recursively and matches each file’s path relative to that root.
 
 <details>
 <summary>PathResourceLoader · 10 signatures</summary>

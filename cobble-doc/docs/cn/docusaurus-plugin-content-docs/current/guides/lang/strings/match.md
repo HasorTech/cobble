@@ -48,6 +48,9 @@ public class WildRules {
     public static void main(String[] args) throws Exception {
         String pattern = MatchUtils.wildToRegex("*.java");
         System.out.println(Arrays.asList("Demo.java".matches(pattern), "Demo.txt".matches(pattern)));
+        var letters = MatchUtils.compileUnicodePattern("\\p{Letter}+\\.java");
+        System.out.println(letters.matcher("订单.java").matches());
+        System.out.println(letters.matcher("Demo2.java").matches());
     }
 }
 ```
@@ -58,7 +61,11 @@ mvn -q compile exec:java -Dexec.mainClass=WildRules
 
 ```text
 [true, false]
+true
+false
 ```
+
+`*.java` 只限定扩展名。`compileUnicodePattern` 支持 `\p{Letter}`，可将文件名限定为 Unicode 字母。汉字符合条件，数字不符合。
 
 ## 方法参考 {#api}
 
@@ -70,6 +77,7 @@ matchWild 直接判断是否匹配，模式放在前面。需要将相同规则�
 
 | 方法签名 | 参数名 | 返回类型 |
 | --- | --- | --- |
+| `MatchUtils.compileUnicodePattern(String)` | `expression` | `Pattern` |
 | `MatchUtils.matchWild(String, String)` | `pattern, str` | `boolean` |
 | `MatchUtils.wildToRegex(String)` | `wild` | `String` |
 | `MatchUtils.wildToRegex(String, String, MatchTypeEnum)` | `pattern, str, matchType` | `boolean` |

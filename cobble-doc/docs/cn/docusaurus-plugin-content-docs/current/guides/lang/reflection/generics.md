@@ -81,7 +81,7 @@ mvn -q compile exec:java -Dexec.mainClass=TypeViews
 
 ## 从成员推导类型 {#member-types}
 
-分别从字段、构造参数、方法参数和返回值恢复类型。数组使用组件类型构造，缓存清理放在最后。
+分别从字段、构造参数、方法参数和返回值恢复类型。`isAssignableFrom` 的调用方表示目标类型，参数表示来源类型。`ArrayList` 实例可以赋给 `List` 变量，判断结果为 `true`。
 
 保存为 `src/main/java/MemberTypes.java`。
 
@@ -126,7 +126,7 @@ mvn -q compile exec:java -Dexec.mainClass=MemberTypes
 [class java.lang.String, class java.lang.String]
 [class java.lang.Long, int]
 [class java.lang.String, true]
-false
+true
 [true, true]
 true
 ```

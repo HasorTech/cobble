@@ -59,6 +59,73 @@ true
 
 用 `result.findings()` 读取去重后的报告，最多保留 100 条。`truncated()` 表示有报告被截断。`firstError()` 仍能返回第一个错误。
 
+<details>
+<summary>跨字段校验与错误定位</summary>
+
+商品编号 `sku` 应以品牌代码和连字符开头。转换器只对声明了 `prefix` 的字段去除首尾空格。校验器从 `rootInput()` 读取原始品牌代码，再检查处理后的编号。
+
+保存为 `src/main/java/CheckProductCode.java`。
+
+```java
+import java.util.Map;
+import net.hasor.cobble.schema.processor.validate.ValidateProcessor;
+import net.hasor.cobble.schema.processor.validate.Violation;
+import net.hasor.cobble.schema.struct.Constraint;
+import net.hasor.cobble.schema.struct.Structure;
+import net.hasor.cobble.schema.struct.types.BasicType;
+import net.hasor.cobble.schema.struct.types.StructureType;
+import net.hasor.cobble.schema.traverse.Transformer;
+import net.hasor.cobble.schema.traverse.TreeTraverser;
+
+public class CheckProductCode {
+    public static void main(String[] args) {
+        Structure product = new Structure("Product");
+        product.addProperty("brand", BasicType.STRING).setRequired(true);
+        product.addProperty("sku", BasicType.STRING).addConstraint(new Constraint("prefix", "brand"));
+        Transformer trim = (type, value, path, ctx, edits) -> {
+            if (value instanceof String s && ctx.constraints().stream()
+                    .anyMatch(c -> c.getKind().equals("prefix"))) {
+                edits.replace(s.strip());
+            }
+        };
+        var check = ValidateProcessor.validate().with("prefix", (rule, ctx) -> {
+            if (ctx.rootInput() instanceof Map<?, ?> input
+                    && input.get(rule.getValue()) instanceof String brand
+                    && ctx.value() instanceof String sku && !sku.startsWith(brand + "-")
+                    && ctx.scope().get(0) instanceof StructureType root) {
+                System.out.printf("%s -> %s, '%s' -> '%s'%n", ctx.path(), ctx.location(),
+                        ctx.hasSource() ? ctx.source() : "", sku);
+                ctx.reject(rule.getKind(), "{0}.{1} must start with {2}-",
+                        root.getStructure().getName(), ctx.property().getName(), brand);
+            }
+        });
+        var data = Map.of("brand", "AC", "sku", " AX-7 ");
+        var result = TreeTraverser.of(new StructureType(product)).visit(data, trim, check);
+        for (var finding : result.findings()) {
+            if (finding instanceof Violation error) {
+                System.out.println(error.kind() + " " + error);
+            }
+        }
+        if (result.truncated()) {
+            System.out.println("More findings omitted");
+        }
+    }
+}
+```
+
+```bash
+mvn -q compile exec:java -Dexec.mainClass=CheckProductCode
+```
+
+```text
+/sku -> sku, ' AX-7 ' -> 'AX-7'
+violation #/sku [prefix] Product.sku must start with AC-
+```
+
+第一行依次显示数据路径、模型路径、原始值和处理后的值。第二行显示错误类别、触发规则和完整消息。模型名来自当前类型链 `scope()` 的首项，字段名来自 `property()`。
+
+</details>
+
 下一步可以查看[组合约束校验](branches.md)。
 
 ## 方法参考 {#api}

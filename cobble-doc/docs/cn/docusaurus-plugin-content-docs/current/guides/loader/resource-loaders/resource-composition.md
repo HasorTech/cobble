@@ -58,7 +58,7 @@ first
 
 ## 为组合资源设置相对路径 {#prefixed-sources}
 
-先用组合加载器选择资源来源，再用前缀加载器缩短路径。此例使用目录作为来源。前缀视图能直接读文件，但扫描返回 null 和空列表。需要枚举时可在组合层扫描 conf。
+组合加载器按 `conf` 前缀扫描，得到 `conf/item.txt`。用 `PrefixResourceLoader` 把 `conf/` 设为资源根目录后，读取和扫描都使用相对路径。此时按 `item` 前缀扫描，回调收到的文件名是 `item.txt`。
 
 保存为 `src/main/java/PrefixedSources.java`。
 
@@ -127,8 +127,8 @@ conf/item.txt
 [1, false]
 a
 true
-null
-[]
+item.txt
+[item.txt]
 ```
 
 ## 方法参考 {#api}

@@ -13,7 +13,7 @@ An order ID can be an integer such as `42` or a string such as `"A7"`. List both
 
 ## Accept two types for one field {#example}
 
-[Add cobble-schema](../index.md#dependency) and save the code as `src/main/java/CheckOrderId.java`. Each of the three examples runs independently.
+[Add cobble-schema](../index.md#dependency) and save the code as `src/main/java/CheckOrderId.java`. Each example runs independently.
 
 ```java
 import java.util.Map;
@@ -166,6 +166,82 @@ The first two lines check the same input, `[42, "A7"]`. Each element is valid in
 ## Evaluating branches {#evaluation}
 
 The traverser exposes candidates and the validator evaluates them. When writing a composite rule, call `ValidationContext.evaluate` to check a candidate in isolation. Inspect the returned `ValidationResult` and call `include` to merge its outcome when appropriate.
+
+<details>
+<summary>Choose a branch by shipping method</summary>
+
+Delivery requires an address and a recipient. Pickup forbids an address. With explicit delivery, `apply` merges the address check immediately. If the method is missing, `evaluate` tries delivery in isolation. The rule accepts this branch only if it checked a valid address. Otherwise the order must specify a method.
+
+Save as `src/main/java/CheckShipping.java`.
+
+```java
+import java.util.List;
+import java.util.Map;
+import net.hasor.cobble.schema.processor.validate.ValidateProcessor;
+import net.hasor.cobble.schema.struct.Constraint;
+import net.hasor.cobble.schema.struct.Structure;
+import net.hasor.cobble.schema.struct.types.BasicType;
+import net.hasor.cobble.schema.struct.types.StructureType;
+import net.hasor.cobble.schema.traverse.TreeTraverser;
+
+public class CheckShipping {
+    public static void main(String[] args) {
+        Structure delivery = new Structure("Delivery");
+        delivery.addProperty("address", BasicType.STRING).setRequired(true);
+        Structure order = new Structure("Order");
+        order.addConstraint(new Constraint("shipping", new StructureType(delivery)));
+        var check = ValidateProcessor.validate().with("shipping", (rule, ctx) -> {
+            if (!(ctx.value() instanceof Map<?, ?> data)) {
+                return;
+            }
+            StructureType shipping = (StructureType) rule.getValue();
+            if ("delivery".equals(data.get("mode"))) {
+                ctx.apply(rule, null, shipping);
+            } else if ("pickup".equals(data.get("mode"))) {
+                ctx.forbid("address");
+            } else if (data.containsKey("mode")) {
+                ctx.deny();
+            } else {
+                var trial = ctx.evaluate(rule, null, shipping);
+                if (trial.isValid() && trial.covered().contains("address")) {
+                    ctx.include(trial);
+                } else {
+                    ctx.require("mode");
+                }
+            }
+            if (ctx.covered("address")) {
+                ctx.require("recipient");
+            }
+        });
+        var reader = TreeTraverser.of(new StructureType(order));
+        for (var data : List.of(
+                Map.of("mode", "delivery"),
+                Map.of("mode", "pickup", "address", "A"),
+                Map.of("mode", "other"),
+                Map.of("address", "A"),
+                Map.of("address", "A", "recipient", "Ada"))) {
+            var result = reader.visit(data, check);
+            System.out.println(result.isValid() ? "ok" : result.firstError());
+        }
+    }
+}
+```
+
+```bash
+mvn -q compile exec:java -Dexec.mainClass=CheckShipping
+```
+
+```text
+#/address [required] Missing property
+#/address [false] Value not allowed
+# [false] Value not allowed
+#/recipient [required] Missing property
+ok
+```
+
+The first three orders omit a delivery address, supply an address for pickup and specify an unsupported method, respectively. The last two omit the method. Once the address passes, `ctx.covered("address")` is true and the validator requires a recipient.
+
+</details>
 
 Continue with [Use Bean Validation](jsr380.md).
 

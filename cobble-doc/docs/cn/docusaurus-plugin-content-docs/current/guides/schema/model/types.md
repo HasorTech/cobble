@@ -90,3 +90,185 @@ Type                  类型基类
 | `INOUT` | 接收输入值并传出更新后的值 |
 
 输出参数和函数返回值可以同时存在。无返回值时，返回类型为 `BasicType.VOID`。可变参数签名的最后一个参数必须是输入参数。
+
+## 容器与引用示例 {#history}
+
+<details>
+<summary>按订单编号记录状态变化</summary>
+
+映射的键是订单编号，值是按时间排列的状态数组。示例用 `setInferred(true)` 标记从数据推断出的映射结构。数组先引用 `Status`，再向目录登记枚举定义。
+
+保存为 `src/main/java/StatusHistory.java`。
+
+```java
+import java.util.List;
+import net.hasor.cobble.schema.struct.Schema;
+import net.hasor.cobble.schema.struct.TypeResolver;
+import net.hasor.cobble.schema.struct.types.ArrayType;
+import net.hasor.cobble.schema.struct.types.BasicType;
+import net.hasor.cobble.schema.struct.types.EnumElement;
+import net.hasor.cobble.schema.struct.types.EnumType;
+import net.hasor.cobble.schema.struct.types.MapType;
+import net.hasor.cobble.schema.struct.types.ReferenceType;
+
+public class StatusHistory {
+    public static void main(String[] args) {
+        Schema schema = new Schema("Shop");
+        TypeResolver catalog = schema::findType;
+        String name = "Status";
+        ReferenceType state = new ReferenceType(name, scope -> catalog.resolve(name));
+        ArrayType history = new ArrayType(state);
+        MapType byOrder = new MapType(BasicType.STRING, history);
+        byOrder.setInferred(true);
+        schema.setRootType(byOrder);
+
+        EnumType status = new EnumType(BasicType.INTEGER);
+        status.addElement(new EnumElement("NEW", 0));
+        status.addElement(new EnumElement("PAID", 1));
+        status.getElement("NEW").setDescription("Created");
+        status.getElement("PAID").setDescription("Payment received");
+        schema.addType(name, status);
+
+        EnumType target = (EnumType) state.resolve(List.of(byOrder, history));
+        System.out.println("Order ID = " + ((BasicType) byOrder.getKeyType()).getName());
+        System.out.println(state.getReference() + "[]".repeat(history.getDimensions())
+                + " / " + ((BasicType) target.getUnderlyingType()).getName());
+        for (EnumElement item : target.getElements()) {
+            System.out.println(item.getValue() + " " + item.getName() + " / " + item.getDescription());
+        }
+    }
+}
+```
+
+```bash
+mvn -q compile exec:java -Dexec.mainClass=StatusHistory
+```
+
+```text
+Order ID = STRING
+Status[] / INTEGER
+0 NEW / Created
+1 PAID / Payment received
+```
+
+`getReference()` 读取引用名称。`resolve()` 调用示例中的解析规则，按名称在目录中查找目标类型。这里的 `Status[]` 是一维数组，每个状态以整数表示。
+
+</details>
+
+## 方法参考 {#api}
+
+### 类型基类与基本类型 {#api-type}
+
+<details>
+<summary>Type、BasicType 的 11 个方法签名</summary>
+
+`net.hasor.cobble.schema.struct.Type`
+
+| 方法签名 | 参数名 | 返回类型 |
+| --- | --- | --- |
+| `Type.getResolver()` | `—` | `TypeResolver` |
+| `Type.setResolver(TypeResolver)` | `resolver` | `void` |
+| `Type.isInferred()` | `—` | `boolean` |
+| `Type.setInferred(boolean)` | `inferred` | `void` |
+| `Type.getDescription()` | `—` | `String` |
+| `Type.setDescription(String)` | `description` | `void` |
+| `Type.getConstraints()` | `—` | `List<Constraint>` |
+| `Type.addConstraint(Constraint)` | `constraint` | `void` |
+
+`net.hasor.cobble.schema.struct.types.BasicType`
+
+| 方法签名 | 参数名 | 返回类型 |
+| --- | --- | --- |
+| `BasicType.getName()` | `—` | `String` |
+| `BasicType.getBaseType()` | `—` | `BasicType` |
+| `BasicType.getPrimitive()` | `—` | `BasicType` |
+
+</details>
+
+### 枚举与枚举项 {#api-enum}
+
+<details>
+<summary>EnumType、EnumElement 的 8 个方法签名</summary>
+
+`net.hasor.cobble.schema.struct.types.EnumType`
+
+| 方法签名 | 参数名 | 返回类型 |
+| --- | --- | --- |
+| `EnumType.getUnderlyingType()` | `—` | `Type` |
+| `EnumType.addElement(EnumElement)` | `element` | `void` |
+| `EnumType.getElements()` | `—` | `List<EnumElement>` |
+| `EnumType.getElement(String)` | `name` | `EnumElement` |
+
+`net.hasor.cobble.schema.struct.types.EnumElement`
+
+| 方法签名 | 参数名 | 返回类型 |
+| --- | --- | --- |
+| `EnumElement.getName()` | `—` | `String` |
+| `EnumElement.getValue()` | `—` | `Object` |
+| `EnumElement.getDescription()` | `—` | `String` |
+| `EnumElement.setDescription(String)` | `description` | `void` |
+
+</details>
+
+### 结构与容器 {#api-structure-and-containers}
+
+<details>
+<summary>StructureType、ArrayType、MapType 的 7 个方法签名</summary>
+
+`net.hasor.cobble.schema.struct.types.StructureType`
+
+| 方法签名 | 参数名 | 返回类型 |
+| --- | --- | --- |
+| `StructureType.getStructure()` | `—` | `Structure` |
+
+`net.hasor.cobble.schema.struct.types.ArrayType`
+
+| 方法签名 | 参数名 | 返回类型 |
+| --- | --- | --- |
+| `ArrayType.hasElementType()` | `—` | `boolean` |
+| `ArrayType.getElementType()` | `—` | `Type` |
+| `ArrayType.getCollectionType()` | `—` | `String` |
+| `ArrayType.getDimensions()` | `—` | `int` |
+
+`net.hasor.cobble.schema.struct.types.MapType`
+
+| 方法签名 | 参数名 | 返回类型 |
+| --- | --- | --- |
+| `MapType.getKeyType()` | `—` | `Type` |
+| `MapType.getValueType()` | `—` | `Type` |
+
+</details>
+
+### 函数签名与参数 {#api-function-type}
+
+<details>
+<summary>FunctionType、Parameter 的 17 个方法签名</summary>
+
+`net.hasor.cobble.schema.struct.types.FunctionType`
+
+| 方法签名 | 参数名 | 返回类型 |
+| --- | --- | --- |
+| `FunctionType.getReturnType()` | `—` | `Type` |
+| `FunctionType.addParameter(Parameter)` | `parameter` | `void` |
+| `FunctionType.getParameters()` | `—` | `List<Parameter>` |
+| `FunctionType.isVariableArguments()` | `—` | `boolean` |
+| `FunctionType.setVariableArguments(boolean)` | `variableArguments` | `void` |
+
+`net.hasor.cobble.schema.struct.types.Parameter`
+
+| 方法签名 | 参数名 | 返回类型 |
+| --- | --- | --- |
+| `Parameter.getIndex()` | `—` | `int` |
+| `Parameter.getName()` | `—` | `String` |
+| `Parameter.getType()` | `—` | `Type` |
+| `Parameter.getMode()` | `—` | `ParameterMode` |
+| `Parameter.getDescription()` | `—` | `String` |
+| `Parameter.setDescription(String)` | `description` | `void` |
+| `Parameter.hasDefaultValue()` | `—` | `boolean` |
+| `Parameter.getDefaultValue()` | `—` | `Object` |
+| `Parameter.setDefaultValue(Object)` | `value` | `void` |
+| `Parameter.clearDefaultValue()` | `—` | `void` |
+| `Parameter.getConstraints()` | `—` | `List<Constraint>` |
+| `Parameter.addConstraint(Constraint)` | `constraint` | `void` |
+
+</details>

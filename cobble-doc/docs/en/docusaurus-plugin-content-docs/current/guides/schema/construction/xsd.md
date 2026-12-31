@@ -98,6 +98,17 @@ true
 
 `xs:union` accepts a value matching any member type. It also allows multiple matches, so it cannot enforce exactly one match.
 
+`XsdProvider.write` reuses the global element name stored in the model.
+
+```java
+String exported = XsdProvider.write(order);
+System.out.println(XsdAttribute.ELEMENT.get(XsdProvider.read(exported)));
+```
+
+```text
+Order
+```
+
 ## Method reference {#api}
 
 ### XsdProvider {#api-xsd-provider}

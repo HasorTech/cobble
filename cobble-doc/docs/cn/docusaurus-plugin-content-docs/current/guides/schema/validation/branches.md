@@ -12,7 +12,7 @@ import {TypeSets} from '@site/src/components/SchemaDiagrams';
 
 ## 一个字段接受两种类型 {#example}
 
-[引入 cobble-schema](../index.md#dependency) 后，将下面的代码保存为 `src/main/java/CheckOrderId.java`。三个示例都可以独立运行。
+[引入 cobble-schema](../index.md#dependency) 后，将下面的代码保存为 `src/main/java/CheckOrderId.java`。各示例均可独立运行。
 
 ```java
 import java.util.Map;
@@ -165,6 +165,82 @@ true
 ## 分支校验 {#evaluation}
 
 遍历器暴露候选声明，校验器解释约束。实现组合规则时，`ValidationContext.evaluate` 可以先试验一个候选，检查返回的 `ValidationResult`，需要合并结果时再调用 `include`。
+
+<details>
+<summary>按配送方式选择校验分支</summary>
+
+配送订单要求地址和收件人，自提订单禁止填写地址。指定配送时，`apply` 直接合并地址校验结果。省略配送方式时，`evaluate` 先试验配送分支，只有地址有效且分支已检查该字段时才合并结果。否则，订单必须明确配送方式。
+
+保存为 `src/main/java/CheckShipping.java`。
+
+```java
+import java.util.List;
+import java.util.Map;
+import net.hasor.cobble.schema.processor.validate.ValidateProcessor;
+import net.hasor.cobble.schema.struct.Constraint;
+import net.hasor.cobble.schema.struct.Structure;
+import net.hasor.cobble.schema.struct.types.BasicType;
+import net.hasor.cobble.schema.struct.types.StructureType;
+import net.hasor.cobble.schema.traverse.TreeTraverser;
+
+public class CheckShipping {
+    public static void main(String[] args) {
+        Structure delivery = new Structure("Delivery");
+        delivery.addProperty("address", BasicType.STRING).setRequired(true);
+        Structure order = new Structure("Order");
+        order.addConstraint(new Constraint("shipping", new StructureType(delivery)));
+        var check = ValidateProcessor.validate().with("shipping", (rule, ctx) -> {
+            if (!(ctx.value() instanceof Map<?, ?> data)) {
+                return;
+            }
+            StructureType shipping = (StructureType) rule.getValue();
+            if ("delivery".equals(data.get("mode"))) {
+                ctx.apply(rule, null, shipping);
+            } else if ("pickup".equals(data.get("mode"))) {
+                ctx.forbid("address");
+            } else if (data.containsKey("mode")) {
+                ctx.deny();
+            } else {
+                var trial = ctx.evaluate(rule, null, shipping);
+                if (trial.isValid() && trial.covered().contains("address")) {
+                    ctx.include(trial);
+                } else {
+                    ctx.require("mode");
+                }
+            }
+            if (ctx.covered("address")) {
+                ctx.require("recipient");
+            }
+        });
+        var reader = TreeTraverser.of(new StructureType(order));
+        for (var data : List.of(
+                Map.of("mode", "delivery"),
+                Map.of("mode", "pickup", "address", "A"),
+                Map.of("mode", "other"),
+                Map.of("address", "A"),
+                Map.of("address", "A", "recipient", "Ada"))) {
+            var result = reader.visit(data, check);
+            System.out.println(result.isValid() ? "ok" : result.firstError());
+        }
+    }
+}
+```
+
+```bash
+mvn -q compile exec:java -Dexec.mainClass=CheckShipping
+```
+
+```text
+#/address [required] Missing property
+#/address [false] Value not allowed
+# [false] Value not allowed
+#/recipient [required] Missing property
+ok
+```
+
+前三行依次对应配送缺少地址、自提填写了地址、配送方式不受支持。后两笔订单省略了配送方式，地址通过校验后，`ctx.covered("address")` 为真，校验器继续检查收件人。
+
+</details>
 
 下一步可以查看[对象注解校验](jsr380.md)。
 

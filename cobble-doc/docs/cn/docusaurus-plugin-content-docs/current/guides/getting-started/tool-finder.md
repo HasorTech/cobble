@@ -37,6 +37,8 @@ keywords: ["Cobble", "Java 17", "快速入门", "查找索引", "StringUtils", "
 - `BasicFuture` — [等待异步结果](../lang/concurrency/concurrency.md)、[注册完成回调](../lang/concurrency/future-callbacks.md)
 - `BasicType` — [类型体系](../schema/model/types.md#basic)
 - `BeanMap` — [属性映射视图](../lang/objects/bean-map.md)
+- `BeanMetadataResolver` — [反射建模](../schema/construction/bean.md#api-bean-metadata-resolver)
+- `BeanProperty` — [反射建模](../schema/construction/bean.md#api-bean-property)
 - `BeanProvider` — [反射建模](../schema/construction/bean.md#api-bean-provider)
 - `BeanSemantics` — [反射建模](../schema/construction/bean.md)
 - `BeanSemantics.Options` — [反射建模](../schema/construction/bean.md#api-bean-semantics-options)

@@ -187,3 +187,12 @@ Continue with [Attribute bag](attributes.md).
 | `Constraint.getKind()` | `—` | `String` |
 | `Constraint.getName()` | `—` | `String` |
 | `Constraint.getValue()` | `—` | `Object` |
+
+### TypeLinks {#api-type-links-methods}
+
+`net.hasor.cobble.schema.struct.TypeLinks`
+
+| Signature | Parameters | Returns |
+| --- | --- | --- |
+| `TypeLinks.linkedTypes(BiConsumer<PathSegment, Type>)` | `target` | `void` |
+| `TypeLinks.position()` | `—` | `Position` |

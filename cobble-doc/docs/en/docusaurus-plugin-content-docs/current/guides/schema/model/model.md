@@ -83,3 +83,167 @@ A `FunctionType` describes the parameters a function takes and the type it retur
 Each `Parameter` has its own type and direction. It can also carry a name, a default and constraints. A function with no parameters has an empty parameter list. A function that returns no value uses `BasicType.VOID` as its return type.
 
 See the [type system](types.md) for the internal structure of other types.
+
+## Fields and methods in an order {#dispatch}
+
+<details>
+<summary>Specify the warehouse for dispatch</summary>
+
+The order field `warehouse` and the first parameter of `dispatch(from, items...)` each have a default warehouse. When the custom rule `explicitWarehouse` is active, the example clears both defaults.
+
+Save as `src/main/java/OrderDispatch.java`.
+
+```java
+import net.hasor.cobble.schema.struct.Constraint;
+import net.hasor.cobble.schema.struct.Function;
+import net.hasor.cobble.schema.struct.Property;
+import net.hasor.cobble.schema.struct.Schema;
+import net.hasor.cobble.schema.struct.Structure;
+import net.hasor.cobble.schema.struct.types.BasicType;
+import net.hasor.cobble.schema.struct.types.FunctionType;
+import net.hasor.cobble.schema.struct.types.Parameter;
+
+public class OrderDispatch {
+    public static void main(String[] args) {
+        Schema schema = new Schema("Shop");
+        schema.setDescription("Order service");
+        Structure order = new Structure("Order");
+        order.setDescription("Purchase order");
+        schema.addStructure(order);
+        Property warehouse = order.addProperty("warehouse", BasicType.STRING);
+        warehouse.setDefaultValue("A");
+
+        FunctionType dispatch = new FunctionType(BasicType.VOID);
+        Parameter from = new Parameter("from", BasicType.STRING);
+        from.setDescription("Source warehouse");
+        from.setDefaultValue(warehouse.getDefaultValue());
+        from.addConstraint(new Constraint("minLength", 1));
+        dispatch.addParameter(from);
+        dispatch.addParameter(new Parameter("items", BasicType.STRING));
+        dispatch.setVariableArguments(true);
+        order.addFunction(new Function("dispatch", dispatch));
+
+        System.out.println(schema.getName() + " / " + schema.getDescription());
+        System.out.println(warehouse.getDeclaringStructure().getDescription() + " / " + warehouse.getName());
+        System.out.println(order.getFunctions().get(0).getName() + "[" + from.getIndex() + "] "
+                + from.getMode() + " " + from.getDescription() + " = " + from.getDefaultValue());
+
+        schema.addConstraint(new Constraint("explicitWarehouse", true));
+        if (schema.getConstraints("explicitWarehouse").stream().anyMatch(c -> Boolean.TRUE.equals(c.getValue()))) {
+            warehouse.clearDefaultValue();
+            from.clearDefaultValue();
+        }
+        schema.freeze();
+        System.out.println("Defaults remaining = " + (warehouse.hasDefaultValue() || from.hasDefaultValue()));
+    }
+}
+```
+
+```bash
+mvn -q compile exec:java -Dexec.mainClass=OrderDispatch
+```
+
+```text
+Shop / Order service
+Purchase order / warehouse
+dispatch[0] IN Source warehouse = A
+Defaults remaining = false
+```
+
+The field uses `getDeclaringStructure()` to find the order that owns it. Parameters receive a zero-based index when added to the signature. Since `from` copied the field default, it keeps that value until the code calls `from.clearDefaultValue()`.
+
+</details>
+
+## Method reference {#api}
+
+### Catalogs and object structures {#api-definitions}
+
+<details>
+<summary>Schema · 19 signatures</summary>
+
+`net.hasor.cobble.schema.struct.Schema`
+
+| Signature | Parameters | Returns |
+| --- | --- | --- |
+| `Schema.getName()` | `—` | `String` |
+| `Schema.getRootType()` | `—` | `Type` |
+| `Schema.setRootType(Type)` | `type` | `void` |
+| `Schema.setRootType(Structure)` | `structure` | `void` |
+| `Schema.addStructure(Structure)` | `structure` | `void` |
+| `Schema.findStructure(String)` | `name` | `Structure` |
+| `Schema.getStructures()` | `—` | `List<Structure>` |
+| `Schema.addType(String, Type)` | `name, type` | `void` |
+| `Schema.findType(String)` | `name` | `Type` |
+| `Schema.getTypes()` | `—` | `Map<String, Type>` |
+| `Schema.addFunction(Function)` | `function` | `void` |
+| `Schema.getFunctions()` | `—` | `List<Function>` |
+| `Schema.getFunctions(String)` | `name` | `List<Function>` |
+| `Schema.getProperty(String)` | `path` | `Property` |
+| `Schema.freeze()` | `—` | `Schema` |
+| `Schema.getDescription()` | `—` | `String` |
+| `Schema.setDescription(String)` | `description` | `void` |
+| `Schema.getConstraints()` | `—` | `List<Constraint>` |
+| `Schema.addConstraint(Constraint)` | `constraint` | `void` |
+
+</details>
+
+<details>
+<summary>Structure · 14 signatures</summary>
+
+`net.hasor.cobble.schema.struct.Structure`
+
+| Signature | Parameters | Returns |
+| --- | --- | --- |
+| `Structure.getName()` | `—` | `String` |
+| `Structure.getMembers()` | `—` | `List<Member>` |
+| `Structure.getProperties()` | `—` | `List<Property>` |
+| `Structure.getProperty(String)` | `name` | `Property` |
+| `Structure.addProperty(String, Type)` | `name, type` | `Property` |
+| `Structure.addProperty(String, Structure)` | `name, structure` | `Property` |
+| `Structure.addProperty(Property)` | `property` | `void` |
+| `Structure.addFunction(Function)` | `function` | `void` |
+| `Structure.getFunctions()` | `—` | `List<Function>` |
+| `Structure.getFunctions(String)` | `name` | `List<Function>` |
+| `Structure.getDescription()` | `—` | `String` |
+| `Structure.setDescription(String)` | `description` | `void` |
+| `Structure.getConstraints()` | `—` | `List<Constraint>` |
+| `Structure.addConstraint(Constraint)` | `constraint` | `void` |
+
+</details>
+
+### Field and function declarations {#api-members}
+
+<details>
+<summary>Member, Property, Function · 15 signatures</summary>
+
+`net.hasor.cobble.schema.struct.Member`
+
+| Signature | Parameters | Returns |
+| --- | --- | --- |
+| `Member.getName()` | `—` | `String` |
+| `Member.getType()` | `—` | `Type` |
+| `Member.getDeclaringStructure()` | `—` | `Structure` |
+| `Member.getDescription()` | `—` | `String` |
+| `Member.setDescription(String)` | `description` | `void` |
+| `Member.getConstraints()` | `—` | `List<Constraint>` |
+| `Member.addConstraint(Constraint)` | `constraint` | `void` |
+
+`net.hasor.cobble.schema.struct.Property`
+
+| Signature | Parameters | Returns |
+| --- | --- | --- |
+| `Property.getType()` | `—` | `Type` |
+| `Property.isRequired()` | `—` | `boolean` |
+| `Property.setRequired(boolean)` | `required` | `void` |
+| `Property.hasDefaultValue()` | `—` | `boolean` |
+| `Property.getDefaultValue()` | `—` | `Object` |
+| `Property.setDefaultValue(Object)` | `value` | `void` |
+| `Property.clearDefaultValue()` | `—` | `void` |
+
+`net.hasor.cobble.schema.struct.Function`
+
+| Signature | Parameters | Returns |
+| --- | --- | --- |
+| `Function.getType()` | `—` | `FunctionType` |
+
+</details>

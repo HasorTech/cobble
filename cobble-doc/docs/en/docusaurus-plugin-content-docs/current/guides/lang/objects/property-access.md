@@ -21,6 +21,7 @@ public class PropertyAccessGuide {
     }
 
     public static void main(String[] args) throws Exception {
+        System.out.println(BeanUtils.getDeclaredReadableProperties(Item.class, true).keySet());
         Property count = BeanUtils.getFieldFunc(Item.class, "count");
         var first = new Item();
         var second = new Item();
@@ -38,9 +39,12 @@ mvn -q compile exec:java -Dexec.mainClass=PropertyAccessGuide
 ## Output {#result}
 
 ```text
+[count]
 7
 0
 ```
+
+Passing `true` lists only readable fields declared by this class. Both objects share the `count` accessor. Updating the first leaves the second unchanged.
 
 ## Method reference {#api}
 
@@ -75,6 +79,9 @@ A `Property` instance can be reused across objects. `getReaderHandler()` and `ge
 | `Property.getWriterHandler()` | — | `AccessibleObject` |
 | `Property.isReadOnly()` | — | `boolean` |
 | `Property.set(Object, Object)` | `instance, value` | `void` |
+| `Property.setField(Field)` | `field` | `void` |
+| `Property.setReader(Method)` | `readerMethod` | `void` |
+| `Property.setWriter(Method)` | `writerMethod` | `void` |
 
 ## Related guides {#related}
 

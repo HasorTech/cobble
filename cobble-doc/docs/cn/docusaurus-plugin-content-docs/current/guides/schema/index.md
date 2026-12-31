@@ -60,7 +60,7 @@ dependencies {
 
 ### Bean Validation 2.0 {#jsr380}
 
-只有[直接调用 JSR 380](validation/jsr380.md)的示例需要下列依赖。已有 `javax.validation.Validator` 的应用可复用原有实现。普通结构校验只需要 `cobble-schema`。
+[反射建模](construction/bean.md#return-type)内置 JSR 约束解析器。使用 `javax.validation` 或 `jakarta.validation` 注解时，引入对应的 API 即可。下方依赖供 [JSR 380 对象校验](validation/jsr380.md)使用，包含 `javax.validation` API 和校验器实现。普通结构校验只需 `cobble-schema`。
 
 ```xml
 <dependency>

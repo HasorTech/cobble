@@ -55,7 +55,7 @@ orders
 
 ### 目录搜索 {#api-directory}
 
-添加目录后，相对路径从目录根解析。扫描嵌套文件时应让目录自身也能通过扫描条件。
+每个添加的目录都是一个资源根目录。扫描时，加载器递归进入子目录，按文件相对于根目录的路径进行匹配。
 
 <details>
 <summary>PathResourceLoader 的 10 个方法签名</summary>

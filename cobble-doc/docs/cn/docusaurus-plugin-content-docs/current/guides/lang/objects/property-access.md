@@ -20,6 +20,7 @@ public class PropertyAccessGuide {
     }
 
     public static void main(String[] args) throws Exception {
+        System.out.println(BeanUtils.getDeclaredReadableProperties(Item.class, true).keySet());
         Property count = BeanUtils.getFieldFunc(Item.class, "count");
         var first = new Item();
         var second = new Item();
@@ -37,9 +38,12 @@ mvn -q compile exec:java -Dexec.mainClass=PropertyAccessGuide
 ## 运行结果 {#result}
 
 ```text
+[count]
 7
 0
 ```
+
+传入 `true` 只列出当前类声明的可读字段。两个对象共用 `count` 访问器，修改第一个对象不影响第二个。
 
 ## 方法参考 {#api}
 
@@ -74,6 +78,9 @@ mvn -q compile exec:java -Dexec.mainClass=PropertyAccessGuide
 | `Property.getWriterHandler()` | — | `AccessibleObject` |
 | `Property.isReadOnly()` | — | `boolean` |
 | `Property.set(Object, Object)` | `instance, value` | `void` |
+| `Property.setField(Field)` | `field` | `void` |
+| `Property.setReader(Method)` | `readerMethod` | `void` |
+| `Property.setWriter(Method)` | `writerMethod` | `void` |
 
 ## 延伸阅读 {#related}
 

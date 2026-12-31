@@ -11,7 +11,7 @@ Use `schema.findProperty("city")` to find every field named `city` and its path.
 
 ## Example schema {#cities}
 
-The customer’s address and each item’s delivery address share the same `Address` structure. The `items` field holds an array of order items.
+In the [order model](../construction/build.md#register), the customer’s address and each item’s delivery address share the same `Address` structure. The `items` field holds an array of order items.
 
 ```text
 Order
@@ -67,6 +67,24 @@ orderNo
 items[].quantity
 ```
 
+A form can group required fields by parent path. The empty path from `getRoot()` represents the order. Use the path from `getParent()` as a map key.
+
+```java
+SchemaPath items = new SchemaPath("items[]");
+Map<SchemaPath, String> groups = new HashMap<>();
+groups.put(items.getRoot(), "Order");
+groups.put(items, "Item");
+for (FindResult<Property> match : schema.findProperty(Property::isRequired)) {
+    SchemaPath path = match.getPath();
+    System.out.println(groups.get(path.getParent()) + " / " + path.getLast().getName());
+}
+```
+
+```text
+Order / orderNo
+Item / quantity
+```
+
 ## Find all references {#references}
 
 Pass the `city` declaration from the customer’s address to `findPaths()` to find every place that uses it.
@@ -104,11 +122,26 @@ By default, lookup stops expanding a recursive reference when it reaches a decla
 
 ## Other declarations {#declarations}
 
-| What to find | Call |
-| --- | --- |
-| Functions named `submit` | `schema.findFunction("submit")` |
-| Constraints of kind `lowerBound` | `schema.findConstraint("lowerBound")` |
-| Fields with names starting with `order` | `schema.find(Property.class, field -> field.getName().startsWith("order"))` |
+Before freezing the model, set a minimum quantity and register a global `submit` function. For a field constraint, the parent path identifies the field. For a global function, the final segment gives its zero-based position in the list of global functions.
+
+```java
+schema.getProperty("items[].quantity").addConstraint(new Constraint("minimum", 1));
+schema.addFunction(new Function("submit", new FunctionType(BasicType.VOID)));
+
+for (FindResult<Constraint> rule : schema.findConstraint("minimum")) {
+    System.out.println(rule.getPath().getParent() + " >= " + rule.getTarget().getValue());
+}
+for (FindResult<Function> fn : schema.findFunction("submit")) {
+    System.out.println(fn.getTarget().getName() + " #" + fn.getPath().getLast().getIndex());
+}
+```
+
+```text
+items[].quantity >= 1
+submit #0
+```
+
+Use `schema.find(Property.class, field -> field.getName().startsWith("order"))` to find fields by name prefix.
 
 ## Method reference {#api}
 

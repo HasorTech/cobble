@@ -12,6 +12,8 @@ keywords: ["Cobble", "Java 17", "cobble-schema", "遍历 Bean", "BeanTraverser",
 
 订单按箱记录数量，每箱 10 件。字段 `qty` 保存箱数，`getQty()` 返回件数。
 
+使用[元数据解析器](../construction/bean.md#annotations)时，建模和遍历共用同一份 `BeanSemantics.Options`。遍历器按外部名称输出属性，跳过 `IGNORE` 和 `WRITE_ONLY` 属性。
+
 ```java
 public static class Order {
     public int qty = 3;
@@ -43,7 +45,7 @@ System.out.println(reader.visit(order).data());
 BeanSemantics.Options options = new BeanSemantics.Options(
         BeanSemantics.AccessorPolicy.FIELDS_ONLY, false);
 Type stored = BeanProvider.of(Order.class, options);
-BeanTraverser fields = BeanTraverser.of(stored, options.fieldsOnly());
+BeanTraverser fields = BeanTraverser.of(stored, options);
 System.out.println(fields.visit(order).data());
 ```
 
@@ -84,5 +86,7 @@ Bean 属性读出 `null` 时，遍历器按缺失字段处理，跳过这个属�
 | --- | --- | --- |
 | `BeanTraverser.of(Schema)` | `document` | `BeanTraverser` |
 | `BeanTraverser.of(Schema, boolean)` | `document, fieldsOnly` | `BeanTraverser` |
+| `BeanTraverser.of(Schema, BeanSemantics.Options)` | `document, options` | `BeanTraverser` |
 | `BeanTraverser.of(Type)` | `type` | `BeanTraverser` |
 | `BeanTraverser.of(Type, boolean)` | `type, fieldsOnly` | `BeanTraverser` |
+| `BeanTraverser.of(Type, BeanSemantics.Options)` | `type, options` | `BeanTraverser` |

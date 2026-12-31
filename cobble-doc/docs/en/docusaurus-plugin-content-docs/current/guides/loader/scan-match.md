@@ -54,7 +54,9 @@ The prefix matches `app.txt` and `app.xml`. Sorting keeps the output independent
 
 ## Scan directories recursively {#scan-directory}
 
-The scan checks directory names before descending. A suffix filter can skip `db` because its name does not end in `.properties`. Traverse with `MatchType.None` and filter inside the callback. Returning `null` excludes an entry. Save as `src/main/java/DirectoryDemo.java`.
+`PathResourceLoader` scans subdirectories recursively, so a `.properties` suffix filter matches `db/app.properties`. You can also use `MatchType.None` and filter files in the callback, as shown below. Returning `null` excludes a file from the results.
+
+Save as `src/main/java/DirectoryDemo.java`.
 
 ```java
 import java.nio.file.Files;

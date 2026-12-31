@@ -2,7 +2,7 @@
 slug: /guides/scan-match
 sidebar_position: 2
 title: "资源扫描"
-description: "用 PathResourceLoader 按前缀和后缀扫描目录，比较 MatchType 的匹配结果。通过递归扫描示例排查子目录中的配置文件被跳过的问题。"
+description: "用 PathResourceLoader 按前缀和后缀扫描目录，比较 MatchType 的匹配结果。递归扫描时，在回调中筛选子目录里的配置文件。"
 keywords: ["Cobble", "Java 17", "cobble-loader", "加载器", "资源扫描", "MatchType.Prefix", "MatchType.Suffix", "MatchType.None", "PathResourceLoader", "ScanEvent", "scanResources", "读取扫描事件", "ResourceLoader", "AbstractResourceLoader", "Scanner", "found"]
 ---
 
@@ -53,7 +53,9 @@ mvn -q compile exec:java -Dexec.mainClass=ScanMatchDemo
 
 ## 递归扫描目录 {#scan-directory}
 
-目录扫描先检查目录名。`db` 不以 `.properties` 结尾，直接按后缀匹配可能跳过整个子目录。用 `MatchType.None` 遍历，在回调里筛选文件。返回 `null` 的条目不会进入结果。保存为 `src/main/java/DirectoryDemo.java`。
+`PathResourceLoader` 递归扫描子目录，按 `.properties` 后缀就能匹配 `db/app.properties`。也可以像下面这样用 `MatchType.None` 把筛选交给回调。回调返回 `null` 的文件不会进入结果。
+
+保存为 `src/main/java/DirectoryDemo.java`。
 
 ```java
 import java.nio.file.Files;

@@ -62,7 +62,7 @@ public class CleanUser {
         System.out.println("output = " + result.data());
         System.out.println("valid = " + result.isValid());
         for (var finding : result.findings()) {
-            System.out.println(finding.kind() + " " + finding.path());
+            System.out.println(finding);
         }
     }
 }
@@ -75,11 +75,13 @@ mvn -q compile exec:java -Dexec.mainClass=CleanUser
 ```text
 output = {name=Ada, role=guest}
 valid = true
-prune.drop /debug
-default.fill /role
+#/debug [prune.drop] No matching declaration
+#/role [default.fill] Default guest applied
 ```
 
 本例中，`result.data()` 返回只读 `Map`。`result.output()` 将同一份数据交给[自定义输出](/docs/guides/schema-output/)使用。`result.findings()` 包含变更记录和校验信息，`result.isValid()` 表示校验是否通过。
+
+打印补值和裁剪记录时，依次显示字段路径、操作代码和说明。`Finding.text()` 将 `args()` 中的值填入 `message()` 的占位符，返回说明文字。
 
 去掉 `new DefaultProcessor()` 后，输出中只剩 `name`。由于缺少必填的 `role`，`result.isValid()` 返回 `false`。
 
