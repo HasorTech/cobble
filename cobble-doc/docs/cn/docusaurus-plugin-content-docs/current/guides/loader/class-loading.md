@@ -6,7 +6,7 @@ description: "使用 CobbleResourceScanner 按父类、类型特征和注解筛�
 keywords: ["Cobble", "Java 17", "cobble-loader", "加载器", "类加载", "CobbleResourceScanner", "CobbleClassScanner", "ClassMatchers.subClassesOf", "getClassNamesSet", "getClassSet", "ClassLoader", "按字节码特征筛选", "ClassMatcher", "matcher", "ClassMatcherContext", "getClassInfo"]
 ---
 
-发现插件实现时，先决定需要类名还是类型。生成候选清单只需类名，检查构造方法和注解则需要 `Class` 对象。下面两个示例使用同一个依赖 JAR 和相同的筛选条件。
+发现插件实现时，先决定需要类名还是类型。生成候选清单只需类名，检查构造方法和注解则需要 `Class` 对象。下面分别按父类筛选类名、按接口加载实现类。
 
 ## 按条件筛选类名 {#class-names}
 
@@ -48,30 +48,31 @@ true
 
 示例假设依赖以 JAR 形式存在。如果 IDE 将模块映射到编译输出目录，用 `PathResourceLoader` 扫描该目录。需要反射调用时，再选择返回 `Class` 的扫描器。
 
-## 加载匹配的类 {#load-classes}
+## 从 JAR 中查找接口实现类 {#load-classes}
 
-要检查构造方法或注解，使用 `CobbleClassScanner.getClassSet`。构造扫描器时同时指定负责解析类的 `ClassLoader` 和提供扫描条目的资源加载器。
+`CobbleClassScanner` 从指定的 JAR 扫描类，用类加载器解析匹配的类型。将 `MergedLoader` 接口和所在包传给 `getClassSet`，即可取得该包内的实现类。
 
 保存为 `src/main/java/ClassLoadingDemo.java`。
 
 ```java
 import java.io.File;
-import net.hasor.cobble.loader.AbstractResourceLoader;
-import net.hasor.cobble.loader.ClassMatchers;
 import net.hasor.cobble.loader.CobbleClassScanner;
 import net.hasor.cobble.loader.providers.JarResourceLoader;
-import net.hasor.cobble.loader.providers.PathResourceLoader;
+import net.hasor.cobble.loader.providers.MergedLoader;
 
 public class ClassLoadingDemo {
     public static void main(String[] args) throws Exception {
-        var location = PathResourceLoader.class.getProtectionDomain().getCodeSource().getLocation();
-        var jar = new File(location.toURI());
-        try (var loader = new JarResourceLoader(jar)) {
-            var scanner = new CobbleClassScanner(ClassLoadingDemo.class.getClassLoader(), loader);
-            var types = scanner.getClassSet(new String[]{"net.hasor.cobble.loader.providers"},
-                    ClassMatchers.subClassesOf(AbstractResourceLoader.class));
-            System.out.println(types.contains(PathResourceLoader.class));
-            System.out.println(types.stream().allMatch(AbstractResourceLoader.class::isAssignableFrom));
+        var api = MergedLoader.class;
+        var url = api.getProtectionDomain()
+            .getCodeSource().getLocation();
+        var file = new File(url.toURI());
+        try (var jar = new JarResourceLoader(file)) {
+            var scan = new CobbleClassScanner(
+                api.getClassLoader(), jar);
+            String[] packages = {api.getPackageName()};
+            var types = scan.getClassSet(packages, api);
+            System.out.println(types.stream()
+                .map(Class::getSimpleName).sorted().toList());
         }
     }
 }
@@ -82,11 +83,10 @@ mvn -q compile exec:java -Dexec.mainClass=ClassLoadingDemo
 ```
 
 ```text
-true
-true
+[ImportResourceLoader, MultiResourceLoader]
 ```
 
-第一行确认结果包含应用引用的 `PathResourceLoader.class`。第二行用 `isAssignableFrom` 验证每个结果都能赋给 `AbstractResourceLoader` 类型的变量。
+示例从 `MergedLoader` 的代码来源定位依赖 JAR。结果是一个集合，输出前按类名排序。
 
 本例扫描依赖 JAR，应用类加载器也能访问该依赖。扫描外部插件时，检查所选类加载器能否解析插件及其依赖。取得 `Class` 后仍需单独选择构造方法才能创建实例。
 

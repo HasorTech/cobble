@@ -16,90 +16,124 @@ const modules = [
         name: 'cobble-lang',
         section: '/docs/category/utilities',
         label: translate({id: 'cobble.lang.label', message: '基础工具'}),
-        summary: translate({id: 'cobble.lang', message: '字符串、集合、类型转换和国际化。'}),
-        title: translate({id: 'cobble.lang.title', message: '判断空白字符串'}),
-        code: `String s = "   ";
-boolean empty = StringUtils.isEmpty(s);
-boolean blank = StringUtils.isBlank(s);
-System.out.println(empty + ", " + blank);`,
-        output: 'false, true',
+        summary: translate({id: 'cobble.lang', message: 'Java 工具包，涵盖字符串、集合、类型转换、反射、文件读写、并发和国际化。'}),
+        title: translate({id: 'cobble.lang.title', message: '按路径生成菜单树'}),
+        example: '/docs/guides/tree#paths',
+        code: `var docs = new LinkedHashMap<String, Object>();
+docs.put("path", "/docs");
+var api = new LinkedHashMap<String, Object>();
+api.put("path", "/docs/api");
+
+var menu = CollectionUtils.toTree(
+    List.of(docs, api), "children", "path");
+System.out.println(menu);`,
+        output: '[{path=/docs, children=[{path=/docs/api}]}]',
         guides: [
-            {to: '/docs/guides/strings', label: translate({id: 'cobble.guide.strings', message: '判断空白字符串'})},
+            {to: '/docs/category/strings', label: translate({id: 'cobble.guide.strings', message: '字符串处理'})},
             {to: '/docs/category/conversion', label: translate({id: 'cobble.guide.conversion', message: '类型转换'})},
-            {to: '/docs/category/i18n', label: translate({id: 'cobble.guide.i18n', message: '国际化'})},
+            {to: '/docs/guides/tree', label: translate({id: 'cobble.guide.tree', message: '列表转树'})},
+            {to: '/docs/guides/bean-map', label: translate({id: 'cobble.guide.bean-map', message: '用 Map 读写 Bean'})},
         ],
     },
     {
         name: 'cobble-settings',
         section: '/docs/category/settings',
         label: translate({id: 'cobble.settings.label', message: '配置文件'}),
-        summary: translate({id: 'cobble.settings', message: '统一读取 Properties、XML 和 YAML 配置。'}),
-        title: translate({id: 'cobble.settings.title', message: '读取 YAML 配置'}),
-        code: `var cfg = new DefaultSettings("app.yaml");
-String name = cfg.getString("app.name", "demo");
-int port = cfg.getInteger("app.port", 8080);
-System.out.println(name + ":" + port);`,
-        output: 'orders:8080',
+        summary: translate({id: 'cobble.settings', message: '统一读取 YAML、XML 和 Properties，支持合并多份配置、替换变量和设置默认值。'}),
+        title: translate({id: 'cobble.settings.title', message: '用 YAML 覆盖 Properties 配置'}),
+        example: '/docs/guides/configuration#merge',
+        code: `var cfg = new DefaultSettings();
+cfg.loadStringBody("server.port=8080",
+    StreamType.Properties);
+cfg.loadStringBody("server:\\n  port: 9090",
+    StreamType.Yaml);
+
+System.out.println(cfg.getInteger("server.port"));`,
+        output: '9090',
         guides: [
-            {to: '/docs/guides/quickstart', label: translate({id: 'cobble.guide.quickstart', message: '读取 YAML 配置'})},
-            {to: '/docs/guides/configuration', label: translate({id: 'cobble.guide.configuration', message: '配置合并'})},
-            {to: '/docs/guides/setting-refresh', label: translate({id: 'cobble.guide.setting-refresh', message: '运行时刷新'})},
+            {to: '/docs/guides/quickstart', label: translate({id: 'cobble.guide.quickstart', message: '读取 YAML'})},
+            {to: '/docs/guides/configuration', label: translate({id: 'cobble.guide.configuration', message: '合并配置'})},
+            {to: '/docs/guides/setting-env', label: translate({id: 'cobble.guide.setting-env', message: '替换占位符'})},
+            {to: '/docs/guides/setting-refresh', label: translate({id: 'cobble.guide.setting-refresh', message: '刷新与重载'})},
         ],
     },
     {
         name: 'cobble-loader',
         section: '/docs/category/loaders',
         label: translate({id: 'cobble.loader.label', message: '加载器'}),
-        summary: translate({id: 'cobble.loader', message: '资源扫描与加载、加载器编排和类隔离。'}),
-        title: translate({id: 'cobble.loader.title', message: '扫描 JAR 中的配置文件'}),
-        code: `var paths = loader.scanResources(
-    MatchType.Suffix, ScanEvent::getName,
-    new String[] { ".properties" });
-System.out.println(paths);`,
-        output: '[db/app.properties]',
+        summary: translate({id: 'cobble.loader', message: '扫描类路径、目录和 JAR 中的资源，按父类或注解查找插件，隔离同名类。'}),
+        title: translate({id: 'cobble.loader.title', message: '从 JAR 中查找接口实现类'}),
+        example: '/docs/guides/class-loading#load-classes',
+        code: `var api = MergedLoader.class;
+var url = api.getProtectionDomain()
+    .getCodeSource().getLocation();
+var file = new File(url.toURI());
+try (var jar = new JarResourceLoader(file)) {
+    var scan = new CobbleClassScanner(
+        api.getClassLoader(), jar);
+    String[] packages = {api.getPackageName()};
+    var types = scan.getClassSet(packages, api);
+    System.out.println(types.stream()
+        .map(Class::getSimpleName).sorted().toList());
+}`,
+        output: '[ImportResourceLoader, MultiResourceLoader]',
         guides: [
             {to: '/docs/guides/resource-loading#scan-jar', label: translate({id: 'cobble.guide.resource-loading', message: '扫描 JAR'})},
-            {to: '/docs/guides/class-isolation', label: translate({id: 'cobble.guide.class-isolation', message: '类隔离'})},
+            {to: '/docs/guides/class-loading', label: translate({id: 'cobble.guide.class-loading', message: '发现插件'})},
+            {to: '/docs/guides/resource-composition#lookup-order', label: translate({id: 'cobble.guide.resource-composition', message: '资源加载顺序'})},
+            {to: '/docs/guides/class-isolation', label: translate({id: 'cobble.guide.class-isolation', message: '隔离同名类'})},
         ],
     },
     {
         name: 'cobble-dynamic',
         section: '/docs/category/proxies',
         label: translate({id: 'cobble.dynamic.label', message: '动态代理'}),
-        summary: translate({id: 'cobble.dynamic', message: '基于 ASM 的动态代理与方法拦截。'}),
-        title: translate({id: 'cobble.dynamic.title', message: '拦截订单查询'}),
-        code: `Orders proxy = Proxy.newProxyInstance(target,
-    m -> m.getName().equals("find"),
-    call -> "[found] " + call.proceed());
-System.out.println(proxy.find(12));`,
-        output: '[found] east order 12',
+        summary: translate({id: 'cobble.dynamic', message: '为接口或已有对象创建代理，拦截方法调用，动态添加接口和属性。'}),
+        title: translate({id: 'cobble.dynamic.title', message: '运行时添加 Bean 属性'}),
+        example: '/docs/guides/dynamic-properties#example',
+        code: `var config = new DynamicConfig();
+config.addProperty("title", String.class);
+var type = Proxy.buildProxyClass(config);
+var book = type.getConstructor().newInstance();
+
+BeanUtils.writeProperty(book, "title", "Cobble");
+var title = BeanUtils.readProperty(book, "title");
+System.out.println(title);`,
+        output: 'Cobble',
         guides: [
-            {to: '/docs/guides/dynamic-proxy', label: translate({id: 'cobble.guide.dynamic-proxy', message: '对象代理'})},
-            {to: '/docs/guides/method-interception', label: translate({id: 'cobble.guide.method-interception', message: '方法拦截'})},
+            {to: '/docs/guides/dynamic-proxy', label: translate({id: 'cobble.guide.dynamic-proxy', message: '代理已有对象'})},
+            {to: '/docs/guides/method-interception', label: translate({id: 'cobble.guide.method-interception', message: '拦截方法调用'})},
+            {to: '/docs/guides/dynamic-interfaces', label: translate({id: 'cobble.guide.dynamic-interfaces', message: '添加接口'})},
+            {to: '/docs/guides/dynamic-properties', label: translate({id: 'cobble.guide.dynamic-properties', message: '添加动态属性'})},
         ],
     },
     {
         name: 'cobble-schema',
         section: '/docs/category/schema',
         label: translate({id: 'cobble.schema.label', message: '数据结构'}),
-        summary: translate({id: 'cobble.schema', message: '构建结构模型，遍历数据，填充默认值、裁剪字段和校验数据。'}),
-        title: translate({id: 'cobble.schema.title', message: '定位不合格的订单数量'}),
-        code: `var schema = JsonSchemaProvider.read("""
-    {"type":"array",
-     "items":{"minimum":1}}
-    """);
-var check = ValidateProcessor.validate();
-var result = JsonTraverser.of(schema)
-    .visit("[3,0,2]", check);
-var error = result.firstError();
-if (error != null) {
-    System.out.println(error.path());
-}`,
-        output: '/1',
+        summary: translate({id: 'cobble.schema', message: '用同一份模型遍历 Java 对象、JSON、XML 和 YAML，填充默认值、裁剪字段并校验数据。'}),
+        title: translate({id: 'cobble.schema.title', message: '按模型裁剪字段并填充默认值'}),
+        example: '/docs/guides/schema-clean#example',
+        code: `var user = new Structure("User");
+user.addProperty("name", BasicType.STRING);
+user.addProperty("role", BasicType.STRING)
+    .setDefaultValue("guest");
+
+var input = Map.of("name", "Ada", "debug", true);
+var type = new StructureType(user);
+var result = TreeTraverser.of(type).visit(input,
+    PruneProcessor.prune(), new DefaultProcessor());
+System.out.println(result.data());`,
+        output: '{name=Ada, role=guest}',
         guides: [
-            {to: '/docs/guides/schema-quickstart', label: translate({id: 'cobble.guide.schema-quickstart', message: '校验 JSON'})},
-            {to: '/docs/category/schema-construction', label: translate({id: 'cobble.guide.schema-construction', message: '构建结构'})},
-            {to: '/docs/guides/schema-clean', label: translate({id: 'cobble.guide.schema-clean', message: '组合处理器'})},
+            {to: '/docs/category/schema-model', label: translate({id: 'cobble.guide.schema-model', message: '模型定义'})},
+            {to: '/docs/category/schema-construction', label: translate({id: 'cobble.guide.schema-construction', message: 'Schema 转换'})},
+            {to: '/docs/category/schema-traversal', label: translate({id: 'cobble.guide.schema-traversal', message: '数据遍历'})},
+            {
+                to: '/docs/category/schema-processing',
+                label: translate({id: 'cobble.guide.schema-processing', message: '数据处理'}),
+                paired: {to: '/docs/category/schema-validation', label: translate({id: 'cobble.guide.schema-validation', message: '校验'})},
+            },
         ],
     },
 ];
@@ -139,9 +173,17 @@ function Examples() {
         </Highlight>
         <div className={styles.result}>
             <span aria-live="polite">{translate({id: 'cobble.output', message: '输出'})} <samp>{selected.output}</samp></span>
-            <Link to={selected.guides[0].to}>{translate({id: 'cobble.full', message: '完整示例'})}<IconArrow viewBox="0 0 20 20"/></Link>
+            <Link to={selected.example}>{translate({id: 'cobble.full', message: '完整示例'})}<IconArrow viewBox="0 0 20 20"/></Link>
         </div>
     </section>;
+}
+
+function GuideLink({guide: {to, label, paired}}) {
+    const arrow = <IconArrow viewBox="0 0 20 20"/>;
+    if (!paired) return <Link to={to}>{label}{arrow}</Link>;
+    return <span className={styles.linkPair}>
+        <Link to={to}>{label}</Link> / <Link to={paired.to}>{paired.label}{arrow}</Link>
+    </span>;
 }
 
 export default function Home() {
@@ -181,7 +223,7 @@ export default function Home() {
                     </div>
                     <Link className={styles.artifact} to={item.section + '#dependency'}>{item.name}</Link>
                     <div className={styles.links}>
-                        {item.guides.map(guide => <Link key={guide.to} to={guide.to}>{guide.label}<IconArrow viewBox="0 0 20 20"/></Link>)}
+                        {item.guides.map(guide => <GuideLink key={guide.to} guide={guide}/>)}
                     </div>
                 </article>)}
             </section>

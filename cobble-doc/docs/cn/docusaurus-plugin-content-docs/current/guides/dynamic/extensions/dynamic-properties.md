@@ -6,7 +6,7 @@ description: "使用 DynamicConfig.addProperty 生成可读写的 String 属性�
 keywords: ["Cobble", "Java 17", "动态代理", "类型扩展", "添加动态属性", "cobble-dynamic", "BeanUtils", "DynamicConfig", "Proxy", "ReadWriteType", "addProperty", "buildProxyClass", "writeProperty", "readProperty", "动态 JavaBean", "getTitle", "setTitle", "属性初始值和写回", "SimpleDynamicProperty", "getValue", "DynamicProperty", "InvokerDynamicProperty"]
 ---
 
-运行时才能确定属性名时，在生成类之前调用 `addProperty`，指定名称、类型和读写方式。示例用 `ReadWriteType.ReadWrite` 为 `title` 生成读写方法。
+运行时才能确定属性名时，在生成类之前调用 `addProperty`，指定名称、类型和读写方式。省略读写方式时，默认使用 `ReadWriteType.ReadWrite`，为 `title` 生成读写方法。
 
 ## 运行示例 {#example}
 
@@ -16,17 +16,18 @@ keywords: ["Cobble", "Java 17", "动态代理", "类型扩展", "添加动态属
 import net.hasor.cobble.BeanUtils;
 import net.hasor.cobble.dynamic.DynamicConfig;
 import net.hasor.cobble.dynamic.Proxy;
-import net.hasor.cobble.dynamic.ReadWriteType;
 
 public class DynamicPropertiesDemo {
     public static void main(String[] args) throws Exception {
         var config = new DynamicConfig();
-        config.addProperty("title", String.class, ReadWriteType.ReadWrite);
+        config.addProperty("title", String.class);
         var type = Proxy.buildProxyClass(config);
-        var obj = type.getConstructor().newInstance();
+        var book = type.getConstructor().newInstance();
+
         System.out.println(type.getMethod("getTitle").getReturnType().getSimpleName());
-        BeanUtils.writeProperty(obj, "title", "book");
-        System.out.println(BeanUtils.readProperty(obj, "title"));
+        BeanUtils.writeProperty(book, "title", "Cobble");
+        var title = BeanUtils.readProperty(book, "title");
+        System.out.println(title);
     }
 }
 ```
@@ -39,10 +40,10 @@ mvn -q compile exec:java -Dexec.mainClass=DynamicPropertiesDemo
 
 ```text
 String
-book
+Cobble
 ```
 
-反射显示 `getTitle()` 返回 `String`。`BeanUtils.writeProperty` 写入 `book` 后，`readProperty` 从同一个对象读回该值。
+反射显示 `getTitle()` 返回 `String`。`BeanUtils.writeProperty` 写入 `Cobble` 后，`readProperty` 从同一个对象读回该值。
 
 ## 区分属性名和方法名 {#property-contract}
 

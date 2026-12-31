@@ -7,7 +7,7 @@ description: "Generate a writable String property with DynamicConfig.addProperty
 keywords: ["Cobble", "Java 17", "Dynamic proxies", "Type extensions", "Add dynamic properties", "cobble-dynamic", "BeanUtils", "DynamicConfig", "Proxy", "ReadWriteType", "addProperty", "buildProxyClass", "writeProperty", "readProperty", "dynamic JavaBean", "getTitle", "setTitle", "Initial value and write-back", "SimpleDynamicProperty", "getValue", "DynamicProperty", "InvokerDynamicProperty"]
 ---
 
-When property names become known at runtime, specify the name, type and access mode with `addProperty` before generating the class. `ReadWriteType.ReadWrite` supplies both accessors for `title`.
+When property names become known at runtime, specify the name, type and access mode with `addProperty` before generating the class. Omitting the access mode selects `ReadWriteType.ReadWrite` and generates both accessors for `title`.
 
 ## Run the example {#example}
 
@@ -17,17 +17,18 @@ Save the class as `src/main/java/DynamicPropertiesDemo.java`.
 import net.hasor.cobble.BeanUtils;
 import net.hasor.cobble.dynamic.DynamicConfig;
 import net.hasor.cobble.dynamic.Proxy;
-import net.hasor.cobble.dynamic.ReadWriteType;
 
 public class DynamicPropertiesDemo {
     public static void main(String[] args) throws Exception {
         var config = new DynamicConfig();
-        config.addProperty("title", String.class, ReadWriteType.ReadWrite);
+        config.addProperty("title", String.class);
         var type = Proxy.buildProxyClass(config);
-        var obj = type.getConstructor().newInstance();
+        var book = type.getConstructor().newInstance();
+
         System.out.println(type.getMethod("getTitle").getReturnType().getSimpleName());
-        BeanUtils.writeProperty(obj, "title", "book");
-        System.out.println(BeanUtils.readProperty(obj, "title"));
+        BeanUtils.writeProperty(book, "title", "Cobble");
+        var title = BeanUtils.readProperty(book, "title");
+        System.out.println(title);
     }
 }
 ```
@@ -40,10 +41,10 @@ mvn -q compile exec:java -Dexec.mainClass=DynamicPropertiesDemo
 
 ```text
 String
-book
+Cobble
 ```
 
-Reflection shows that `getTitle()` returns `String`. After `BeanUtils.writeProperty` writes `book`, `readProperty` retrieves it from the same object.
+Reflection shows that `getTitle()` returns `String`. After `BeanUtils.writeProperty` writes `Cobble`, `readProperty` retrieves it from the same object.
 
 ## Property names and method names {#property-contract}
 

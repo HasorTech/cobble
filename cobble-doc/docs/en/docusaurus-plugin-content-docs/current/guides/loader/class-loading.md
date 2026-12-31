@@ -7,7 +7,7 @@ description: "Filter class names by ancestry and annotations with CobbleResource
 keywords: ["Cobble", "Java 17", "cobble-loader", "Loaders", "Class loading", "CobbleResourceScanner", "CobbleClassScanner", "ClassMatchers.subClassesOf", "getClassNamesSet", "getClassSet", "ClassLoader", "Select by bytecode metadata", "ClassMatcher", "matcher", "ClassMatcherContext", "getClassInfo"]
 ---
 
-For a plugin inventory, collect names. To inspect constructors or annotations, resolve `Class` objects. Both examples scan the same dependency JAR with the same filter.
+For a plugin inventory, collect names. To inspect constructors or annotations, resolve `Class` objects. The examples filter names by superclass and load classes by interface.
 
 ## Filter class names {#class-names}
 
@@ -49,30 +49,31 @@ The code source of `PathResourceLoader` locates the dependency JAR. The set cont
 
 This example expects a packaged dependency. If the IDE maps a module to a classes directory, scan that directory with `PathResourceLoader`. Switch to a scanner returning `Class` objects when you need reflection.
 
-## Load matching classes {#load-classes}
+## Find interface implementations in a JAR {#load-classes}
 
-Use `CobbleClassScanner.getClassSet` for reflection on constructors or annotations. Supply both a `ClassLoader` for type resolution and a resource loader for scanning entries.
+`CobbleClassScanner` scans the specified JAR and resolves matching types with the class loader. Pass the package and the `MergedLoader` interface to `getClassSet` to find its implementations in that package.
 
 Save the class as `src/main/java/ClassLoadingDemo.java`.
 
 ```java
 import java.io.File;
-import net.hasor.cobble.loader.AbstractResourceLoader;
-import net.hasor.cobble.loader.ClassMatchers;
 import net.hasor.cobble.loader.CobbleClassScanner;
 import net.hasor.cobble.loader.providers.JarResourceLoader;
-import net.hasor.cobble.loader.providers.PathResourceLoader;
+import net.hasor.cobble.loader.providers.MergedLoader;
 
 public class ClassLoadingDemo {
     public static void main(String[] args) throws Exception {
-        var location = PathResourceLoader.class.getProtectionDomain().getCodeSource().getLocation();
-        var jar = new File(location.toURI());
-        try (var loader = new JarResourceLoader(jar)) {
-            var scanner = new CobbleClassScanner(ClassLoadingDemo.class.getClassLoader(), loader);
-            var types = scanner.getClassSet(new String[]{"net.hasor.cobble.loader.providers"},
-                    ClassMatchers.subClassesOf(AbstractResourceLoader.class));
-            System.out.println(types.contains(PathResourceLoader.class));
-            System.out.println(types.stream().allMatch(AbstractResourceLoader.class::isAssignableFrom));
+        var api = MergedLoader.class;
+        var url = api.getProtectionDomain()
+            .getCodeSource().getLocation();
+        var file = new File(url.toURI());
+        try (var jar = new JarResourceLoader(file)) {
+            var scan = new CobbleClassScanner(
+                api.getClassLoader(), jar);
+            String[] packages = {api.getPackageName()};
+            var types = scan.getClassSet(packages, api);
+            System.out.println(types.stream()
+                .map(Class::getSimpleName).sorted().toList());
         }
     }
 }
@@ -83,11 +84,10 @@ mvn -q compile exec:java -Dexec.mainClass=ClassLoadingDemo
 ```
 
 ```text
-true
-true
+[ImportResourceLoader, MultiResourceLoader]
 ```
 
-The first check finds the application's `PathResourceLoader.class`. The second uses `isAssignableFrom` to verify that every result is assignable to `AbstractResourceLoader`.
+The code source of `MergedLoader` identifies the dependency JAR. The example sorts the class names before printing the set of matches.
 
 Here the application loader can see the dependency JAR. For an external plugin, check whether the chosen loader can resolve the plugin and its dependencies. Creating an instance still requires choosing a constructor.
 

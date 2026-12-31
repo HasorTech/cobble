@@ -2,11 +2,11 @@
 slug: /guides/tree
 sidebar_position: 5
 title: "构建树形结构"
-description: "Cobble CollectionUtils · 从扁平菜单构建树时，子项的 parent 必须能匹配父项的 id。toTree 会写入 children 字段，因此节点使用可修改的 Map。"
+description: "用 CollectionUtils.toTree 按父子 ID 或路径前缀构建菜单树，将子节点写入父节点的 children 字段。"
 keywords: ["Cobble", "Java 17", "基础工具", "集合", "构建树形结构", "cobble-lang", "CollectionUtils", "toTree", "size", "put", "get"]
 ---
 
-## 运行示例 {#example}
+## 按父子 ID 构建树 {#example}
 
 保存为 `src/main/java/TreeDemo.java`。
 
@@ -42,6 +42,39 @@ mvn -q compile exec:java -Dexec.mainClass=TreeDemo
 ```
 
 toTree 会写入 children 字段，因此节点使用可修改的 Map。
+
+## 按路径生成菜单树 {#paths}
+
+菜单项只有路径时，指定子节点字段和路径字段即可。`toTree` 按路径前缀匹配父节点，把 `/docs/api` 放入 `/docs` 的 `children` 列表。
+
+保存为 `src/main/java/MenuTree.java`。
+
+```java
+import java.util.LinkedHashMap;
+import java.util.List;
+import net.hasor.cobble.CollectionUtils;
+
+public class MenuTree {
+    public static void main(String[] args) throws Exception {
+        var docs = new LinkedHashMap<String, Object>();
+        docs.put("path", "/docs");
+        var api = new LinkedHashMap<String, Object>();
+        api.put("path", "/docs/api");
+
+        var menu = CollectionUtils.toTree(
+            List.of(docs, api), "children", "path");
+        System.out.println(menu);
+    }
+}
+```
+
+```bash
+mvn -q compile exec:java -Dexec.mainClass=MenuTree
+```
+
+```text
+[{path=/docs, children=[{path=/docs/api}]}]
+```
 
 ## 方法参考 {#api}
 

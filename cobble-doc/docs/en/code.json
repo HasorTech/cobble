@@ -18,37 +18,40 @@
     "message": "Choose your modules"
   },
   "cobble.lang": {
-    "message": "Utilities for strings, collections, and type conversion."
+    "message": "Java utilities for strings, collections, type conversion, reflection, file I/O, concurrency and localization."
   },
   "cobble.dynamic": {
-    "message": "ASM-based dynamic proxies and method interception."
+    "message": "Create proxies for interfaces or existing objects, intercept calls and add interfaces or properties at runtime."
   },
   "cobble.loader": {
-    "message": "Resource discovery, loader composition, and class isolation."
+    "message": "Scan the classpath, directories and JARs. Find plugins by base class or annotation and isolate classes with the same name."
   },
   "cobble.settings": {
-    "message": "Read Properties, XML, and YAML through one interface."
+    "message": "Read and merge YAML, XML and Properties files with one API. Resolve placeholders and set defaults."
   },
   "cobble.lang.label": {
     "message": "Utilities"
   },
   "cobble.lang.title": {
-    "message": "Check for blank text"
+    "message": "Build a menu tree from paths"
   },
   "cobble.guide.strings": {
-    "message": "Blank strings"
+    "message": "String utilities"
   },
   "cobble.guide.conversion": {
     "message": "Type conversion"
   },
-  "cobble.guide.i18n": {
-    "message": "I18n"
+  "cobble.guide.tree": {
+    "message": "List to tree"
+  },
+  "cobble.guide.bean-map": {
+    "message": "Bean as a map"
   },
   "cobble.settings.label": {
     "message": "Settings"
   },
   "cobble.settings.title": {
-    "message": "Read YAML settings"
+    "message": "Override Properties with YAML"
   },
   "cobble.guide.quickstart": {
     "message": "Read YAML"
@@ -56,50 +59,71 @@
   "cobble.guide.configuration": {
     "message": "Merge settings"
   },
+  "cobble.guide.setting-env": {
+    "message": "Placeholders"
+  },
   "cobble.guide.setting-refresh": {
-    "message": "Reload settings"
+    "message": "Refresh vs. reload"
   },
   "cobble.loader.label": {
     "message": "Loaders"
   },
   "cobble.loader.title": {
-    "message": "Find properties files in a JAR"
+    "message": "Find interface implementations in a JAR"
   },
   "cobble.guide.resource-loading": {
     "message": "Scan a JAR"
   },
+  "cobble.guide.class-loading": {
+    "message": "Find plugins"
+  },
+  "cobble.guide.resource-composition": {
+    "message": "Lookup order"
+  },
   "cobble.guide.class-isolation": {
-    "message": "Class isolation"
+    "message": "Isolate classes"
   },
   "cobble.dynamic.label": {
     "message": "Proxies"
   },
   "cobble.dynamic.title": {
-    "message": "Intercept an order lookup"
+    "message": "Add a bean property at runtime"
   },
   "cobble.guide.dynamic-proxy": {
-    "message": "Object proxies"
+    "message": "Proxy an object"
   },
   "cobble.guide.method-interception": {
-    "message": "Method interception"
+    "message": "Intercept calls"
+  },
+  "cobble.guide.dynamic-interfaces": {
+    "message": "Add interfaces"
+  },
+  "cobble.guide.dynamic-properties": {
+    "message": "Add properties"
   },
   "cobble.schema.label": {
     "message": "Schema"
   },
   "cobble.schema": {
-    "message": "Build models, traverse data, apply defaults, prune fields and validate inputs."
+    "message": "Use one model to apply defaults, prune fields and validate Java objects, JSON, XML and YAML."
   },
   "cobble.schema.title": {
-    "message": "Find an invalid order quantity"
+    "message": "Prune fields and apply defaults"
   },
-  "cobble.guide.schema-quickstart": {
-    "message": "Validate JSON"
+  "cobble.guide.schema-model": {
+    "message": "Define models"
   },
   "cobble.guide.schema-construction": {
-    "message": "Building structures"
+    "message": "Convert schemas"
   },
-  "cobble.guide.schema-clean": {
-    "message": "Combine processors"
+  "cobble.guide.schema-traversal": {
+    "message": "Traverse data"
+  },
+  "cobble.guide.schema-processing": {
+    "message": "Process"
+  },
+  "cobble.guide.schema-validation": {
+    "message": "Validate"
   },
   "cobble.copied": {
     "message": "Copied"
