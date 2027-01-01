@@ -46,18 +46,6 @@ dependencies {
 
 ## 可选依赖 {#optional}
 
-### YAML {#yaml}
-
-使用 `YmlTraverser` 读取 YAML 文本时，额外引入 SnakeYAML。使用已包含 YAML 解析器的 `cobble-all` 时可省略。
-
-```xml
-<dependency>
-    <groupId>org.yaml</groupId>
-    <artifactId>snakeyaml</artifactId>
-    <version>2.5</version>
-</dependency>
-```
-
 ### Bean Validation 2.0 {#jsr380}
 
 [反射建模](construction/bean.md#return-type)内置 JSR 约束解析器。使用 `javax.validation` 或 `jakarta.validation` 注解时，引入对应的 API 即可。下方依赖供 [JSR 380 对象校验](validation/jsr380.md)使用，包含 `javax.validation` API 和校验器实现。普通结构校验只需 `cobble-schema`。

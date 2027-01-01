@@ -2,7 +2,7 @@
 
 用 Java 对象描述数据结构、字段约束和函数签名。一个结构可以同时用于请求体、集合元素、返回值和数据库字段。查找定义能得到所有使用路径，校验数据时能得到具体的错误位置。
 
-使用 Java 17。单独引入 `net.hasor:cobble-schema`，或使用已包含它的 `net.hasor:cobble-all`。单独引入时会传递运行时依赖 `cobble-lang`，读取 YAML 还需要 SnakeYAML。
+使用 Java 17。单独引入 `net.hasor:cobble-schema`，或使用已包含它的 `net.hasor:cobble-all`。
 
 ## 可运行示例
 

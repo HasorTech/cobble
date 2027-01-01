@@ -46,18 +46,6 @@ dependencies {
 
 ## Optional dependencies {#optional}
 
-### YAML {#yaml}
-
-Add SnakeYAML to parse YAML text with `YmlTraverser`. You can omit it when using `cobble-all`, which bundles a YAML parser.
-
-```xml
-<dependency>
-    <groupId>org.yaml</groupId>
-    <artifactId>snakeyaml</artifactId>
-    <version>2.5</version>
-</dependency>
-```
-
 ### Bean Validation 2.0 {#jsr380}
 
 [Bean modeling](construction/bean.md#return-type) includes a JSR constraint resolver. Reading annotations requires only the corresponding `javax.validation` or `jakarta.validation` API. The dependencies below include both the `javax.validation` API and a validator for [JSR 380 object validation](validation/jsr380.md). Ordinary schema validation requires only `cobble-schema`.

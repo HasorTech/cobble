@@ -64,7 +64,7 @@ mvn -q compile exec:java -Dexec.mainClass=WriteFormats
 
 - `JsonTarget` preserves field names and numeric precision.
 - `XmlTarget` takes a root name. `@id` becomes an attribute and `#text` becomes text. A list field repeats the child element name. Empty list fields are omitted. A root list uses `item` children. Null elements use `xsi:nil`.
-- `YmlTarget` double-quotes strings and keys to preserve text such as `"007"` and `"yes"`. Writing YAML requires only `cobble-schema` and its transitive dependencies. [Reading YAML](../traversal/yaml.md) requires SnakeYAML.
+- `YmlTarget` double-quotes strings and keys to preserve text such as `"007"` and `"yes"`. Use [`YmlTraverser`](../traversal/yaml.md) to read the generated YAML back.
 
 XML text alone does not distinguish numbers from strings. When reading `<ref code="01">007</ref>` back, declare `#text` as a string to preserve the leading zeros. Declare a repeated element as an array to keep a single occurrence in a list.
 

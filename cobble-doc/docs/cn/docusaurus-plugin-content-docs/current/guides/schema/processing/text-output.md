@@ -64,7 +64,7 @@ mvn -q compile exec:java -Dexec.mainClass=WriteFormats
 
 - `JsonTarget` 保留字段名和数字精度。
 - `XmlTarget` 用构造参数指定根元素。`@id` 写为属性，`#text` 写为文本。列表字段重复同名子元素，空列表字段省略。根列表用 `item`，元素值为 `null` 时用 `xsi:nil`。
-- `YmlTarget` 给字符串和键加双引号，保留 `"007"` 和 `"yes"` 等文本。写出 YAML 只需 `cobble-schema` 及其传递依赖。[读取 YAML](../traversal/yaml.md) 需要 SnakeYAML。
+- `YmlTarget` 给字符串和键加双引号，保留 `"007"` 和 `"yes"` 等文本。可用 [`YmlTraverser`](../traversal/yaml.md) 读回生成的 YAML。
 
 XML 文本本身不区分数字和字符串。回读 `<ref code="01">007</ref>` 时，将 `#text` 声明为字符串即可保留前导零。单个重复元素也需要数组声明才能读为列表。
 

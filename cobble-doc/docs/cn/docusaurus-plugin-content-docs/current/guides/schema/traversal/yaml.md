@@ -3,10 +3,10 @@ slug: /guides/schema-yaml
 sidebar_position: 6
 title: "映射与序列"
 description: "用 YmlTraverser 遍历 YAML 映射和序列，读取带前导零的编号和列表元素的数据路径。"
-keywords: ["Cobble", "Java 17", "cobble-schema", "遍历 YAML 数据", "YmlTraverser", "SnakeYAML"]
+keywords: ["Cobble", "Java 17", "cobble-schema", "遍历 YAML 数据", "YmlTraverser"]
 ---
 
-`YmlTraverser` 把 YAML 映射作为对象访问，把序列作为数组访问。读取 YAML 文本需要 [SnakeYAML](../index.md#yaml)。
+`YmlTraverser` 把 YAML 映射作为对象访问，把序列作为数组访问。
 
 ## 订单数据 {#example}
 

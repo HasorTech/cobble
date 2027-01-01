@@ -3,10 +3,10 @@ slug: /guides/schema-yaml
 sidebar_position: 6
 title: "Traverse YAML data"
 description: "Visit YAML mappings and sequences with YmlTraverser. Preserve leading zeros in an order ID and inspect item paths."
-keywords: ["Cobble", "Java 17", "cobble-schema", "Traverse YAML data", "YmlTraverser", "SnakeYAML"]
+keywords: ["Cobble", "Java 17", "cobble-schema", "Traverse YAML data", "YmlTraverser"]
 ---
 
-`YmlTraverser` visits YAML mappings as objects and sequences as arrays. Reading YAML text requires [SnakeYAML](../index.md#yaml).
+`YmlTraverser` visits YAML mappings as objects and sequences as arrays.
 
 ## Order data {#example}
 
