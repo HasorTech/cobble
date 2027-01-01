@@ -51,6 +51,7 @@ class FormatTraversersTest {
         assertTrue(YmlTraverser.of(schema).visit(yaml, ValidateProcessor.validate()).isValid());
         assertEquals(Map.of("name", "hasor", "tags", List.of("a", "b")), YmlTraverser.of(schema).visit(yaml).data());
         assertFalse(YmlTraverser.of(schema).visit("age: 9", ValidateProcessor.validate()).isValid());
+        assertThrows(IllegalArgumentException.class, () -> YmlTraverser.of(schema).visit("tags: ["));
     }
 
     @Test

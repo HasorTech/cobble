@@ -126,9 +126,7 @@ def cobble_jars(version, artifacts):
     built = {}
     for artifact in artifacts:
         libs = ROOT.parent / artifact / "build/libs"
-        # Modules with shaded dependencies publish their shadowJar.
-        suffix = "" if artifact == "cobble-schema" else "-all"
-        built[artifact] = libs / f"{artifact}-{snapshot}{suffix}.jar"
+        built[artifact] = libs / f"{artifact}-{snapshot}-all.jar"
     if "MAVEN_REPO_LOCAL" not in os.environ and all(jar.is_file() for jar in built.values()):
         print(f"Local Maven artifacts for {version} incomplete. Checking Gradle build {snapshot}.")
         return built
@@ -219,7 +217,7 @@ def run(job):
 def verify(locale, root, agent=None):
     batches = {}
     dependencies = {}
-    features = {"schema-bean": "validation-api", "schema-jsr380": "jsr380", "schema-yaml": "yaml"}
+    features = {"schema-bean": "validation-api", "schema-jsr380": "jsr380"}
     for (module, version), example in examples(locale):
         feature = "logging" if example[0] == "LogAdapters" else features.get(example[3])
         batches.setdefault((module, version, feature), []).append(example)
