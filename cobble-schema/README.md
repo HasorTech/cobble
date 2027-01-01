@@ -2,11 +2,11 @@
 
 用 Java 对象描述数据结构、字段约束和函数签名。一个结构可以同时用于请求体、集合元素、返回值和数据库字段。查找定义能得到所有使用路径，校验数据时能得到具体的错误位置。
 
-使用 Java 17。单独引入 `net.hasor:cobble-schema`，或使用已包含它的 `net.hasor:cobble-all`。
+使用 Java 17。单独引入 `net.hasor:cobble-schema`，或使用已包含它的 `net.hasor:cobble-all`。版本见[引入依赖](../README.md#引入依赖)。
 
 ## 可运行示例
 
-每个方法都是独立的 JUnit 5 示例，断言给出预期结果。可以在 IDE 中直接运行方法，或在 `cobble` 目录执行以下命令。
+每个测试方法都是独立的 JUnit Jupiter 示例，断言给出预期结果。可以在 IDE 中直接运行方法，或在 `cobble` 目录执行以下命令。
 
 ```bash
 # 运行全部示例
@@ -41,7 +41,7 @@ import net.hasor.cobble.schema.struct.types.*;
 import net.hasor.cobble.schema.traverse.TreeTraverser;
 
 public class CustomerExample {
-    static void main(String[] args) {
+    public static void main(String[] args) {
         Structure address = new Structure("Address");
         Property city = address.addProperty("city", BasicType.STRING);
         city.setRequired(true);
@@ -115,7 +115,7 @@ import net.hasor.cobble.schema.struct.Schema;
 import net.hasor.cobble.schema.traverse.TreeTraverser;
 
 public class OrderIdExample {
-    static void main(String[] args) {
+    public static void main(String[] args) {
         Schema id = JsonSchemaProvider.read("""
                 {"anyOf":[{"type":"integer"},{"type":"string"}]}
                 """);
@@ -182,7 +182,7 @@ import net.hasor.cobble.schema.provider.xsd.XsdProvider;
 import net.hasor.cobble.schema.struct.Schema;
 
 public class ConversionExample {
-    static void main(String[] args) {
+    public static void main(String[] args) {
         SchemaProvider json = new JsonSchemaProvider();
         SchemaProvider api = new OpenApiProvider("Order");
         SchemaProvider xsd = new XsdProvider("Order");
@@ -253,7 +253,7 @@ import net.hasor.cobble.schema.struct.types.*;
 import net.hasor.cobble.schema.traverse.*;
 
 public class TraversalExample {
-    static void main(String[] args) {
+    public static void main(String[] args) {
         Structure row = new Structure("Row");
         row.addProperty("id", BasicType.INTEGER);
         Schema schema = new Schema("Orders");
@@ -466,7 +466,7 @@ class User {
     @Min(value = 18, message = "年龄至少为 {value} 岁")
     public int age = 12;
 
-    static void main(String[] args) {
+    public static void main(String[] args) {
         try (ValidatorFactory factory = Validation.buildDefaultValidatorFactory()) {
             Jsr380Processor jsr = new Jsr380Processor(factory.getValidator());
             Type type = BeanProvider.of(User.class, BeanSemantics.Options.defaults().withoutValidationAnnotations());

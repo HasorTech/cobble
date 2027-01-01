@@ -14,14 +14,13 @@ Cobble 是一套 Java 17+ 工具库。可以按需引入单个模块，也可以
 
 ## 引入依赖
 
-各模块的 Maven `groupId` 均为 `net.hasor`。将 `cobble.version` 设为所需的版本(https://www.hasor.net/cobble) 。
+各模块的 Maven `groupId` 均为 `net.hasor`。以下示例一次引入 [Cobble](https://www.hasor.net/cobble) 的全部模块。
 
 ```xml
-
 <dependency>
     <groupId>net.hasor</groupId>
     <artifactId>cobble-all</artifactId>
-    <version>${cobble.version}</version>
+    <version>5.1.0</version>
 </dependency>
 ```
 
